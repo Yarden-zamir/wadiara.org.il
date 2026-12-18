@@ -1,0 +1,62 @@
+---
+/** The title band of an inner page: breadcrumbs, title and lead, on the sage stone with an olive edge. */
+import { localePath, t } from "../lib/i18n";
+import type { Lang } from "../lib/types";
+
+interface Props {
+  lang: Lang;
+  title: string;
+  titleRef?: string | undefined;
+  lead?: string | undefined;
+  leadRef?: string | undefined;
+  /** Breadcrumbs between Home and this page. */
+  trail?: { label: string; href: string }[];
+  /** An accent color (a category). */
+  color?: string | undefined;
+  ink?: string | undefined;
+}
+
+const { lang, title, titleRef, lead, leadRef, trail = [], color, ink } = Astro.props;
+const s = t(lang);
+const tinted = Boolean(color);
+---
+
+<section
+  class:list={["relative overflow-hidden border-b-4", tinted ? "" : "border-olive bg-sage"]}
+  style={tinted ? `background:${color};border-color:rgb(0 0 0/0.15);color:${ink}` : undefined}
+>
+  <div class="pointer-events-none absolute inset-0 opacity-[0.08] pattern-header mix-blend-multiply" aria-hidden="true"></div>
+  <div class="container-site relative flex items-center gap-5 py-8 sm:py-11">
+    <slot name="icon" />
+    <div class="min-w-0">
+      <nav aria-label={s.breadcrumbs} class:list={["text-[0.9rem]", tinted ? "opacity-90" : "text-muted"]}>
+        <ol class="flex flex-wrap items-center gap-x-1.5" role="list">
+          <li><a href={localePath("/", lang)} class="underline-offset-4 hover:underline">{s.nav.home}</a></li>
+          {
+            trail.map((item) => (
+              <li class="flex items-center gap-1.5">
+                <span aria-hidden="true">‹</span>
+                <a href={item.href} class="underline-offset-4 hover:underline">
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+      <h1
+        class:list={["mt-2 font-display text-[1.9rem] leading-tight font-bold sm:text-[2.6rem]", tinted ? "" : "text-ink"]}
+        data-cms-text={titleRef}
+      >
+        {title}
+      </h1>
+      {
+        lead && (
+          <p class:list={["mt-2 max-w-[62ch] text-[1.05rem] leading-relaxed sm:text-[1.12rem]", tinted ? "opacity-95" : "text-ink-soft"]} data-cms-text={leadRef}>
+            {lead}
+          </p>
+        )
+      }
+    </div>
+  </div>
+</section>

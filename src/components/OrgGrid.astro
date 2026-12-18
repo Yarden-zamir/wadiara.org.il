@@ -1,0 +1,86 @@
+---
+/** Partner organizations or municipalities as logo cards. Renderer "orgs" rebuilds them. */
+import Icon from "./Icon.astro";
+import { emailList, phoneLinks, websiteHref, websiteLabel } from "../lib/content";
+import type { Lang, Org } from "../lib/types";
+
+interface Props {
+  lang: Lang;
+  orgs: Org[];
+  cmsRef: string;
+  class?: string;
+}
+
+const { lang, orgs, cmsRef, class: className = "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" } = Astro.props;
+const sample: Org = {
+  logo: { src: "data:,", alt: "" },
+  website: "",
+  phone: "",
+  email: "",
+  he: { name: "", location: "", paragraphs: [] },
+  ar: { name: "", location: "", paragraphs: [] },
+};
+const cards = [...orgs.map((org) => ({ org, template: false })), { org: sample, template: true }];
+---
+
+<ul class:list={["grid gap-5", className]} role="list" data-cms-list={cmsRef} data-cms-renderer="orgs">
+  {
+    cards.map(({ org, template }) => {
+      const own = org[lang];
+      const phone = phoneLinks(org.phone)[0];
+      const email = emailList(org.email)[0];
+      const web = websiteHref(org.website);
+      const card = (
+        <li class="min-w-0">
+          <article class="card flex h-full flex-col">
+            <div class="grid h-36 place-items-center border-b border-olive/10 bg-sage-light p-5" data-slot="logo-wrap" hidden={!template && !org.logo?.src}>
+              <img
+                src={org.logo?.src || "data:,"}
+                alt={own.name}
+                width={org.logo?.width ?? undefined}
+                height={org.logo?.height ?? undefined}
+                class="max-h-24 w-auto max-w-[80%] object-contain mix-blend-multiply"
+                loading="lazy"
+                decoding="async"
+                data-slot="logo"
+              />
+            </div>
+            <div class="flex flex-1 flex-col p-5">
+              <h2 class="font-display text-[1.18rem] leading-snug font-bold text-ink" data-slot="name">
+                {own.name}
+              </h2>
+              <p class="mt-1 flex items-center gap-1 text-[0.9rem] text-muted" data-slot="location" hidden={!own.location}>
+                <Icon name="pin" class="size-4 text-olive" />
+                <span data-slot="location-text">{own.location}</span>
+              </p>
+              <div class="mt-3 flex-1 space-y-2 text-[0.95rem] leading-relaxed text-ink-soft" data-slot="text">
+                {own.paragraphs.map((p) => <p>{p}</p>)}
+              </div>
+              <ul class="mt-4 grid gap-1.5 border-t border-olive/10 pt-3 text-[0.93rem]" role="list">
+                <li data-slot="phone-row" hidden={!template && !phone}>
+                  <a href={phone?.href} class="inline-flex items-center gap-2 font-bold text-olive-deep hover:underline" data-slot="phone">
+                    <Icon name="phone" class="size-4" />
+                    <span dir="ltr" data-slot="phone-text">{phone?.display}</span>
+                  </a>
+                </li>
+                <li data-slot="email-row" hidden={!template && !email}>
+                  <a href={email ? `mailto:${email}` : undefined} class="inline-flex items-center gap-2 text-ink hover:underline" data-slot="email">
+                    <Icon name="mail" class="size-4 text-olive" />
+                    <span dir="ltr" class="break-all" data-slot="email-text">{email}</span>
+                  </a>
+                </li>
+                <li data-slot="website-row" hidden={!template && !web}>
+                  <a href={web || undefined} target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-ink hover:underline" data-slot="website">
+                    <Icon name="globe" class="size-4 text-olive" />
+                    <span dir="ltr" class="break-all" data-slot="website-text">{web ? websiteLabel(web) : ""}</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </article>
+        </li>
+      );
+      return template ? <template data-tpl>{card}</template> : card;
+    })
+  }
+</ul>

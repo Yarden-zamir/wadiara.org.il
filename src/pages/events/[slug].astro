@@ -1,0 +1,15 @@
+---
+import type { GetStaticPaths } from "astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import EventBody from "../../views/EventBody.astro";
+import { eventsFor, eventText, excerpt } from "../../lib/data";
+
+export const getStaticPaths = (() => eventsFor("he").map((event) => ({ params: { slug: event.slug }, props: { event } }))) satisfies GetStaticPaths;
+
+const { event } = Astro.props;
+const { title, paragraphs } = eventText(event, "he");
+---
+
+<BaseLayout lang="he" title={title} description={excerpt(paragraphs, 170) || undefined} image={event.photos[0]?.src} twins={event.arOnly ? { he: "/events/", ar: `/ar/events/${event.slug}/` } : undefined}>
+  <EventBody lang="he" event={event} cmsRef={`events:items[slug=${event.slug}]`} />
+</BaseLayout>

@@ -1,0 +1,12 @@
+---
+import type { GetStaticPaths } from "astro";
+import PlaceView from "../../../../views/PlaceView.astro";
+import { businessesFor } from "../../../../lib/data";
+
+export const getStaticPaths = (() =>
+  businessesFor("ar").map((place) => ({ params: { category: place.category, slug: place.slug }, props: { place } }))) satisfies GetStaticPaths;
+
+const { place } = Astro.props;
+---
+
+<PlaceView lang="ar" place={place} />

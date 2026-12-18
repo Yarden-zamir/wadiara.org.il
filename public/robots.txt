@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /_kitshn/
+
+Sitemap: https://wadiara.org.il/sitemap.xml

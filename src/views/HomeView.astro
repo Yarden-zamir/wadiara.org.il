@@ -1,0 +1,153 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import CategoryCard from "../components/CategoryCard.astro";
+import ContactForm from "../components/ContactForm.astro";
+import HeroSlideshow from "../components/HeroSlideshow.astro";
+import Icon from "../components/Icon.astro";
+import PlaceGrid from "../components/PlaceGrid.astro";
+import UpcomingPanel from "../components/UpcomingPanel.astro";
+import YouTubeFacade from "../components/YouTubeFacade.astro";
+import { businessesFor, countsFor, mainCategories, pages, site } from "../lib/data";
+import { localePath, t } from "../lib/i18n";
+import type { Lang } from "../lib/types";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang);
+const home = pages.home;
+const he = lang === "he";
+const counts = countsFor(lang);
+const featured = businessesFor(lang).filter((b) => b.featured);
+const video = site.youtubeVideo;
+---
+
+<BaseLayout lang={lang} preloadImage={home.slides[0]?.src}>
+  <HeroSlideshow lang={lang} slides={home.slides} slogan={he ? home.sloganHe : home.sloganAr} sloganRef={he ? "pages:home.sloganHe" : "pages:home.sloganAr"} />
+
+  <div class="bg-gradient-to-b from-sage to-sage-light pt-12 pb-2 sm:pt-14">
+    <div class="container-site text-center">
+      <p class="mx-auto max-w-[62ch] text-[1.06rem] leading-relaxed text-ink-soft sm:text-[1.15rem]" data-cms-text={he ? "pages:home.introHe" : "pages:home.introAr"}>
+        {he ? home.introHe : home.introAr}
+      </p>
+      <div class="mt-5 flex flex-wrap justify-center gap-3">
+        <a href={localePath("/attractions/", lang)} class="btn btn-primary">
+          <Icon name="search" class="size-5" />
+          {s.nav.attractions}
+        </a>
+        <a href={localePath("/events/", lang)} class="btn btn-ghost">
+          <Icon name="calendar" class="size-5" />
+          {s.nav.events}
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <UpcomingPanel lang={lang} items={home.upcoming} />
+
+  <section class="container-site pt-14 sm:pt-20" aria-labelledby="categories-title">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="eyebrow">{s.nav.attractions}</p>
+        <h2 id="categories-title" class="section-title mt-1">{s.attractionsTitle}</h2>
+        <p class="section-lead">{s.attractionsLead}</p>
+      </div>
+    </div>
+    <form action={localePath("/attractions/", lang)} method="get" role="search" class="mt-6 flex gap-2 rounded-full bg-paper p-1.5 shadow-[var(--shadow-card)] ring-1 ring-olive/15 sm:max-w-2xl">
+      <label for="home-search" class="sr-only">{s.searchLabel}</label>
+      <span class="grid w-10 shrink-0 place-items-center text-olive" aria-hidden="true"><Icon name="search" class="size-5" /></span>
+      <input
+        id="home-search"
+        name="q"
+        type="search"
+        placeholder={s.searchPlaceholder}
+        class="min-w-0 flex-1 bg-transparent text-[1rem] text-ink placeholder:text-muted/80 focus:outline-none"
+        autocomplete="off"
+        enterkeyhint="search"
+      />
+      <button type="submit" class="btn btn-primary min-h-10 px-5">{s.searchButton}</button>
+    </form>
+    <ul class="mt-7 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4" role="list">
+      {mainCategories.map((category) => <CategoryCard category={category} lang={lang} count={counts[category.slug] ?? 0} />)}
+    </ul>
+  </section>
+
+  <section class="container-site pt-14 pb-16 sm:pt-20 sm:pb-20" aria-labelledby="featured-title" data-hide-empty>
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="eyebrow">{s.nav.attractions}</p>
+        <h2 id="featured-title" class="section-title mt-1">{s.featuredTitle}</h2>
+        <p class="section-lead">{s.featuredLead}</p>
+      </div>
+      <a href={localePath("/attractions/", lang)} class="btn btn-ghost">
+        {s.allPlaces}
+        <Icon name="arrow-left" class="size-4.5" />
+      </a>
+    </div>
+    <div class="mt-7">
+      <PlaceGrid places={featured} lang={lang} compact class="grid-cols-2 lg:grid-cols-4" filter={{ featured: true }} />
+    </div>
+  </section>
+
+  <section class="bg-olive text-white" aria-labelledby="contact-title">
+    <div class="pattern-header h-3 opacity-90" aria-hidden="true"></div>
+    <div class="container-site grid gap-8 py-14 sm:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-10">
+      <div class="grid content-start gap-8">
+        <div>
+          <h2 class="font-display text-[1.5rem] font-bold sm:text-[1.8rem]">{s.videoTitle}</h2>
+          <div class="mt-4">
+            <YouTubeFacade id={video.id} title={he ? video.titleHe : video.titleAr} />
+          </div>
+        </div>
+        <div>
+          <h2 class="font-display text-[1.5rem] font-bold sm:text-[1.8rem]">{s.mapTitle}</h2>
+          <div class="mt-4 overflow-hidden rounded-2xl bg-sage text-ink shadow-[var(--shadow-lift)]">
+            <a
+              href={site.mapImage.src}
+              class="group relative block bg-paper"
+              data-lightbox-item
+              data-map-zoom
+              data-caption={s.mapTitle}
+              aria-label={s.mapZoom}
+            >
+              <img
+                src={site.mapImage.src}
+                alt={site.mapImage.alt}
+                width={site.mapImage.width ?? undefined}
+                height={site.mapImage.height ?? undefined}
+                class="aspect-[3/1] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                loading="lazy"
+                decoding="async"
+                data-cms-image="site:mapImage"
+              />
+            </a>
+            <div class="flex flex-wrap items-center justify-between gap-2 p-3">
+              <span class="inline-flex items-center gap-1.5 text-[0.92rem] text-ink-soft"><Icon name="zoom" class="size-4.5 text-olive" />{s.mapZoom}</span>
+              <a href={site.mapGoogleHref} target="_blank" rel="noopener" class="btn btn-primary min-h-10 px-4 text-[0.92rem]" data-cms-href="site:mapGoogleHref">
+                <Icon name="pin" class="size-4.5" />
+                {s.openInGoogleMaps}
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="contact" class="rounded-3xl bg-sage p-5 text-ink shadow-[var(--shadow-lift)] sm:p-8">
+        <h2 id="contact-title" class="font-display text-[1.6rem] font-bold text-olive-deep sm:text-[1.9rem]">{s.contactTitle}</h2>
+        <p class="mt-2 mb-6 text-[1rem] leading-relaxed text-ink-soft">{s.contactLead}</p>
+        <ContactForm lang={lang} idPrefix="home" />
+        <p class="mt-6 flex flex-wrap gap-x-5 gap-y-2 border-t border-olive/15 pt-4 text-[0.95rem]">
+          <a href={site.contact.phoneHref} class="inline-flex items-center gap-2 font-bold text-olive-deep" data-contact-phone>
+            <Icon name="phone" class="size-4.5" />
+            <span dir="ltr" data-cms-text="site:contact.phone">{site.contact.phone}</span>
+          </a>
+          <a href={`mailto:${site.contact.email}`} class="inline-flex items-center gap-2 text-ink" data-contact-email>
+            <Icon name="mail" class="size-4.5 text-olive" />
+            <span dir="ltr" data-cms-text="site:contact.email">{site.contact.email}</span>
+          </a>
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

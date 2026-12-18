@@ -1,0 +1,78 @@
+---
+/** Event cards (tours, Ramadan nights, festivals). Renderer "events" rebuilds them with the same kind filter. */
+import Icon from "./Icon.astro";
+import { eventHref, eventText, excerpt, photoAlt } from "../lib/content";
+import { t } from "../lib/i18n";
+import type { EventKind, Lang, WadiEvent } from "../lib/types";
+
+interface Props {
+  lang: Lang;
+  events: WadiEvent[];
+  kinds?: EventKind[];
+  exclude?: string | undefined;
+  limit?: number | undefined;
+  class?: string;
+}
+
+const { lang, events, kinds = [], exclude, limit, class: className = "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" } = Astro.props;
+const s = t(lang);
+const sample: WadiEvent = { slug: "__new__", kind: "tour", photos: [], he: { title: "", paragraphs: [] }, ar: { title: "", paragraphs: [] } };
+const cards = [...events.map((event) => ({ event, template: false })), { event: sample, template: true }];
+---
+
+<ul
+  class:list={["grid gap-4 sm:gap-5", className]}
+  role="list"
+  data-cms-list="events:items"
+  data-cms-renderer="events"
+  data-kinds={kinds.join(",")}
+  data-exclude={exclude}
+  data-limit={limit}
+  data-kind-labels={JSON.stringify(s.eventKinds)}
+>
+  {
+    cards.map(({ event, template }) => {
+      const { title, paragraphs } = eventText(event, lang);
+      const photo = event.photos[0];
+      const card = (
+        <li class="min-w-0">
+          <a href={eventHref(lang, event.slug)} class="card card-link group flex h-full flex-col" data-slot="link">
+            <div class="relative aspect-[16/10] overflow-hidden bg-olive-deep">
+              {(photo || template) && (
+                <img
+                  src={photo?.src ?? "data:,"}
+                  alt={photo ? photoAlt(photo, title) : ""}
+                  width={photo?.width ?? undefined}
+                  height={photo?.height ?? undefined}
+                  class="size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                  loading="lazy"
+                  decoding="async"
+                  data-slot="img"
+                />
+              )}
+              {(!photo || template) && (
+                <div class="pattern-header absolute inset-0 grid place-items-center" data-slot="placeholder">
+                  <span class="grid size-16 place-items-center rounded-full bg-buttercup text-ink shadow-lg">
+                    <Icon name={event.kind === "ramadan" ? "moon" : "calendar"} class="size-8" />
+                  </span>
+                </div>
+              )}
+              <span class="absolute start-2.5 top-2.5 rounded-full bg-buttercup px-2.5 py-1 text-[0.78rem] font-bold text-ink shadow-sm" data-slot="badge">
+                {s.eventKinds[event.kind]}
+              </span>
+            </div>
+            <div class="flex flex-1 flex-col p-4">
+              <h3 class="font-display text-[1.12rem] leading-snug font-bold text-ink group-hover:text-olive-deep" data-slot="title">
+                {title}
+              </h3>
+              <p class="mt-2 line-clamp-3 text-[0.93rem] leading-relaxed text-ink-soft" data-slot="excerpt">
+                {excerpt(paragraphs, 130)}
+              </p>
+            </div>
+          </a>
+        </li>
+      );
+      return template ? <template data-tpl>{card}</template> : card;
+    })
+  }
+</ul>

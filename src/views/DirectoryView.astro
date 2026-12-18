@@ -1,0 +1,76 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Icon from "../components/Icon.astro";
+import PageHeader from "../components/PageHeader.astro";
+import PlaceGrid from "../components/PlaceGrid.astro";
+import { businessesFor, categories, categoryName, countsFor, safeColor } from "../lib/data";
+import { t } from "../lib/i18n";
+import type { Lang } from "../lib/types";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang);
+const places = businessesFor(lang);
+const counts = countsFor(lang);
+const shown = categories.filter((c) => (counts[c.slug] ?? 0) > 0);
+---
+
+<BaseLayout lang={lang} title={s.attractionsTitle} description={s.attractionsLead}>
+  <PageHeader lang={lang} title={s.attractionsTitle} lead={s.attractionsLead} />
+
+  <section class="container-site py-8 sm:py-10">
+    <form role="search" class="rounded-2xl bg-paper p-4 shadow-[var(--shadow-card)] sm:p-5" data-directory>
+      <label for="directory-search" class="label">{s.searchLabel}</label>
+      <div class="flex gap-2">
+        <div class="relative min-w-0 flex-1">
+          <span class="pointer-events-none absolute inset-y-0 start-3 grid place-items-center text-olive" aria-hidden="true"><Icon name="search" class="size-5" /></span>
+          <input
+            id="directory-search"
+            name="q"
+            type="search"
+            class="field ps-11"
+            placeholder={s.searchPlaceholder}
+            autocomplete="off"
+            enterkeyhint="search"
+          />
+        </div>
+        <button type="submit" class="btn btn-primary">{s.searchButton}</button>
+      </div>
+      <fieldset class="mt-4">
+        <legend class="sr-only">{s.categoryFilter}</legend>
+        <div class="thin-scroll -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible">
+          <button type="button" class="chip shrink-0" data-filter="" aria-pressed="true">{s.allCategories}</button>
+          {
+            shown.map((c) => (
+              <button type="button" class="chip shrink-0" data-filter={c.slug} aria-pressed="false">
+                <span class="size-2.5 rounded-full" style={`background:${safeColor(c.color)}`} aria-hidden="true" />
+                {categoryName(c, lang)}
+                <span class="text-[0.8rem] opacity-70" data-count-for={c.slug} data-count-label="{n}">
+                  {counts[c.slug]}
+                </span>
+              </button>
+            ))
+          }
+        </div>
+      </fieldset>
+    </form>
+
+    <p class="mt-5 text-[0.95rem] font-medium text-muted" aria-live="polite" data-directory-count>{s.showingAll(places.length)}</p>
+    <div class="mt-4" data-directory-grid>
+      <PlaceGrid places={places} lang={lang} eagerCount={3} />
+    </div>
+    <div class="mt-6 rounded-2xl bg-paper p-8 text-center shadow-[var(--shadow-card)]" hidden data-directory-empty>
+      <p class="text-[1.05rem] text-ink-soft">{s.noResults}</p>
+      <button type="button" class="btn btn-ghost mt-4" data-directory-clear>{s.clearFilters}</button>
+    </div>
+  </section>
+</BaseLayout>
+
+<style is:global>
+  [data-filter] .size-2\.5 {
+    flex: none;
+  }
+</style>

@@ -1,0 +1,65 @@
+---
+/** The body of an event's page. 404.astro renders it as a template for events added in the CMS (`@REF@`, `@SLUG@`). */
+import EventGrid from "../components/EventGrid.astro";
+import Icon from "../components/Icon.astro";
+import PageHeader from "../components/PageHeader.astro";
+import PhotoGallery from "../components/PhotoGallery.astro";
+import Prose from "../components/Prose.astro";
+import { eventsFor, eventText, site, whatsappLink } from "../lib/data";
+import { localePath, t } from "../lib/i18n";
+import type { Lang, WadiEvent } from "../lib/types";
+
+interface Props {
+  lang: Lang;
+  event: WadiEvent;
+  cmsRef: string;
+  template?: boolean;
+}
+
+const { lang, event, cmsRef, template = false } = Astro.props;
+const s = t(lang);
+const { title, paragraphs } = eventText(event, lang);
+const parent = event.kind === "ramadan" ? { label: s.nav.ramadan, href: localePath("/ramadan/", lang) } : { label: s.nav.events, href: localePath("/events/", lang) };
+const more = template ? [] : eventsFor(lang).filter((e) => e.slug !== event.slug).slice(0, 3);
+const waText = `${s.whatsappHello} ${title}`;
+const galleryClass = (n: number) => (n === 1 ? "grid-cols-1 max-w-3xl" : n === 2 ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-3");
+---
+
+<PageHeader lang={lang} title={title} titleRef={`${cmsRef}.${lang}.title`} trail={[parent]} />
+
+<section class="container-site grid gap-8 py-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-10">
+  <div class="min-w-0">
+    <div data-photos-wrap>
+      <PhotoGallery photos={event.photos} cmsRef={`${cmsRef}.photos`} group={`event-${event.slug}`} context={title} lang={lang} class={galleryClass(event.photos.length)}
+        feature={template || event.photos.length >= 3} />
+    </div>
+    <Prose paragraphs={paragraphs} cmsRef={`${cmsRef}.${lang}.paragraphs`} class={event.photos.length > 0 || template ? "mt-8 max-w-[68ch]" : "max-w-[68ch]"} />
+  </div>
+  <aside class="card h-fit p-5 sm:p-6 lg:sticky lg:top-20">
+    <h2 class="font-display text-[1.2rem] font-bold text-olive-deep">{s.register}</h2>
+    <p class="mt-2 text-[0.95rem] text-ink-soft">{s.contactLead}</p>
+    <div class="mt-4 grid gap-2">
+      <a href={whatsappLink(site.contact.whatsappNumber, waText)} target="_blank" rel="noopener" class="btn btn-whatsapp" data-wa-text={waText}>
+        <Icon name="whatsapp" class="size-5" />
+        WhatsApp
+      </a>
+      <a href={site.contact.phoneHref} class="btn btn-ghost" data-contact-phone>
+        <Icon name="phone" class="size-5" />
+        <span dir="ltr" data-cms-text="site:contact.phone">{site.contact.phone}</span>
+      </a>
+      <a href={localePath("/contact/", lang)} class="btn btn-primary">
+        <Icon name="mail" class="size-5" />
+        {s.contactTitle}
+      </a>
+    </div>
+  </aside>
+</section>
+
+<section class="border-t border-olive/10 bg-sage py-10 sm:py-12" data-hide-empty hidden={!template && more.length === 0}>
+  <div class="container-site">
+    <h2 class="section-title">{s.nav.events}</h2>
+    <div class="mt-6">
+      <EventGrid lang={lang} events={more} exclude={template ? "@SLUG@" : event.slug} limit={3} />
+    </div>
+  </div>
+</section>

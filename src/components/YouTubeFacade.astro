@@ -1,0 +1,44 @@
+---
+/** A YouTube thumbnail that loads the privacy-enhanced player only on click (kitshn-cms `initYouTubeFacades`). */
+import Icon from "./Icon.astro";
+
+interface Props {
+  id: string;
+  title: string;
+}
+
+const { id, title } = Astro.props;
+---
+
+<a
+  href={`https://www.youtube.com/watch?v=${id}`}
+  class="group relative block aspect-video overflow-hidden rounded-2xl bg-black shadow-[var(--shadow-lift)]"
+  data-yt-facade
+  data-yt-id={id}
+  data-yt-title={title}
+  target="_blank"
+  rel="noopener"
+  data-youtube
+>
+  <img
+    src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`}
+    alt=""
+    width="480"
+    height="360"
+    loading="lazy"
+    decoding="async"
+    class="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+  />
+  <span class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" aria-hidden="true"></span>
+  <span
+    class="absolute top-1/2 left-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-[#e62117] text-white shadow-xl ring-4 ring-white/35 transition-transform group-hover:scale-110"
+    aria-hidden="true"
+    data-yt-play
+  >
+    <svg viewBox="0 0 24 24" class="size-8 translate-x-0.5" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
+  </span>
+  <span class="absolute inset-x-0 bottom-0 flex items-center gap-2 p-4 text-start font-bold text-white" data-yt-caption>
+    <Icon name="sparkle" class="size-5 shrink-0 text-buttercup" />
+    <span data-yt-label>{title}</span>
+  </span>
+</a>

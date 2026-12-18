@@ -1,0 +1,62 @@
+---
+/**
+ * The panoramic home slideshow (kitshn-cms `initSlideshow`) with the buttercup slogan ribbon. Only the active slide
+ * shows, before and after the widget runs (`.hero [data-slide]` in global.css); cmsRender.ts rebuilds the slides.
+ */
+import { t } from "../lib/i18n";
+import type { ImageAsset, Lang } from "../lib/types";
+
+interface Props {
+  lang: Lang;
+  slides: ImageAsset[];
+  slogan: string;
+  sloganRef: string;
+}
+
+const { lang, slides, slogan, sloganRef } = Astro.props;
+const s = t(lang);
+---
+
+<section class="hero relative isolate bg-olive-deep" aria-label={s.slideshowLabel} data-slideshow data-interval="6500">
+  <div
+    class="relative h-[52svh] min-h-[22rem] overflow-hidden sm:h-[clamp(24rem,36vw,32rem)]"
+    data-cms-gallery="pages:home.slides"
+    data-gallery="slides"
+  >
+    {
+      slides.map((slide, i) => (
+        <figure
+          class:list={["absolute inset-0 m-0 transition-opacity duration-1000", i === 0 && "is-active"]}
+          aria-label={`${i + 1} / ${slides.length}`}
+          data-slide
+        >
+          <img
+            src={slide.src}
+            width={slide.width ?? undefined}
+            height={slide.height ?? undefined}
+            alt={slide.alt ?? ""}
+            class="size-full object-cover"
+            sizes="100vw"
+            loading={i === 0 ? "eager" : "lazy"}
+            fetchpriority={i === 0 ? "high" : undefined}
+            decoding={i === 0 ? "sync" : "async"}
+          />
+        </figure>
+      ))
+    }
+    <template data-tpl>
+      <figure class="absolute inset-0 m-0 transition-opacity duration-1000" data-slide>
+        <img src="data:," alt="" class="size-full object-cover" sizes="100vw" loading="lazy" decoding="async" />
+      </figure>
+    </template>
+  </div>
+  <div class="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-28 bg-gradient-to-t from-black/45 to-transparent" aria-hidden="true"></div>
+  <div class="absolute inset-x-0 bottom-0 z-[2] translate-y-1/2 px-4">
+    <p
+      class="mx-auto w-fit max-w-[min(46rem,100%)] rounded-full bg-buttercup px-5 py-2.5 text-center font-display text-[1.08rem] leading-snug font-bold text-ink shadow-[0_10px_24px_-10px_rgb(0_0_0/0.55)] ring-4 ring-white/70 sm:px-8 sm:py-3 sm:text-[1.45rem]"
+      data-cms-text={sloganRef}
+    >
+      {slogan}
+    </p>
+  </div>
+</section>

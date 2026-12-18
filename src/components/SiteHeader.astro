@@ -1,0 +1,166 @@
+---
+/**
+ * The olive arabesque header: the trilingual crest, the name, the language switch and a single-row navigation that
+ * becomes a right-hand drawer on small screens.
+ */
+import Icon from "./Icon.astro";
+import { site } from "../lib/data";
+import { basePath, localePath, navPaths, t, type NavKey } from "../lib/i18n";
+import type { Lang } from "../lib/types";
+
+interface Props {
+  lang: Lang;
+  /** The current path (used for the active link). */
+  path: string;
+  /** The same page in Hebrew and Arabic. */
+  twins: { he: string; ar: string };
+}
+
+const { lang, path, twins } = Astro.props;
+const s = t(lang);
+const { brand, contact } = site;
+const name = lang === "he" ? brand.nameHe : brand.nameAr;
+const taglineText = lang === "he" ? brand.taglineHe : brand.taglineAr;
+const base = basePath(path);
+const isActive = (key: NavKey, href: string) => (key === "home" ? base === "/" : base.startsWith(href));
+const links = navPaths.map(([key, href]) => ({ key, href: localePath(href, lang), label: s.nav[key], active: isActive(key, href) }));
+const menuId = `menu-${lang}`;
+---
+
+<header class="relative z-30">
+  <div class="pattern-header text-white">
+    <div class="container-site flex items-center gap-2 py-2.5 sm:gap-3 sm:py-3.5">
+      <a href={localePath("/", lang)} class="group flex min-w-0 items-center gap-2 rounded-full sm:gap-3" aria-label={name}>
+        <span class="shrink-0 rounded-full bg-paper p-[3px] shadow-[0_4px_14px_rgb(0_0_0/0.35)] ring-2 ring-buttercup/70">
+          <img
+            src={brand.logo.src}
+            alt=""
+            width="169"
+            height="169"
+            class="size-12 rounded-full min-[420px]:size-14 sm:size-[4.6rem]"
+            decoding="async"
+            data-cms-image="site:brand.logo"
+          />
+        </span>
+        <span class="min-w-0">
+          <span
+            class="block font-display text-[1.02rem] leading-tight font-bold text-balance [text-shadow:0_1px_2px_rgb(0_0_0/0.35)] min-[420px]:text-[1.2rem] sm:text-[1.6rem]"
+            data-cms-text={lang === "he" ? "site:brand.nameHe" : "site:brand.nameAr"}>{name}</span
+          >
+          <span
+            class="mt-0.5 hidden text-[0.92rem] text-buttercup/95 [text-shadow:0_1px_2px_rgb(0_0_0/0.35)] min-[420px]:block"
+            data-cms-text={lang === "he" ? "site:brand.taglineHe" : "site:brand.taglineAr"}>{taglineText}</span
+          >
+        </span>
+      </a>
+
+      <div class="ms-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <nav aria-label={s.language} class="flex items-center rounded-full bg-black/25 p-0.5 text-[0.82rem] font-bold ring-1 ring-white/15 sm:p-1 sm:text-[0.92rem]">
+          <a
+            href={twins.he}
+            lang="he"
+            hreflang="he"
+            class:list={["rounded-full px-2 py-1 transition-colors sm:px-3 sm:py-1.5", lang === "he" ? "bg-buttercup text-ink" : "text-white hover:bg-white/15"]}
+            aria-current={lang === "he" ? "true" : undefined}>עברית</a
+          >
+          <span class="sr-only">|</span>
+          <a
+            href={twins.ar}
+            lang="ar"
+            hreflang="ar"
+            class:list={[
+              "rounded-full px-2 py-1 font-arabic transition-colors sm:px-3 sm:py-1.5",
+              lang === "ar" ? "bg-buttercup text-ink" : "text-white hover:bg-white/15",
+            ]}
+            aria-current={lang === "ar" ? "true" : undefined}>العربية</a
+          >
+        </nav>
+        <a
+          href={contact.facebookHref}
+          class="hidden size-10 place-items-center rounded-full bg-black/20 text-white ring-1 ring-white/15 hover:bg-black/35 sm:grid"
+          target="_blank"
+          rel="noopener"
+          data-cms-href="site:contact.facebookHref"
+        >
+          <Icon name="facebook" class="size-5" label={s.facebook} />
+        </a>
+        <button
+          type="button"
+          class="grid size-10 place-items-center rounded-full bg-black/25 text-white ring-1 ring-white/15 hover:bg-black/40 sm:size-11 lg:hidden"
+          aria-controls={menuId}
+          aria-haspopup="dialog"
+          data-menu-open={menuId}
+        >
+          <Icon name="menu" class="size-6" label={s.openMenu} />
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <nav aria-label={s.mainNav} class="sticky top-0 hidden border-b border-olive/15 bg-paper/95 shadow-[0_6px_18px_-14px_rgb(0_0_0/0.5)] backdrop-blur lg:block">
+    <ul class="container-site flex items-stretch justify-center" role="list">
+      {
+        links.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              class:list={[
+                "relative flex h-13 items-center px-3.5 text-[1.02rem] font-bold transition-colors xl:px-4.5",
+                link.active
+                  ? "text-olive-deep after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-full after:bg-olive"
+                  : "text-ink hover:text-olive",
+              ]}
+              aria-current={link.active ? "page" : undefined}
+            >
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  <dialog
+    id={menuId}
+    class="drawer m-0 h-dvh max-h-none w-[min(21rem,88vw)] max-w-none overflow-y-auto bg-paper p-0 text-ink shadow-2xl backdrop:bg-black/55"
+    aria-label={s.menu}
+    data-menu
+  >
+    <div class="pattern-header flex items-center gap-3 px-4 py-3 text-white">
+      <img src={brand.logo.src} alt="" width="169" height="169" class="size-12 rounded-full bg-paper p-[2px]" loading="lazy" />
+      <span class="min-w-0 flex-1 font-display text-[1.1rem] leading-tight font-bold">{name}</span>
+      <button type="button" class="grid size-11 place-items-center rounded-full bg-black/25 ring-1 ring-white/20" data-menu-close>
+        <Icon name="close" class="size-6" label={s.closeMenu} />
+      </button>
+    </div>
+    <ul class="p-3" role="list">
+      {
+        links.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              class:list={[
+                "flex min-h-12 items-center rounded-xl px-4 text-[1.08rem] font-bold",
+                link.active ? "bg-sage text-olive-deep" : "hover:bg-sage-light",
+              ]}
+              aria-current={link.active ? "page" : undefined}
+              data-close-menu
+            >
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="mx-3 mb-4 grid gap-2 rounded-2xl bg-sage-light p-4 text-[0.98rem]">
+      <a href={contact.phoneHref} class="flex items-center gap-2 font-bold text-olive-deep" dir="ltr" data-contact-phone>
+        <Icon name="phone" class="size-5" />
+        <span data-cms-text="site:contact.phone">{contact.phone}</span>
+      </a>
+      <a href={`mailto:${contact.email}`} class="flex items-center gap-2 text-ink" data-contact-email>
+        <Icon name="mail" class="size-5" />
+        <span data-cms-text="site:contact.email">{contact.email}</span>
+      </a>
+    </div>
+  </dialog>
+</header>

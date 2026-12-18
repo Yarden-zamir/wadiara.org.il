@@ -1,0 +1,77 @@
+---
+/**
+ * The contact form. src/scripts/contactForm.ts stores it in the Active Site `inquiries` collection and offers
+ * WhatsApp and email when kitshn is unreachable. Works on every page that renders it.
+ */
+import Icon from "./Icon.astro";
+import { site, whatsappLink } from "../lib/data";
+import { t } from "../lib/i18n";
+import type { Lang } from "../lib/types";
+
+interface Props {
+  lang: Lang;
+  idPrefix?: string;
+}
+
+const { lang, idPrefix = "cf" } = Astro.props;
+const s = t(lang);
+const id = (name: string) => `${idPrefix}-${name}`;
+---
+
+<form
+  class="grid gap-4"
+  novalidate
+  data-inquiry-form
+  data-lang={lang}
+  data-whatsapp={site.contact.whatsappNumber}
+  data-email={site.contact.email}
+  data-phone={site.contact.phone}
+>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div>
+      <label for={id("name")} class="label">{s.name} <span class="text-[#b5473a]" aria-hidden="true">*</span></label>
+      <input id={id("name")} name="name" type="text" required maxlength="120" autocomplete="name" class="field" />
+    </div>
+    <div>
+      <label for={id("phone")} class="label">{s.phone}</label>
+      <input id={id("phone")} name="phone" type="tel" maxlength="40" autocomplete="tel" dir="ltr" class="field text-end" />
+    </div>
+  </div>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div>
+      <label for={id("email")} class="label">{s.email} <span class="text-[#b5473a]" aria-hidden="true">*</span></label>
+      <input id={id("email")} name="email" type="email" required maxlength="160" autocomplete="email" dir="ltr" class="field text-end" />
+    </div>
+    <div>
+      <label for={id("subject")} class="label">{s.subject}</label>
+      <select id={id("subject")} name="subject" class="field">
+        {s.subjects.map((subject) => <option value={subject}>{subject}</option>)}
+      </select>
+    </div>
+  </div>
+  <div>
+    <label for={id("message")} class="label">{s.message} <span class="text-[#b5473a]" aria-hidden="true">*</span></label>
+    <textarea id={id("message")} name="message" required rows="4" maxlength="3000" class="field resize-y"></textarea>
+  </div>
+  <div class="hidden" aria-hidden="true">
+    <label for={id("website")}>Website</label>
+    <input id={id("website")} name="website" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+  <div class="flex flex-wrap items-center gap-3">
+    <button type="submit" class="btn btn-primary min-w-40" data-submit>
+      <Icon name="mail" class="size-5" />
+      <span data-submit-label>{s.send}</span>
+    </button>
+    <a
+      href={whatsappLink(site.contact.whatsappNumber, s.whatsappHello)}
+      class="btn btn-whatsapp"
+      target="_blank"
+      rel="noopener"
+      data-whatsapp-fallback
+    >
+      <Icon name="whatsapp" class="size-5" />
+      {s.orWhatsapp}
+    </a>
+  </div>
+  <div role="status" aria-live="polite" data-form-status></div>
+</form>

@@ -1,0 +1,84 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Icon from "../components/Icon.astro";
+import PageHeader from "../components/PageHeader.astro";
+import PlaceGrid from "../components/PlaceGrid.astro";
+import { businessesFor, categories, categoryHref, categoryName, inkOn, safeColor } from "../lib/data";
+import { localePath, t } from "../lib/i18n";
+import type { Category, Lang } from "../lib/types";
+
+interface Props {
+  lang: Lang;
+  category: Category;
+}
+
+const { lang, category } = Astro.props;
+const s = t(lang);
+const color = safeColor(category.color);
+const ink = inkOn(color);
+const name = categoryName(category, lang);
+const places = businessesFor(lang).filter((b) => b.category === category.slug);
+const icon = category.bigIcon ?? category.icon;
+const ref = `categories:items[slug=${category.slug}]`;
+const others = categories.filter((c) => c.slug !== category.slug);
+---
+
+<BaseLayout lang={lang} title={name} description={category[lang].description || s.attractionsLead} image={places.find((p) => p.photos[0])?.photos[0]?.src}>
+  <PageHeader
+    lang={lang}
+    title={name}
+    titleRef={`${ref}.${lang}.name`}
+    lead={category[lang].description}
+    leadRef={`${ref}.${lang}.description`}
+    trail={[{ label: s.nav.attractions, href: localePath("/attractions/", lang) }]}
+    color={color}
+    ink={ink}
+  >
+    {
+      icon && (
+        <img
+          slot="icon"
+          src={icon.src}
+          alt=""
+          width="74"
+          height="74"
+          class="size-16 shrink-0 rounded-full shadow-[0_6px_18px_rgb(0_0_0/0.3)] ring-4 ring-white/80 sm:size-24"
+          decoding="async"
+        />
+      )
+    }
+  </PageHeader>
+
+  <section class="container-site py-8 sm:py-10">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <p class="text-[1rem] font-bold text-ink-soft" data-count-for={category.slug} data-count-label={s.places(999).replace("999", "{n}")}>
+        {s.places(places.length)}
+      </p>
+      <a href={localePath("/attractions/", lang)} class="inline-flex items-center gap-1.5 font-bold text-olive-deep hover:underline">
+        <Icon name="search" class="size-4.5" />
+        {s.allPlaces}
+      </a>
+    </div>
+    <div class="mt-5">
+      <PlaceGrid places={places} lang={lang} filter={{ category: category.slug }} eagerCount={3} />
+    </div>
+  </section>
+
+  <section class="border-t border-olive/10 bg-sage py-8">
+    <div class="container-site">
+      <h2 class="text-[1.1rem] font-bold text-ink">{s.attractionsTitle}</h2>
+      <ul class="mt-4 flex flex-wrap gap-2" role="list">
+        {
+          others.map((c) => (
+            <li>
+              <a href={categoryHref(lang, c.slug)} class="chip">
+                <span class="size-2.5 rounded-full" style={`background:${safeColor(c.color)}`} aria-hidden="true" />
+                {categoryName(c, lang)}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

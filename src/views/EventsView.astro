@@ -1,0 +1,50 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import EventGrid from "../components/EventGrid.astro";
+import Icon from "../components/Icon.astro";
+import PageHeader from "../components/PageHeader.astro";
+import { eventsFor, pages } from "../lib/data";
+import { localePath, t } from "../lib/i18n";
+import type { EventKind, Lang } from "../lib/types";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang);
+const intro = pages.events[lang];
+const all = eventsFor(lang);
+const groups: { kinds: EventKind[]; title: string }[] = [
+  { kinds: ["festival"], title: s.festivalPages },
+  { kinds: ["tour"], title: s.eventKinds.tour },
+  { kinds: ["ramadan"], title: s.ramadanEvents },
+];
+---
+
+<BaseLayout lang={lang} title={intro.title} description={intro.intro}>
+  <PageHeader lang={lang} title={intro.title} titleRef={`pages:events.${lang}.title`} lead={intro.intro} leadRef={`pages:events.${lang}.intro`} />
+  <div class="container-site grid gap-12 py-10 sm:py-12">
+    {
+      groups.map((group) => {
+        const items = all.filter((e) => group.kinds.includes(e.kind));
+        return (
+          <section data-hide-empty hidden={items.length === 0}>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h2 class="section-title">{group.title}</h2>
+              {group.kinds.includes("ramadan") && (
+                <a href={localePath("/ramadan/", lang)} class="inline-flex items-center gap-1.5 font-bold text-olive-deep hover:underline">
+                  <Icon name="moon" class="size-4.5" />
+                  {s.nav.ramadan}
+                </a>
+              )}
+            </div>
+            <div class="mt-5">
+              <EventGrid lang={lang} events={items} kinds={group.kinds} />
+            </div>
+          </section>
+        );
+      })
+    }
+  </div>
+</BaseLayout>

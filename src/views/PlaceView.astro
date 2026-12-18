@@ -1,0 +1,23 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PlaceBody from "./PlaceBody.astro";
+import { bizText, categoryHref, categoryOf, excerpt } from "../lib/data";
+import { localePath } from "../lib/i18n";
+import type { Business, Lang } from "../lib/types";
+
+interface Props {
+  lang: Lang;
+  place: Business;
+}
+
+const { lang, place } = Astro.props;
+const category = categoryOf(place.category);
+const { name, paragraphs } = bizText(place, lang);
+const own = localePath(`/attractions/${place.category}/${place.slug}/`, "he");
+// A place only the Arabic site lists has no Hebrew page: the Hebrew switch opens its category.
+const twins = place.arOnly ? { he: categoryHref("he", place.category), ar: localePath(own, "ar") } : undefined;
+---
+
+<BaseLayout lang={lang} title={name} description={excerpt(paragraphs, 170) || undefined} image={place.photos[0]?.src} twins={twins}>
+  <PlaceBody lang={lang} place={place} category={category} cmsRef={`businesses:items[slug=${place.slug}]`} />
+</BaseLayout>

@@ -1,0 +1,81 @@
+---
+/**
+ * The body of a place's page: gallery (or a styled category card when it has no photos), text, contact panel and
+ * related places. 404.astro renders it as a template for places added in the CMS, with `@REF@`, `@SLUG@` and `@CAT@`.
+ */
+import BizInfo from "../components/BizInfo.astro";
+import PageHeader from "../components/PageHeader.astro";
+import PhotoGallery from "../components/PhotoGallery.astro";
+import PlaceGrid from "../components/PlaceGrid.astro";
+import Prose from "../components/Prose.astro";
+import { bizText, businessesFor, categoryHref, categoryName, safeColor } from "../lib/data";
+import { localePath, t } from "../lib/i18n";
+import type { Business, Category, Lang } from "../lib/types";
+
+interface Props {
+  lang: Lang;
+  place: Business;
+  category: Category | undefined;
+  /** `businesses:items[slug=…]`, or `@REF@` in the 404 template. */
+  cmsRef: string;
+  template?: boolean;
+}
+
+const { lang, place, category, cmsRef, template = false } = Astro.props;
+const s = t(lang);
+const { name, paragraphs } = bizText(place, lang);
+const color = safeColor(category?.color);
+const icon = category?.bigIcon ?? category?.icon;
+const related = template ? [] : businessesFor(lang).filter((b) => b.category === place.category && b.slug !== place.slug).slice(0, 4);
+const catLabel = template ? s.nav.attractions : categoryName(category, lang);
+const trail = [
+  { label: s.nav.attractions, href: localePath("/attractions/", lang) },
+  ...(template ? [] : [{ label: catLabel, href: categoryHref(lang, place.category) }]),
+];
+const galleryClass = (n: number) => (n === 1 ? "grid-cols-1 max-w-3xl" : n === 2 ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-3");
+---
+
+<PageHeader lang={lang} title={name} titleRef={`${cmsRef}.${lang}.name`} trail={trail} />
+
+<section class="container-site grid gap-8 py-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-10">
+  <div class="min-w-0">
+    <div data-photos-wrap>
+      <PhotoGallery
+        photos={place.photos}
+        cmsRef={`${cmsRef}.photos`}
+        group={`place-${place.slug}`}
+        context={name}
+        lang={lang}
+        class={galleryClass(place.photos.length)}
+        feature={template || place.photos.length >= 3}
+      />
+      <div
+        class="grid aspect-[16/7] place-items-center rounded-2xl bg-[var(--cat)] bg-[radial-gradient(circle_at_25%_15%,rgb(255_255_255/0.25),transparent_60%)] shadow-[var(--shadow-card)]"
+        style={`--cat:${color}`}
+        hidden={place.photos.length > 0}
+        data-photos-empty
+      >
+        <img src={icon?.src ?? "data:,"} alt="" width="74" height="74" class="size-24 rounded-full ring-8 ring-white/30" loading="lazy" decoding="async" hidden={!icon && !template} />
+      </div>
+    </div>
+    <Prose paragraphs={paragraphs} cmsRef={`${cmsRef}.${lang}.paragraphs`} class="mt-8 max-w-[68ch]" />
+  </div>
+  <div>
+    <BizInfo lang={lang} place={place} category={category} cmsRef={cmsRef} template={template} />
+  </div>
+</section>
+
+<section class="border-t border-olive/10 bg-sage py-10 sm:py-12" data-hide-empty hidden={!template && related.length === 0}>
+  <div class="container-site">
+    <h2 class="section-title">{s.morePlaces}</h2>
+    <div class="mt-6">
+      <PlaceGrid
+        places={related}
+        lang={lang}
+        compact
+        class="grid-cols-2 lg:grid-cols-4"
+        filter={{ category: template ? "@CAT@" : place.category, exclude: template ? "@SLUG@" : place.slug, limit: 4 }}
+      />
+    </div>
+  </div>
+</section>

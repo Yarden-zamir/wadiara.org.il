@@ -1,0 +1,37 @@
+---
+/**
+ * Paragraphs as text, subheadings and a details table ("עלות: 50 ש״ח" lines). cmsRender.ts (renderer "prose")
+ * rebuilds the same markup from edited paragraphs.
+ */
+import { proseBlocks } from "../lib/content";
+
+interface Props {
+  paragraphs: string[];
+  cmsRef?: string;
+  class?: string;
+}
+
+const { paragraphs, cmsRef, class: className } = Astro.props;
+const blocks = proseBlocks(paragraphs);
+---
+
+<div class:list={["prose-wadi", className]} data-cms-list={cmsRef} data-cms-renderer={cmsRef ? "prose" : undefined}>
+  {
+    blocks.map((block) =>
+      block.kind === "facts" ? (
+        <dl class="facts">
+          {block.items.map((item) => (
+            <div>
+              <dt>{item.label}</dt>
+              <dd>{item.value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : block.kind === "heading" ? (
+        <h3>{block.text}</h3>
+      ) : (
+        <p>{block.text}</p>
+      ),
+    )
+  }
+</div>

@@ -1,0 +1,276 @@
+@import "tailwindcss";
+
+@theme {
+  --color-olive: #678044;
+  --color-olive-deep: #4e6530;
+  --color-olive-dark: #3d5026;
+  --color-olive-soft: #8aa063;
+  --color-buttercup: #f4eea9;
+  --color-buttercup-deep: #e9df7c;
+  --color-sage: #e5e7dc;
+  --color-sage-light: #eff2e8;
+  --color-sage-dark: #d6dac9;
+  --color-stone: #e2e5d8;
+  --color-ink: #33382e;
+  --color-ink-soft: #545a4c;
+  --color-muted: #646b5a;
+  --color-charcoal: #3f423b;
+  --color-gold-ink: #2e3329;
+  --color-paper: #ffffff;
+  --color-whatsapp: #1f9d55;
+
+  --font-sans: "Heebo", "Alef", "Segoe UI", "Arial Hebrew", Arial, sans-serif;
+  --font-display: "Alef", "Heebo", "Arial Hebrew", sans-serif;
+  --font-arabic: "Cairo", "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+
+  --shadow-card: 0 1px 2px rgb(51 56 46 / 0.08), 0 8px 24px -12px rgb(51 56 46 / 0.28);
+  --shadow-lift: 0 2px 4px rgb(51 56 46 / 0.1), 0 18px 36px -16px rgb(51 56 46 / 0.4);
+  --ease-soft: cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+/* kitshn-cms editor, owner toolbar and lightbox in the olive of the Green Tapestry. */
+:root {
+  --cms-accent: #678044;
+  --cms-accent-2: #4e6530;
+  --header-pattern: url("/images/top_strip_bg-06e2c189b5.png");
+  --footer-pattern: url("/images/footer_bg-abfc15e2f1.png");
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 1rem;
+    background-color: var(--color-charcoal);
+  }
+
+  body {
+    @apply bg-sage-light font-sans text-ink antialiased;
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+
+  :lang(ar) body,
+  body:lang(ar) {
+    font-family: var(--font-arabic);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a,
+  button,
+  summary,
+  input,
+  select,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-olive);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: rgb(103 128 68 / 0.25);
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  /* The 404 page carries both languages; the path picks one. */
+  html[lang="ar"] [data-only="he"],
+  html[lang="he"] [data-only="ar"] {
+    display: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .font-display {
+    font-family: var(--font-display);
+  }
+  :lang(ar) .font-display {
+    font-family: var(--font-arabic);
+  }
+
+  .pattern-header {
+    background-color: var(--color-olive-deep);
+    background-image: var(--header-pattern);
+    background-size: 279px 68px;
+    background-repeat: repeat;
+  }
+
+  .pattern-footer {
+    background-color: var(--color-charcoal);
+    background-image: var(--footer-pattern);
+    background-size: 280px 224px;
+    background-repeat: repeat;
+  }
+
+  .container-site {
+    width: 100%;
+    max-width: 78rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 640px) {
+    .container-site {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  .eyebrow {
+    @apply text-[0.8rem] font-bold tracking-wide text-olive uppercase;
+  }
+
+  .section-title {
+    @apply font-display text-[1.65rem] leading-tight font-bold text-ink sm:text-[2rem];
+  }
+
+  .section-lead {
+    @apply mt-2 max-w-[60ch] text-[1.02rem] leading-relaxed text-muted;
+  }
+
+  .card {
+    @apply overflow-hidden rounded-2xl bg-paper shadow-[var(--shadow-card)];
+  }
+
+  .card-link {
+    @apply transition-[transform,box-shadow] duration-300;
+    transition-timing-function: var(--ease-soft);
+  }
+  .card-link:hover,
+  .card-link:focus-within {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-[0.98rem] font-bold transition-colors duration-200;
+  }
+  .btn-primary {
+    @apply bg-olive text-white hover:bg-olive-deep;
+  }
+  .btn-ghost {
+    @apply border border-olive/35 bg-paper text-olive-deep hover:border-olive hover:bg-sage-light;
+  }
+  .btn-buttercup {
+    @apply bg-buttercup text-ink hover:bg-buttercup-deep;
+  }
+  .btn-whatsapp {
+    @apply bg-whatsapp text-white hover:brightness-95;
+  }
+
+  .chip {
+    @apply inline-flex min-h-9 items-center gap-1.5 rounded-full border border-olive/25 bg-paper px-3.5 py-1.5 text-[0.9rem] font-medium text-ink transition-colors hover:border-olive hover:bg-sage-light;
+  }
+  .chip[aria-pressed="true"],
+  .chip[aria-current="page"] {
+    @apply border-olive bg-olive text-white;
+  }
+
+  .prose-wadi {
+    @apply text-[1.05rem] leading-[1.85] text-ink;
+  }
+  .prose-wadi > * + * {
+    margin-top: 0.9em;
+  }
+  .prose-wadi h3 {
+    @apply font-display text-[1.15rem] font-bold text-olive-deep;
+  }
+
+  .facts {
+    @apply grid gap-x-6 gap-y-2 rounded-xl border border-olive/20 bg-sage-light p-4 sm:grid-cols-2;
+  }
+  .facts > div {
+    @apply flex flex-wrap gap-x-2 text-[0.98rem];
+  }
+  .facts dt {
+    @apply font-bold text-olive-deep;
+  }
+  .facts dt::after {
+    content: ":";
+  }
+
+  .field {
+    @apply block w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-[1rem] text-ink shadow-inner shadow-ink/5 placeholder:text-muted/70 focus:border-olive focus:outline-none focus:ring-3 focus:ring-olive/20;
+  }
+  .field[aria-invalid="true"] {
+    @apply border-[#b5473a];
+  }
+
+  .label {
+    @apply mb-1.5 block text-[0.95rem] font-bold text-ink;
+  }
+
+  /* Hero slideshow: only the active slide shows, before and after the widget runs. */
+  .hero [data-slide] {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .hero [data-slide].is-active {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .thin-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(103 128 68 / 0.5) transparent;
+  }
+
+  .line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+/* Unlayered: these override kitshn-cms's own (unlayered) widget styles. */
+.hero {
+  overflow: visible;
+}
+.hero .kcms-slideshow-dots {
+  bottom: 2.9rem;
+}
+@media (min-width: 640px) {
+  .hero .kcms-slideshow-dots {
+    bottom: 3.4rem;
+  }
+}
+
+/* The mobile menu: a dialog that slides in from the right (the start side in RTL). */
+dialog.drawer {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inset-inline-end: auto;
+}
+dialog.drawer[open] {
+  animation: drawer-in 0.28s var(--ease-soft);
+}
+@keyframes drawer-in {
+  from {
+    transform: translateX(100%);
+  }
+}

@@ -1,0 +1,78 @@
+---
+/** A photo grid that opens in the kitshn-cms lightbox. cmsRender.ts (renderGallery "photos") rebuilds it after edits. */
+import Icon from "./Icon.astro";
+import { photoAlt } from "../lib/content";
+import { t } from "../lib/i18n";
+import type { ImageAsset, Lang } from "../lib/types";
+
+interface Props {
+  photos: ImageAsset[];
+  cmsRef: string;
+  /** Lightbox group: arrows move inside one gallery. */
+  group: string;
+  /** Names the photos in alt text when a photo has no alt of its own. */
+  context: string;
+  lang: Lang;
+  class?: string;
+  /** Make the first photo span two columns and rows (a detail page's lead photo). */
+  feature?: boolean;
+}
+
+const { photos, cmsRef, group, context, lang, class: className = "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4", feature = false } = Astro.props;
+const s = t(lang);
+const sample: ImageAsset = { src: "data:,", alt: "" };
+---
+
+<ul
+  class:list={["grid gap-3 sm:gap-4", className, feature && "gallery-feature"]}
+  role="list"
+  data-cms-gallery={cmsRef}
+  data-gallery="photos"
+  data-lightbox-group={group}
+  data-context={context}
+>
+  {
+    photos.map((photo, i) => (
+      <li class:list={["min-w-0", feature && i === 0 && "col-span-2 row-span-2"]}>
+        <a
+          href={photo.src}
+          class="group relative block aspect-[4/3] overflow-hidden rounded-xl bg-sage shadow-[var(--shadow-card)]"
+          data-lightbox-item
+          data-caption={photo.caption || photoAlt(photo, context, i)}
+          aria-label={`${s.openPhoto}: ${photoAlt(photo, context, i)}`}
+          data-slot="link"
+        >
+          <img
+            src={photo.src}
+            alt={photoAlt(photo, context, i)}
+            width={photo.width ?? undefined}
+            height={photo.height ?? undefined}
+            class="size-full object-cover transition-transform duration-700 group-hover:scale-[1.05]"
+            loading={i < 2 ? "eager" : "lazy"}
+            decoding="async"
+            data-slot="img"
+          />
+          <span
+            class="absolute end-2 bottom-2 grid size-8 place-items-center rounded-full bg-black/45 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+            aria-hidden="true"
+          >
+            <Icon name="zoom" class="size-4.5" />
+          </span>
+        </a>
+      </li>
+    ))
+  }
+  <template data-tpl>
+    <li class="min-w-0">
+      <a href="#" class="group relative block aspect-[4/3] overflow-hidden rounded-xl bg-sage shadow-[var(--shadow-card)]" data-lightbox-item data-slot="link">
+        <img src="data:," alt="" class="size-full object-cover transition-transform duration-700 group-hover:scale-[1.05]" loading="lazy" decoding="async" data-slot="img" />
+        <span
+          class="absolute end-2 bottom-2 grid size-8 place-items-center rounded-full bg-black/45 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+          aria-hidden="true"
+        >
+          <Icon name="zoom" class="size-4.5" />
+        </span>
+      </a>
+    </li>
+  </template>
+</ul>

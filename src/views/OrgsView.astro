@@ -1,0 +1,29 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import OrgGrid from "../components/OrgGrid.astro";
+import PageHeader from "../components/PageHeader.astro";
+import { pages } from "../lib/data";
+import { localePath, t } from "../lib/i18n";
+import type { Lang } from "../lib/types";
+
+interface Props {
+  lang: Lang;
+  kind: "partners" | "municipalities";
+}
+
+const { lang, kind } = Astro.props;
+const s = t(lang);
+const title = kind === "partners" ? s.partnersTitle : s.municipalitiesTitle;
+const lead = kind === "partners" ? s.partnersLead : s.municipalitiesLead;
+const other = kind === "partners" ? { label: s.municipalitiesTitle, href: localePath("/municipalities/", lang) } : { label: s.partnersTitle, href: localePath("/partners/", lang) };
+---
+
+<BaseLayout lang={lang} title={title} description={lead}>
+  <PageHeader lang={lang} title={title} lead={lead} trail={[{ label: s.nav.about, href: localePath("/about/", lang) }]} />
+  <section class="container-site py-10 sm:py-12">
+    <OrgGrid lang={lang} orgs={pages[kind].items} cmsRef={`pages:${kind}.items`} class={kind === "partners" ? undefined : "grid-cols-1 min-[430px]:grid-cols-2 lg:grid-cols-5"} />
+    <p class="mt-10 text-center">
+      <a href={other.href} class="btn btn-ghost">{other.label}</a>
+    </p>
+  </section>
+</BaseLayout>

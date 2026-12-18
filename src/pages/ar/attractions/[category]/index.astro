@@ -1,0 +1,11 @@
+---
+import type { GetStaticPaths } from "astro";
+import CategoryView from "../../../../views/CategoryView.astro";
+import { categories } from "../../../../lib/data";
+
+export const getStaticPaths = (() => categories.map((category) => ({ params: { category: category.slug }, props: { category } }))) satisfies GetStaticPaths;
+
+const { category } = Astro.props;
+---
+
+<CategoryView lang="ar" category={category} />

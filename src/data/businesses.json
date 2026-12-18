@@ -9,7 +9,7 @@
       },
       "phone": "057-2220284, 050-2239075",
       "email": "",
-      "website": "http://",
+      "website": "",
       "lat": 32.422891,
       "lng": 35.03576399999997,
       "photos": [],
@@ -32,7 +32,8 @@
       "hasAr": false,
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/other/%D7%9E%D7%90%D7%A4%D7%99%D7%AA-%D7%A2%D7%95%D7%9E%D7%A8-%D7%90%D7%9C-%D7%A1%D7%91%D7%A2-%D7%91%D7%A2%D7%9E/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-99207d47",
@@ -43,7 +44,7 @@
       },
       "phone": "050-9332123, פקס - 04-6253050",
       "email": "kifah@zahav.net.il",
-      "website": "http://",
+      "website": "",
       "lat": 32.361953,
       "lng": 35.030047999999965,
       "photos": [],
@@ -62,7 +63,8 @@
       "hasAr": false,
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/other/%D7%97%D7%A8%D7%96%D7%90%D7%9C%D7%9C%D7%94-%D7%9B%D7%A4%D7%90%D7%97/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-68373edd",
@@ -73,7 +75,7 @@
       },
       "phone": "",
       "email": "",
-      "website": "http://",
+      "website": "",
       "lat": 32.484427,
       "lng": 35.01006899999993,
       "photos": [],
@@ -95,7 +97,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%90%D7%AA%D7%A8%D7%99-%D7%98%D7%91%D7%A2-%D7%95%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99%D7%9D/%D7%9E%D7%A1%D7%9C%D7%95%D7%9C-%D7%97%D7%9E%D7%A1%D7%94-%D7%90%D7%95%D7%9D-%D7%90%D7%9C-%D7%A4%D7%90%D7%97%D7%9D/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%85%D9%88%D8%A7%D9%82%D8%B9-%D9%88%D9%85%D8%B3%D8%A7%D8%B1%D8%A7%D8%AA/%D9%85%D8%B3%D8%A7%D8%B1-%D8%AE%D9%85%D8%B3%D9%87-%D8%A7%D9%85-%D8%A7%D9%84%D9%81%D8%AD%D9%85-2/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-a33a1968",
@@ -127,7 +130,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%90%D7%AA%D7%A8%D7%99-%D7%98%D7%91%D7%A2-%D7%95%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99%D7%9D/%D7%AA%D7%9C-%D7%9E%D7%92%D7%99%D7%93%D7%95/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%85%D9%88%D8%A7%D9%82%D8%B9-%D9%88%D9%85%D8%B3%D8%A7%D8%B1%D8%A7%D8%AA/%D8%AA%D9%84-%D9%85%D8%AC%D9%8A%D8%AF%D9%88-2/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-9d43832a",
@@ -138,7 +142,7 @@
       },
       "phone": "04-6310189",
       "email": "",
-      "website": "http://www.facebook.com/MmtqyHsybh?fref=ts",
+      "website": "http://www.facebook.com/MmtqyHsybh",
       "lat": 32.517127,
       "lng": 35.14852900000005,
       "photos": [
@@ -167,7 +171,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%9E%D7%A1%D7%A2%D7%93%D7%95%D7%AA-%D7%95%D7%9E%D7%AA%D7%95%D7%A7%D7%99%D7%9D/%D7%9E%D7%9E%D7%AA%D7%A7%D7%99-%D7%97%D7%A1%D7%99%D7%91%D7%94/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%85%D8%B7%D8%A7%D8%B9%D9%85-%D9%88%D8%AD%D9%84%D9%88%D9%8A%D8%A7%D8%AA-ar/%D8%AD%D9%84%D9%88%D9%8A%D8%A7%D8%AA-%D8%AD%D8%B3%D9%8A%D8%A8%D8%A7/"
-      ]
+      ],
+      "featured": true
     },
     {
       "slug": "place-c63610ca",
@@ -178,7 +183,7 @@
       },
       "phone": "04-6357011",
       "email": "abeer.yahya@gmail.com",
-      "website": "http://",
+      "website": "",
       "lat": 32.484427,
       "lng": 35.01006899999993,
       "photos": [
@@ -208,7 +213,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%9E%D7%95%D7%A8%D7%A9%D7%AA-%D7%95%D7%94%D7%99%D7%A1%D7%98%D7%95%D7%A8%D7%99%D7%94/%D7%9E%D7%95%D7%A4-%D7%9B%D7%A4%D7%A8-%D7%A7%D7%A8%D7%A2/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%86%D8%B4%D8%A7%D8%B7-%D8%AA%D8%B1%D8%A7%D8%AB-%D9%88%D8%AD%D8%B6%D8%A7%D8%B1%D9%87-ar/%D8%A8%D8%AD%D8%AB-%D9%88%D8%AA%D8%B7%D9%88%D9%8A%D8%B1-%D9%83%D9%81%D8%B1%D9%82%D8%B1%D8%B9/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-63e89d2f",
@@ -219,7 +225,7 @@
       },
       "phone": "טלי גאון - 050-2616877",
       "email": "mishgaon@gmail.com",
-      "website": "http://",
+      "website": "",
       "lat": 32.485178,
       "lng": 35.10873000000004,
       "photos": [
@@ -251,7 +257,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%A1%D7%93%D7%A0%D7%90%D7%95%D7%AA-%D7%95%D7%92%D7%9C%D7%A8%D7%99%D7%95%D7%AA-%D7%90%D7%9E%D7%A0%D7%95%D7%AA/%D7%98%D7%9C%D7%99-%D7%95%D7%90%D7%99%D7%99%D7%9C-%D7%92%D7%90%D7%95%D7%9F/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%88%D8%B1%D8%B4-%D8%B9%D9%85%D9%84-%D9%88%D9%85%D8%B9%D8%A7%D8%B1%D8%B6-%D9%81%D9%86%D9%8A%D8%A9-ar/%D8%B7%D8%A7%D9%84%D9%8A-%D9%88%D8%A7%D9%8A%D8%A7%D9%84-%D8%AC%D8%A7%D8%A6%D9%88%D9%86/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-53d559ba",
@@ -293,7 +300,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%90%D7%AA%D7%A8%D7%99-%D7%98%D7%91%D7%A2-%D7%95%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99%D7%9D/%D7%A9%D7%91%D7%99%D7%9C-%D7%A9%D7%9B%D7%A0%D7%99%D7%9D-%D7%91%D7%90%D7%A7%D7%94-%D7%92%D7%AA/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%85%D9%88%D8%A7%D9%82%D8%B9-%D9%88%D9%85%D8%B3%D8%A7%D8%B1%D8%A7%D8%AA/%D9%85%D8%B3%D8%A7%D8%B1-%D8%B7%D8%B1%D9%8A%D9%82-%D8%A7%D9%84%D8%AC%D9%8A%D8%B1%D8%A7%D9%86-%D8%A8%D8%A7%D9%82%D9%87-%D8%AC%D8%AA-3/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-87d48d15",
@@ -304,7 +312,7 @@
       },
       "phone": "",
       "email": "",
-      "website": "http://",
+      "website": "",
       "lat": 32.484427,
       "lng": 35.01006899999993,
       "photos": [],
@@ -327,7 +335,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%90%D7%AA%D7%A8%D7%99-%D7%98%D7%91%D7%A2-%D7%95%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99%D7%9D/%D7%A6%D7%99%D7%95%D7%A8-%D7%A7%D7%99%D7%A8-%D7%91%D7%90%D7%A7%D7%94-%D7%90%D7%9C-%D7%92%D7%A8%D7%91%D7%99%D7%99%D7%94/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%85%D9%88%D8%A7%D9%82%D8%B9-%D9%88%D9%85%D8%B3%D8%A7%D8%B1%D8%A7%D8%AA/%D8%B1%D8%B3%D9%85-%D8%A7%D9%84%D8%AD%D8%A7%D8%A6%D8%B7-%D9%81%D9%8A-%D8%A8%D8%A7%D9%82%D9%87-%D8%A7%D9%84%D8%BA%D8%B1%D8%A8%D9%8A%D9%87/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-c3eb869f",
@@ -338,7 +347,7 @@
       },
       "phone": "",
       "email": "",
-      "website": "http://",
+      "website": "",
       "lat": 32.484427,
       "lng": 35.01006899999993,
       "photos": [],
@@ -362,7 +371,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%90%D7%AA%D7%A8%D7%99-%D7%98%D7%91%D7%A2-%D7%95%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99%D7%9D/%D7%91%D7%90%D7%A8-%D7%91%D7%95%D7%A8%D7%99%D7%9F/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%85%D9%88%D8%A7%D9%82%D8%B9-%D9%88%D9%85%D8%B3%D8%A7%D8%B1%D8%A7%D8%AA/%D8%A8%D8%A6%D8%B1-%D8%A8%D9%88%D8%B1%D9%8A%D9%86/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-890a4094",
@@ -373,7 +383,7 @@
       },
       "phone": "",
       "email": "",
-      "website": "http://",
+      "website": "",
       "lat": 32.484427,
       "lng": 35.01006899999993,
       "photos": [],
@@ -398,7 +408,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%90%D7%AA%D7%A8%D7%99-%D7%98%D7%91%D7%A2-%D7%95%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99%D7%9D/%D7%91%D7%90%D7%A8-%D7%91%D7%A7%D7%94/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%85%D9%88%D8%A7%D9%82%D8%B9-%D9%88%D9%85%D8%B3%D8%A7%D8%B1%D8%A7%D8%AA/%D8%A8%D8%A6%D8%B1-%D8%A8%D8%A7%D9%82%D9%87/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-f9b86e74",
@@ -409,7 +420,7 @@
       },
       "phone": "054-4306468, פקס - 077-6210030",
       "email": "joena@inter.net.il",
-      "website": "http://",
+      "website": "",
       "lat": 32.485178,
       "lng": 35.10873000000004,
       "photos": [
@@ -438,7 +449,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%9E%D7%95%D7%A8%D7%99-%D7%94%D7%93%D7%A8%D7%9A-%D7%A9%D7%9C%D7%A0%D7%95/%D7%92%D7%95-%D7%A0%D7%A7%D7%A8/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D8%A7%D9%84%D9%85%D8%B1%D8%B4%D8%AF%D9%8A%D9%86-%D8%A7%D9%84%D8%B3%D9%8A%D8%A7%D8%AD%D9%8A%D9%8A%D9%86/%D8%AC%D9%88-%D9%86%D9%82%D8%A7%D8%B1-2/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-d781b133",
@@ -449,7 +461,7 @@
       },
       "phone": "יונתן - 050-7466229, 04-6373139",
       "email": "y19561@walla.com",
-      "website": "http://",
+      "website": "",
       "lat": 32.484427,
       "lng": 35.01006899999993,
       "photos": [
@@ -476,7 +488,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%9E%D7%A4%D7%92%D7%A9%D7%99-%D7%AA%D7%A8%D7%91%D7%95%D7%AA/%D7%A9%D7%9E%D7%9F-%D7%A2%D7%99%D7%A8%D7%95%D7%9F-%D7%A9%D7%9E%D7%9F-%D7%96%D7%99%D7%AA-%D7%9B%D7%AA%D7%99%D7%AA-%D7%9E%D7%A2%D7%95%D7%9C%D7%94/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%85%D9%86%D8%AA%D9%88%D8%AC-%D9%82%D8%B1%D9%88%D9%8A-%D9%88%D8%B6%D9%8A%D8%A7%D9%81%D9%87-%D8%A8%D9%8A%D8%AA%D9%8A%D9%87-ar/%D8%B2%D9%8A%D8%AA-%D8%B9%D9%8A%D8%B1%D9%88%D9%86-%D8%B2%D9%8A%D8%AA-%D8%B2%D9%8A%D8%AA%D9%88%D9%86-%D8%A8%D9%83%D8%B1-%D8%A8%D8%AC%D9%88%D8%AF%D9%87-%D8%B9%D8%A7%D9%84%D9%8A%D9%87/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-d4000294",
@@ -520,7 +533,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%90%D7%AA%D7%A8%D7%99-%D7%98%D7%91%D7%A2-%D7%95%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99%D7%9D/%D7%A9%D7%9E%D7%95%D7%A8%D7%AA-%D7%98%D7%91%D7%A2-%D7%99%D7%A2%D7%A8-%D7%90%D7%95%D7%9D-%D7%A8%D7%99%D7%97%D7%9F/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%85%D9%88%D8%A7%D9%82%D8%B9-%D9%88%D9%85%D8%B3%D8%A7%D8%B1%D8%A7%D8%AA/%D9%85%D8%AD%D9%85%D9%8A%D9%87-%D8%B7%D8%A8%D9%8A%D8%B9%D9%8A%D9%87-%D8%BA%D8%A7%D8%A8%D8%A9-%D8%A7%D9%85-%D8%A7%D9%84%D8%B1%D9%8A%D8%AD%D8%A7%D9%86/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-ac046b0a",
@@ -576,7 +590,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%90%D7%AA%D7%A8%D7%99-%D7%98%D7%91%D7%A2-%D7%95%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99%D7%9D/%D7%90%D7%9C-%D7%90%D7%97%D7%95%D7%95%D7%90%D7%98/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%85%D9%88%D8%A7%D9%82%D8%B9-%D9%88%D9%85%D8%B3%D8%A7%D8%B1%D8%A7%D8%AA/%D8%A7%D9%84%D8%A7%D8%AD%D9%88%D8%A7%D8%B7-2/"
-      ]
+      ],
+      "featured": true
     },
     {
       "slug": "place-99e7aeb9",
@@ -587,7 +602,7 @@
       },
       "phone": "",
       "email": "",
-      "website": "http://",
+      "website": "",
       "lat": 32.484427,
       "lng": 35.01006899999993,
       "photos": [
@@ -620,7 +635,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%90%D7%AA%D7%A8%D7%99-%D7%98%D7%91%D7%A2-%D7%95%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99%D7%9D/%D7%A4%D7%A1%D7%99%D7%A4%D7%A1-%D7%91%D7%90%D7%A7%D7%94-%D7%91%D7%90%D7%A7%D7%94-%D7%93%D7%90%D7%A8-%D7%90%D7%9C%D7%A1%D7%90%D7%9C%D7%9D/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%85%D9%88%D8%A7%D9%82%D8%B9-%D9%88%D9%85%D8%B3%D8%A7%D8%B1%D8%A7%D8%AA/%D9%81%D8%B3%D9%8A%D9%81%D8%B3%D8%A7%D8%A1-%D8%A8%D8%A7%D9%82%D9%87-3/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-7f436563",
@@ -662,7 +678,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%90%D7%AA%D7%A8%D7%99-%D7%98%D7%91%D7%A2-%D7%95%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99%D7%9D/%D7%97%D7%A4%D7%99%D7%A8%D7%95%D7%AA-%D7%AA%D7%9C-%D7%90%D7%A1%D7%95%D7%95%D7%99%D7%A8/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%85%D9%88%D8%A7%D9%82%D8%B9-%D9%88%D9%85%D8%B3%D8%A7%D8%B1%D8%A7%D8%AA/%D8%AD%D9%81%D8%B1%D9%8A%D8%A7%D8%AA-%D8%AA%D9%84-%D8%A7%D9%84%D8%A7%D8%B3%D8%A7%D9%88%D8%B1/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-ee985f24",
@@ -673,7 +690,7 @@
       },
       "phone": "",
       "email": "",
-      "website": "http://",
+      "website": "",
       "lat": 32.484427,
       "lng": 35.01006899999993,
       "photos": [
@@ -705,7 +722,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%90%D7%AA%D7%A8%D7%99-%D7%98%D7%91%D7%A2-%D7%95%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99%D7%9D/%D7%A9%D7%9E%D7%95%D7%A8%D7%AA-%D7%A2%D7%99%D7%A0%D7%95%D7%AA-%D7%90%D7%A1%D7%95%D7%95%D7%99%D7%A8-%D7%A2%D7%99%D7%9F-%D7%90%D7%A8%D7%95%D7%91%D7%95%D7%AA/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%85%D9%88%D8%A7%D9%82%D8%B9-%D9%88%D9%85%D8%B3%D8%A7%D8%B1%D8%A7%D8%AA/%D9%85%D8%AD%D9%85%D9%8A%D8%A9-%D8%B9%D9%8A%D9%86-%D8%A7%D9%84%D8%A7%D8%B3%D8%A7%D9%88%D8%B1-2/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-5b2df085",
@@ -716,7 +734,7 @@
       },
       "phone": "",
       "email": "",
-      "website": "http://",
+      "website": "",
       "lat": 32.484427,
       "lng": 35.01006899999993,
       "photos": [
@@ -755,7 +773,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%90%D7%AA%D7%A8%D7%99-%D7%98%D7%91%D7%A2-%D7%95%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99%D7%9D/%D7%A0%D7%97%D7%9C-%D7%94%D7%A7%D7%99%D7%A0%D7%99-%D7%90%D7%9C-%D7%9C%D7%92%D7%95%D7%9F/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%85%D9%88%D8%A7%D9%82%D8%B9-%D9%88%D9%85%D8%B3%D8%A7%D8%B1%D8%A7%D8%AA/%D9%88%D8%A7%D8%AF%D9%8A-%D8%A7%D9%84%D9%84%D8%AC%D9%88%D9%86/"
-      ]
+      ],
+      "featured": true
     },
     {
       "slug": "place-82c0624a",
@@ -796,7 +815,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%9E%D7%95%D7%A8%D7%A9%D7%AA-%D7%95%D7%94%D7%99%D7%A1%D7%98%D7%95%D7%A8%D7%99%D7%94/%D7%90%D7%A7%D7%93%D7%9E%D7%99%D7%99%D7%AA-%D7%90%D7%9C%D7%A7%D7%90%D7%A1%D7%99%D7%9E%D7%99/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%86%D8%B4%D8%A7%D8%B7-%D8%AA%D8%B1%D8%A7%D8%AB-%D9%88%D8%AD%D8%B6%D8%A7%D8%B1%D9%87-ar/%D8%A3%D9%83%D8%A7%D8%AF%D9%8A%D9%85%D9%8A%D8%A9-%D8%A7%D9%84%D9%82%D8%A7%D8%B3%D9%85%D9%8A-2/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-e18a4778",
@@ -841,7 +861,8 @@
       "hasAr": false,
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%9E%D7%95%D7%A8%D7%A9%D7%AA-%D7%95%D7%94%D7%99%D7%A1%D7%98%D7%95%D7%A8%D7%99%D7%94/%D7%94%D7%A2%D7%99%D7%92%D7%95%D7%9C-%D7%94%D7%A4%D7%A0%D7%99%D7%9E%D7%99-%D7%9C%D7%97%D7%91%D7%A8%D7%95%D7%AA-%D7%95%D7%90%D7%A8%D7%95%D7%A2%D7%99%D7%9D/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-bf360da1",
@@ -852,7 +873,7 @@
       },
       "phone": "050-5835517",
       "email": "shireen.mh@gmail.com",
-      "website": "http://",
+      "website": "",
       "lat": 32.517127,
       "lng": 35.14852900000005,
       "photos": [
@@ -892,7 +913,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%9E%D7%95%D7%A8%D7%99-%D7%94%D7%93%D7%A8%D7%9A-%D7%A9%D7%9C%D7%A0%D7%95/%D7%A9%D7%99%D7%A8%D7%99%D7%9F-%D7%9E%D7%97%D7%90%D7%92%D7%A0%D7%94/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D8%A7%D9%84%D9%85%D8%B1%D8%B4%D8%AF%D9%8A%D9%86-%D8%A7%D9%84%D8%B3%D9%8A%D8%A7%D8%AD%D9%8A%D9%8A%D9%86/%D8%B4%D8%B1%D9%8A%D9%86-%D9%85%D8%AD%D8%A7%D8%AC%D9%86%D9%87-2/"
-      ]
+      ],
+      "featured": true
     },
     {
       "slug": "place-d4235f4e",
@@ -903,7 +925,7 @@
       },
       "phone": "052-3853995",
       "email": "abukhaledkabha@gmail.com",
-      "website": "http://",
+      "website": "",
       "lat": 32.484427,
       "lng": 35.01006899999993,
       "photos": [
@@ -933,7 +955,8 @@
       "hasAr": false,
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%9E%D7%95%D7%A8%D7%99-%D7%94%D7%93%D7%A8%D7%9A-%D7%A9%D7%9C%D7%A0%D7%95/%D7%A2%D7%91%D7%93-%D7%90%D7%9C-%D7%A8%D7%97%D7%99%D7%9D-%D7%A7%D7%91%D7%94%D7%90/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-f21b60ea",
@@ -944,7 +967,7 @@
       },
       "phone": "052-5017033",
       "email": "ofra.hd@gmail.com",
-      "website": "http://",
+      "website": "",
       "lat": 32.484427,
       "lng": 35.01006899999993,
       "photos": [
@@ -972,7 +995,8 @@
       "hasAr": false,
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%9E%D7%95%D7%A8%D7%99-%D7%94%D7%93%D7%A8%D7%9A-%D7%A9%D7%9C%D7%A0%D7%95/%D7%A2%D7%A4%D7%A8%D7%94-%D7%97%D7%A8%D7%9C%D7%A4/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "dovi-joe-4x4-forever-8a18",
@@ -983,7 +1007,7 @@
       },
       "phone": "דובי – 050-5658987 ג'ו – 054-4306468",
       "email": "dovimoss1@gmail.com ,joena@inter.net.il",
-      "website": "http://",
+      "website": "",
       "lat": 32.484427,
       "lng": 35.01006899999993,
       "photos": [
@@ -1017,7 +1041,8 @@
       "hasAr": false,
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%9E%D7%95%D7%A8%D7%99-%D7%94%D7%93%D7%A8%D7%9A-%D7%A9%D7%9C%D7%A0%D7%95/dovi-joe-4x4-forever/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-f6a5aa78",
@@ -1060,7 +1085,8 @@
       "hasAr": false,
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%98%D7%99%D7%A4%D7%95%D7%9C%D7%99%D7%9D-%D7%95%D7%98%D7%99%D7%A4%D7%95%D7%97/%D7%9C%D7%91%D7%A0%D7%93%D7%A8/"
-      ]
+      ],
+      "featured": true
     },
     {
       "slug": "place-e659c8f6",
@@ -1107,7 +1133,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%98%D7%99%D7%A4%D7%95%D7%9C%D7%99%D7%9D-%D7%95%D7%98%D7%99%D7%A4%D7%95%D7%97/%D7%94%D7%A2%D7%99%D7%92%D7%95%D7%9C-%D7%94%D7%A4%D7%A0%D7%99%D7%9E%D7%99-%D7%98%D7%99%D7%A4%D7%95%D7%9C%D7%99%D7%9D-%D7%95%D7%A1%D7%93%D7%A0%D7%90%D7%95%D7%AA/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D8%B9%D9%84%D8%A7%D8%AC%D8%A7%D8%AA-%D9%88%D8%B9%D9%86%D8%A7%D9%8A%D9%87/787/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-a8bc8757",
@@ -1118,7 +1145,7 @@
       },
       "phone": "052-5400303",
       "email": "hazmanot@tooly.org.il",
-      "website": "http://http://www.tooly-givathaviva.co.il/",
+      "website": "http://www.tooly-givathaviva.co.il/",
       "lat": 32.484427,
       "lng": 35.01006899999993,
       "photos": [
@@ -1146,7 +1173,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/other/%D7%AA%D7%95%D7%9C%D7%99-%D7%92%D7%91%D7%A2%D7%AA-%D7%97%D7%91%D7%99%D7%91%D7%94/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D8%A7%D9%85%D8%A7%D9%83%D9%86-%D9%84%D9%84%D9%85%D8%A8%D9%8A%D8%AA/%D8%AA%D9%88%D9%84%D9%8A-%D8%AC%D9%81%D8%B9%D8%A7%D8%AA-%D8%AD%D8%A8%D9%8A%D8%A8%D9%87-2/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-d523fa1d",
@@ -1222,7 +1250,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%9E%D7%A7%D7%95%D7%9E%D7%95%D7%AA-%D7%9C%D7%99%D7%A0%D7%94/%D7%95%D7%99%D7%9C%D7%94-%D7%94%D7%A2%D7%99%D7%92%D7%95%D7%9C-%D7%94%D7%A4%D7%A0%D7%99%D7%9E%D7%99/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D8%A7%D9%85%D8%A7%D9%83%D9%86-%D9%84%D9%84%D9%85%D8%A8%D9%8A%D8%AA/%D9%81%D9%8A%D9%84%D8%A7-%D8%A7%D9%84%D8%AF%D8%A7%D8%A6%D8%B1%D9%87-%D8%A7%D9%84%D8%AF%D8%A7%D8%AE%D9%84%D9%8A%D9%87-2/"
-      ]
+      ],
+      "featured": true
     },
     {
       "slug": "place-b1a55092",
@@ -1277,7 +1306,8 @@
       "hasAr": false,
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%9E%D7%A4%D7%92%D7%A9%D7%99-%D7%AA%D7%A8%D7%91%D7%95%D7%AA/%D7%90%D7%99%D7%A8%D7%95%D7%97-%D7%91%D7%99%D7%AA%D7%99-%D7%9E%D7%A0%D7%90%D7%9C-%D7%A7%D7%A8%D7%9E%D7%90%D7%9F/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-7459f9ef",
@@ -1316,7 +1346,8 @@
       "hasAr": false,
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%9E%D7%A7%D7%95%D7%9E%D7%95%D7%AA-%D7%9C%D7%99%D7%A0%D7%94/%D7%94%D7%92%D7%91%D7%A2%D7%94-%D7%9E%D7%A8%D7%9B%D7%96-%D7%A1%D7%9E%D7%99%D7%A0%D7%A8%D7%99%D7%9D-%D7%95%D7%90%D7%99%D7%A8%D7%95%D7%97-%D7%91%D7%92%D7%91%D7%A2%D7%AA-%D7%97%D7%91%D7%99%D7%91%D7%94/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-866d889b",
@@ -1365,7 +1396,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%9E%D7%A1%D7%A2%D7%93%D7%95%D7%AA-%D7%95%D7%9E%D7%AA%D7%95%D7%A7%D7%99%D7%9D/%D7%97%D7%95%D7%9E%D7%95%D7%A1-%D7%90%D7%9C-%D7%A2%D7%9B%D7%90%D7%95%D7%95%D7%99/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%85%D8%B7%D8%A7%D8%B9%D9%85-%D9%88%D8%AD%D9%84%D9%88%D9%8A%D8%A7%D8%AA-ar/%D8%AD%D9%85%D8%B5-%D8%A7%D9%84%D8%B9%D9%83%D8%A7%D9%88%D9%8A/"
-      ]
+      ],
+      "featured": true
     },
     {
       "slug": "place-b165191e",
@@ -1376,7 +1408,7 @@
       },
       "phone": "04-6114242 , 04-6311706",
       "email": "",
-      "website": "http://",
+      "website": "",
       "lat": 32.484427,
       "lng": 35.01006899999993,
       "photos": [
@@ -1412,7 +1444,8 @@
       "hasAr": false,
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%9E%D7%A1%D7%A2%D7%93%D7%95%D7%AA-%D7%95%D7%9E%D7%AA%D7%95%D7%A7%D7%99%D7%9D/%D7%97%D7%95%D7%9E%D7%95%D7%A1-%D7%A4%D7%95%D7%9C-%D7%90%D7%91%D7%9F-%D7%A1%D7%99%D7%A0%D7%90-%D7%90%D7%95%D7%9D-%D7%90%D7%9C-%D7%A4%D7%97%D7%9D/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-5c08fae4",
@@ -1423,7 +1456,7 @@
       },
       "phone": "מוסטפא 052-8688639 , 04-6312828",
       "email": "",
-      "website": "http://",
+      "website": "",
       "lat": 32.484427,
       "lng": 35.01006899999993,
       "photos": [
@@ -1457,7 +1490,8 @@
       "hasAr": false,
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%9E%D7%A1%D7%A2%D7%93%D7%95%D7%AA-%D7%95%D7%9E%D7%AA%D7%95%D7%A7%D7%99%D7%9D/%D7%9E%D7%A1%D7%A2%D7%93%D7%AA-%D7%90%D7%9C-%D7%A2%D7%96%D7%90%D7%9C/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-e266f359",
@@ -1468,7 +1502,7 @@
       },
       "phone": "054-5552989, 04-8202883",
       "email": "",
-      "website": "http://",
+      "website": "",
       "lat": 32.484427,
       "lng": 35.01006899999993,
       "photos": [
@@ -1498,7 +1532,8 @@
       "hasAr": false,
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%9E%D7%A1%D7%A2%D7%93%D7%95%D7%AA-%D7%95%D7%9E%D7%AA%D7%95%D7%A7%D7%99%D7%9D/%D7%A9%D7%95%D7%95%D7%90%D7%A8%D7%9E%D7%94-%D7%90%D7%91%D7%95-%D7%9E%D7%97%D7%9E%D7%95%D7%93-%D7%95%D7%91%D7%A0%D7%99%D7%95/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-3131cc1a",
@@ -1551,7 +1586,8 @@
       "hasAr": false,
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%9E%D7%A1%D7%A2%D7%93%D7%95%D7%AA-%D7%95%D7%9E%D7%AA%D7%95%D7%A7%D7%99%D7%9D/%D7%A9%D7%95%D7%95%D7%90%D7%A8%D7%9E%D7%94-%D7%90%D7%91%D7%95-%D7%9E%D7%97%D7%A4%D7%95%D7%93/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-ea4bed11",
@@ -1562,7 +1598,7 @@
       },
       "phone": "050-4374597 , 04-6381377",
       "email": "",
-      "website": "http://",
+      "website": "",
       "lat": 32.484427,
       "lng": 35.01006899999993,
       "photos": [
@@ -1596,7 +1632,8 @@
       "hasAr": false,
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%9E%D7%A1%D7%A2%D7%93%D7%95%D7%AA-%D7%95%D7%9E%D7%AA%D7%95%D7%A7%D7%99%D7%9D/%D7%A9%D7%95%D7%95%D7%90%D7%A8%D7%9E%D7%94-%D7%90%D7%91%D7%95-%D7%A9%D7%A7%D7%99%D7%A8/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-272ff182",
@@ -1607,7 +1644,7 @@
       },
       "phone": "04-6314844",
       "email": "",
-      "website": "http://",
+      "website": "",
       "lat": 32.517127,
       "lng": 35.14852900000005,
       "photos": [],
@@ -1627,7 +1664,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/other/%D7%9E%D7%9E%D7%AA%D7%A7%D7%99-%D7%90%D7%97%D7%9E%D7%93-%D7%9E%D7%97%D7%A8%D7%95%D7%9D/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%85%D8%B7%D8%A7%D8%B9%D9%85-%D9%88%D8%AD%D9%84%D9%88%D9%8A%D8%A7%D8%AA-ar/%D8%AD%D9%84%D9%88%D9%8A%D8%A7%D8%AA-%D8%A7%D8%AD%D9%85%D8%AF-%D8%A7%D9%84%D9%85%D8%AD%D8%B1%D9%88%D9%85/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-5a2eedf1",
@@ -1638,7 +1676,7 @@
       },
       "phone": "054-2598578",
       "email": "",
-      "website": "http://",
+      "website": "",
       "lat": 32.484427,
       "lng": 35.01006899999993,
       "photos": [
@@ -1670,7 +1708,8 @@
       "hasAr": false,
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%9E%D7%A1%D7%A2%D7%93%D7%95%D7%AA-%D7%95%D7%9E%D7%AA%D7%95%D7%A7%D7%99%D7%9D/%D7%9E%D7%9E%D7%AA%D7%A7%D7%99-%D7%90%D7%9C-%D7%A7%D7%95%D7%93%D7%A1/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-600d25f7",
@@ -1681,7 +1720,7 @@
       },
       "phone": "050-4488111, 077-4408018",
       "email": "",
-      "website": "http://",
+      "website": "",
       "lat": 32.422891,
       "lng": 35.03576399999997,
       "photos": [
@@ -1708,7 +1747,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%9E%D7%A1%D7%A2%D7%93%D7%95%D7%AA-%D7%95%D7%9E%D7%AA%D7%95%D7%A7%D7%99%D7%9D/%D7%9E%D7%9E%D7%AA%D7%A7%D7%99-%D7%94%D7%9E%D7%A9%D7%95%D7%9C%D7%A9/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%85%D8%B7%D8%A7%D8%B9%D9%85-%D9%88%D8%AD%D9%84%D9%88%D9%8A%D8%A7%D8%AA-ar/%D8%AD%D9%84%D9%88%D9%8A%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D8%AB%D9%84%D8%AB/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-33b3c1f4",
@@ -1719,7 +1759,7 @@
       },
       "phone": "04-6372824",
       "email": "artgvha@givathaviva.org.il",
-      "website": "http://",
+      "website": "",
       "lat": 32.484427,
       "lng": 35.01006899999993,
       "photos": [
@@ -1747,7 +1787,8 @@
       "hasAr": false,
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%A1%D7%93%D7%A0%D7%90%D7%95%D7%AA-%D7%95%D7%92%D7%9C%D7%A8%D7%99%D7%95%D7%AA-%D7%90%D7%9E%D7%A0%D7%95%D7%AA/%D7%92%D7%9C%D7%A8%D7%99%D7%99%D7%AA-%D7%94%D7%A9%D7%9C%D7%95%D7%9D/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-544e44f7",
@@ -1758,7 +1799,7 @@
       },
       "phone": "צביקה - 052-3345490",
       "email": "",
-      "website": "http://",
+      "website": "",
       "lat": 32.484427,
       "lng": 35.01006899999993,
       "photos": [
@@ -1792,7 +1833,8 @@
       "hasAr": false,
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%A1%D7%93%D7%A0%D7%90%D7%95%D7%AA-%D7%95%D7%92%D7%9C%D7%A8%D7%99%D7%95%D7%AA-%D7%90%D7%9E%D7%A0%D7%95%D7%AA/%D7%92%D7%9C%D7%A8%D7%99%D7%94-%D7%A7%D7%94%D7%99%D7%9C%D7%AA%D7%99%D7%AA-%D7%9E%D7%A0%D7%A9%D7%94/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-6f0472fb",
@@ -1803,7 +1845,7 @@
       },
       "phone": "04-6321215",
       "email": "",
-      "website": "http://",
+      "website": "",
       "lat": 32.484427,
       "lng": 35.01006899999993,
       "photos": [
@@ -1835,7 +1877,8 @@
       "hasAr": false,
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%A1%D7%93%D7%A0%D7%90%D7%95%D7%AA-%D7%95%D7%92%D7%9C%D7%A8%D7%99%D7%95%D7%AA-%D7%90%D7%9E%D7%A0%D7%95%D7%AA/%D7%92%D7%9C%D7%A8%D7%99%D7%99%D7%AA-%D7%92%D7%A8%D7%A0%D7%95%D7%AA/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-cf05e2f3",
@@ -1881,7 +1924,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%A1%D7%93%D7%A0%D7%90%D7%95%D7%AA-%D7%95%D7%92%D7%9C%D7%A8%D7%99%D7%95%D7%AA-%D7%90%D7%9E%D7%A0%D7%95%D7%AA/%D7%94%D7%91%D7%99%D7%AA-%D7%A2%D7%9C-%D7%94%D7%95%D7%90%D7%93%D7%99/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%88%D8%B1%D8%B4-%D8%B9%D9%85%D9%84-%D9%88%D9%85%D8%B9%D8%A7%D8%B1%D8%B6-%D9%81%D9%86%D9%8A%D8%A9-ar/%D8%A8%D9%8A%D8%AA-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D9%88%D8%A7%D8%AF%D9%8A/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-c5cd7d86",
@@ -1920,7 +1964,8 @@
       "hasAr": false,
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%9E%D7%95%D7%A8%D7%A9%D7%AA-%D7%95%D7%94%D7%99%D7%A1%D7%98%D7%95%D7%A8%D7%99%D7%94/%D7%90%D7%92%D7%A8%D7%99%D7%AA%D7%95%D7%A8/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-98d364c8",
@@ -1971,7 +2016,8 @@
       "hasAr": false,
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%9E%D7%95%D7%A8%D7%A9%D7%AA-%D7%95%D7%94%D7%99%D7%A1%D7%98%D7%95%D7%A8%D7%99%D7%94/%D7%90%D7%99%D7%A9-%D7%94%D7%A4%D7%A1%D7%99%D7%A4%D7%9C%D7%95%D7%A8%D7%94/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-e3356c9f",
@@ -1982,7 +2028,7 @@
       },
       "phone": "04-6374160",
       "email": "gevanoam@gmail.com",
-      "website": "http://http://www.greenhouse.org.il/",
+      "website": "http://www.greenhouse.org.il/",
       "lat": 32.484427,
       "lng": 35.01006899999993,
       "photos": [
@@ -2012,7 +2058,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%9E%D7%95%D7%A8%D7%A9%D7%AA-%D7%95%D7%94%D7%99%D7%A1%D7%98%D7%95%D7%A8%D7%99%D7%94/%D7%94%D7%97%D7%9E%D7%9E%D7%94-%D7%94%D7%90%D7%A7%D7%95%D7%9C%D7%95%D7%92%D7%99%D7%AA/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%86%D8%B4%D8%A7%D8%B7-%D8%AA%D8%B1%D8%A7%D8%AB-%D9%88%D8%AD%D8%B6%D8%A7%D8%B1%D9%87-ar/%D8%A7%D9%84%D8%AF%D9%81%D9%8A%D8%A6%D9%87-%D8%A7%D9%84%D8%A8%D9%8A%D8%A6%D9%8A%D9%87/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-0aa3dd81",
@@ -2023,7 +2070,7 @@
       },
       "phone": "052-3853995",
       "email": "",
-      "website": "http://",
+      "website": "",
       "lat": 32.468084,
       "lng": 35.059148999999934,
       "photos": [
@@ -2051,7 +2098,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%9E%D7%95%D7%A8%D7%A9%D7%AA-%D7%95%D7%94%D7%99%D7%A1%D7%98%D7%95%D7%A8%D7%99%D7%94/%D7%9E%D7%95%D7%96%D7%99%D7%90%D7%95%D7%9F-%D7%9E%D7%95%D7%A8%D7%A9%D7%AA-%D7%94%D7%9B%D7%A4%D7%A8-%D7%94%D7%A2%D7%A8%D7%91%D7%99-%D7%A2%D7%9C-%D7%A9%D7%9D-%D7%A4%D7%90%D7%98%D7%9E%D7%94/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%86%D8%B4%D8%A7%D8%B7-%D8%AA%D8%B1%D8%A7%D8%AB-%D9%88%D8%AD%D8%B6%D8%A7%D8%B1%D9%87-ar/%D9%85%D8%AA%D8%AD%D9%81-%D8%AA%D8%B1%D8%A7%D8%AB-%D8%A7%D9%84%D9%82%D8%B1%D9%8A%D9%87-%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D9%87-%D8%B9%D9%84%D9%89-%D8%A7%D8%B3%D9%85-%D9%81%D8%A7%D8%B7%D9%85%D9%87/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-388e9503",
@@ -2062,7 +2110,7 @@
       },
       "phone": "054-6763635, 04-6352960",
       "email": "amna.kanana@gmail.com",
-      "website": "http://",
+      "website": "",
       "lat": 32.484427,
       "lng": 35.01006899999993,
       "photos": [
@@ -2095,7 +2143,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%9E%D7%95%D7%A8%D7%A9%D7%AA-%D7%95%D7%94%D7%99%D7%A1%D7%98%D7%95%D7%A8%D7%99%D7%94/%D7%9E%D7%A8%D7%A7%D7%9D-%D7%94%D7%97%D7%99%D7%99%D7%9D-%D7%A9%D7%9C-%D7%90%D7%9E%D7%A0%D7%94/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%86%D8%B4%D8%A7%D8%B7-%D8%AA%D8%B1%D8%A7%D8%AB-%D9%88%D8%AD%D8%B6%D8%A7%D8%B1%D9%87-ar/%D9%86%D8%B3%D8%AC-%D8%AD%D9%8A%D8%A7%D8%A9-%D8%A7%D9%85%D9%86%D9%87-2/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-4a87dbae",
@@ -2185,7 +2234,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%9E%D7%A4%D7%92%D7%A9%D7%99-%D7%AA%D7%A8%D7%91%D7%95%D7%AA/%D7%A8%D7%95%D7%97-%D7%A9%D7%AA%D7%95%D7%AA/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%86%D8%B4%D8%A7%D8%B7-%D8%AA%D8%B1%D8%A7%D8%AB-%D9%88%D8%AD%D8%B6%D8%A7%D8%B1%D9%87-ar/%D8%B1%D9%88%D8%A7%D8%AD-%D8%B4%D8%AA%D9%88%D8%AA/"
-      ]
+      ],
+      "featured": true
     },
     {
       "slug": "place-d5019d81",
@@ -2196,7 +2246,7 @@
       },
       "phone": "050-3520065",
       "email": "",
-      "website": "http://",
+      "website": "",
       "lat": 32.484427,
       "lng": 35.01006899999993,
       "photos": [
@@ -2224,7 +2274,8 @@
       "hasAr": false,
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%9E%D7%A4%D7%92%D7%A9%D7%99-%D7%AA%D7%A8%D7%91%D7%95%D7%AA/%D7%9E%D7%A9%D7%AA%D7%9C%D7%AA-%D7%90%D7%96%D7%94%D7%90%D7%A8-%D7%A8%D7%91%D7%90%D7%97/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "fashion-c250",
@@ -2283,7 +2334,8 @@
       "hasAr": false,
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%9E%D7%A1%D7%A2%D7%93%D7%95%D7%AA-%D7%95%D7%9E%D7%AA%D7%95%D7%A7%D7%99%D7%9D/%D7%9E%D7%AA%D7%97%D7%9D-%D7%94%D7%A7%D7%A0%D7%99%D7%95%D7%AA-%D7%90%D7%9C%D7%95%D7%9F-%D7%A2%D7%99%D7%9F-%D7%A9%D7%9E%D7%A8-fashion/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-6678ea89",
@@ -2294,7 +2346,7 @@
       },
       "phone": "",
       "email": "",
-      "website": "http://",
+      "website": "",
       "lat": 32.484427,
       "lng": 35.01006899999993,
       "photos": [],
@@ -2335,7 +2387,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%90%D7%AA%D7%A8%D7%99-%D7%98%D7%91%D7%A2-%D7%95%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99%D7%9D/%D7%A4%D7%A8%D7%95%D7%99%D7%A7%D7%98%D7%99%D7%9D-%D7%A9%D7%9C-%D7%9E%D7%95%D7%A2%D7%A6%D7%94-%D7%90%D7%96%D7%95%D7%A8%D7%99%D7%AA-%D7%9E%D7%A0%D7%A9%D7%94-%D7%95%D7%94%D7%A7%D7%94%D7%99%D7%9C%D7%95/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%85%D9%88%D8%A7%D9%82%D8%B9-%D9%88%D9%85%D8%B3%D8%A7%D8%B1%D8%A7%D8%AA/%D9%85%D8%B4%D8%A7%D8%B1%D9%8A%D8%B9-%D8%A7%D9%84%D9%85%D8%AC%D9%84%D8%B3-%D8%A7%D9%84%D8%A7%D9%82%D9%84%D9%8A%D9%85%D9%8A-%D9%85%D9%86%D8%B4%D9%8A-%D9%88%D8%A7%D9%84%D8%AC%D9%85%D8%A7%D9%87%D9%8A-2/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-a6dd8656",
@@ -2346,7 +2399,7 @@
       },
       "phone": "",
       "email": "",
-      "website": "http://",
+      "website": "",
       "lat": 32.484427,
       "lng": 35.01006899999993,
       "photos": [
@@ -2380,7 +2433,8 @@
       "hasAr": false,
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%90%D7%AA%D7%A8%D7%99-%D7%98%D7%91%D7%A2-%D7%95%D7%9E%D7%A1%D7%9C%D7%95%D7%9C%D7%99%D7%9D/%D7%91%D7%AA%D7%99-%D7%91%D7%93/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-c747fbc3",
@@ -2428,7 +2482,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%A1%D7%93%D7%A0%D7%90%D7%95%D7%AA-%D7%95%D7%92%D7%9C%D7%A8%D7%99%D7%95%D7%AA-%D7%90%D7%9E%D7%A0%D7%95%D7%AA/%D7%A7%D7%A8%D7%99%D7%99%D7%AA-%D7%94%D7%90%D7%95%D7%9E%D7%A0%D7%99%D7%9D-%D7%A7%D7%A6%D7%99%D7%A8/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%88%D8%B1%D8%B4-%D8%B9%D9%85%D9%84-%D9%88%D9%85%D8%B9%D8%A7%D8%B1%D8%B6-%D9%81%D9%86%D9%8A%D8%A9-ar/%D9%82%D8%B1%D9%8A%D8%A9-%D8%A7%D9%84%D9%81%D9%86%D8%A7%D9%86%D9%8A%D9%86-%D9%83%D8%AA%D8%B3%D9%8A%D8%B1/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-d43572e0",
@@ -2439,7 +2494,7 @@
       },
       "phone": "050-3841513",
       "email": "info@wadiara.org.il",
-      "website": "http://",
+      "website": "",
       "lat": 32.484427,
       "lng": 35.01006899999993,
       "photos": [
@@ -2523,7 +2578,8 @@
       "hasAr": false,
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/other/%D7%A7%D7%95%D7%9C-%D7%A7%D7%95%D7%A8%D7%90-%D7%91%D7%AA%D7%99%D7%9D-%D7%9E%D7%90%D7%A8%D7%97%D7%99%D7%9D-%D7%A7%D7%91%D7%95%D7%A6%D7%95%D7%AA-%D7%9C%D7%90%D7%A8%D7%95%D7%97%D7%95%D7%AA/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-40cd7ea8",
@@ -2592,7 +2648,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%9E%D7%95%D7%A8%D7%A9%D7%AA-%D7%95%D7%94%D7%99%D7%A1%D7%98%D7%95%D7%A8%D7%99%D7%94/%D7%9E%D7%95%D7%96%D7%99%D7%90%D7%95%D7%9F-%D7%94%D7%97%D7%A6%D7%A8-%D7%94%D7%99%D7%A9%D7%A0%D7%94/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%86%D8%B4%D8%A7%D8%B7-%D8%AA%D8%B1%D8%A7%D8%AB-%D9%88%D8%AD%D8%B6%D8%A7%D8%B1%D9%87-ar/%D9%85%D8%AA%D8%AD%D9%81-%D8%A7%D9%84%D8%B3%D8%A7%D8%AD%D9%87-%D8%A7%D9%84%D9%82%D8%AF%D9%8A%D9%85%D9%87-%D9%83%D9%8A%D8%A8%D9%88%D8%AA%D8%B3-%D8%B9%D9%8A%D9%86-%D8%B4%D9%8A%D9%85%D8%B1/"
-      ]
+      ],
+      "featured": true
     },
     {
       "slug": "place-f634cbc1",
@@ -2603,7 +2660,7 @@
       },
       "phone": "050-6910831 , 04-6263790",
       "email": "",
-      "website": "http://Instagram: Shathamawasi",
+      "website": "https://www.instagram.com/shathamawasi/",
       "lat": 32.484427,
       "lng": 35.01006899999993,
       "photos": [
@@ -2637,7 +2694,8 @@
       "hasAr": false,
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%9E%D7%A4%D7%92%D7%A9%D7%99-%D7%AA%D7%A8%D7%91%D7%95%D7%AA/%D7%99%D7%93%D7%99%D7%99%D7%9D-%D7%98%D7%95%D7%91%D7%95%D7%AA-%D7%94%D7%9E%D7%98%D7%91%D7%97-%D7%A9%D7%9C-%D7%A9%D7%93%D7%90/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-9f2f00a9",
@@ -2648,7 +2706,7 @@
       },
       "phone": "050-5312314",
       "email": "aghbarieh.mohamad@gmail.com",
-      "website": "http://",
+      "website": "",
       "lat": 32.517127,
       "lng": 35.14852900000005,
       "photos": [
@@ -2676,7 +2734,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%9E%D7%95%D7%A8%D7%99-%D7%94%D7%93%D7%A8%D7%9A-%D7%A9%D7%9C%D7%A0%D7%95/%D7%9E%D7%95%D7%97%D7%9E%D7%93-%D7%A8%D7%91%D7%90%D7%97-%D7%90%D7%92%D7%91%D7%A8%D7%99%D7%94/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D8%A7%D9%84%D9%85%D8%B1%D8%B4%D8%AF%D9%8A%D9%86-%D8%A7%D9%84%D8%B3%D9%8A%D8%A7%D8%AD%D9%8A%D9%8A%D9%86/%D9%85%D8%AD%D9%85%D8%AF-%D8%B1%D8%A8%D8%A7%D8%AD-%D8%A7%D8%BA%D8%A8%D8%A7%D8%B1%D9%8A%D9%87-2/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-c6c0e03b",
@@ -2687,7 +2746,7 @@
       },
       "phone": "עדי : 052-4447093",
       "email": "Campus@givathaviva.org.il",
-      "website": "http://",
+      "website": "",
       "lat": 32.484427,
       "lng": 35.01006899999993,
       "photos": [
@@ -2719,7 +2778,8 @@
       "hasAr": false,
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%9E%D7%A1%D7%A2%D7%93%D7%95%D7%AA-%D7%95%D7%9E%D7%AA%D7%95%D7%A7%D7%99%D7%9D/%D7%92%D7%91%D7%A2%D7%AA-%D7%97%D7%91%D7%99%D7%91%D7%94-%D7%90%D7%A8%D7%95%D7%97%D7%95%D7%AA-%D7%9B%D7%A9%D7%A8%D7%95%D7%AA/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-6520504d",
@@ -2730,7 +2790,7 @@
       },
       "phone": "050-5901441",
       "email": "diretna@gmail.com",
-      "website": "http://",
+      "website": "",
       "lat": 32.505184,
       "lng": 35.07742899999994,
       "photos": [],
@@ -2749,7 +2809,8 @@
       "hasAr": false,
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/other/%D7%9E%D7%95%D7%97%D7%9E%D7%93-%D7%99%D7%95%D7%A0%D7%A1/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-d77e7489",
@@ -2760,7 +2821,7 @@
       },
       "phone": "04-6352960, 054-6763635",
       "email": "4uawareness@gmail.com",
-      "website": "http://",
+      "website": "",
       "lat": 32.505518,
       "lng": 35.05425100000002,
       "photos": [
@@ -2789,7 +2850,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%9E%D7%A4%D7%92%D7%A9%D7%99-%D7%AA%D7%A8%D7%91%D7%95%D7%AA/%D7%A0%D7%A9%D7%99%D7%9D-%D7%9E%D7%91%D7%A9%D7%9C%D7%95%D7%AA/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%85%D9%86%D8%AA%D9%88%D8%AC-%D9%82%D8%B1%D9%88%D9%8A-%D9%88%D8%B6%D9%8A%D8%A7%D9%81%D9%87-%D8%A8%D9%8A%D8%AA%D9%8A%D9%87-ar/%D9%86%D8%B3%D8%A7%D8%A1-%D8%AA%D8%B7%D8%A8%D8%AE/"
-      ]
+      ],
+      "featured": false
     },
     {
       "slug": "place-651bead2",
@@ -2837,7 +2899,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%9E%D7%95%D7%A8%D7%99-%D7%94%D7%93%D7%A8%D7%9A-%D7%A9%D7%9C%D7%A0%D7%95/%D7%98%D7%9C-%D7%A8%D7%96-%D7%AA%D7%9B%D7%A9%D7%99%D7%98-%D7%A9%D7%9C-%D7%98%D7%99%D7%95%D7%9C/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D8%A7%D9%84%D9%85%D8%B1%D8%B4%D8%AF%D9%8A%D9%86-%D8%A7%D9%84%D8%B3%D9%8A%D8%A7%D8%AD%D9%8A%D9%8A%D9%86/%D8%B7%D8%A7%D9%84-%D8%B1%D8%A7%D8%B2-%D8%AC%D9%88%D9%87%D8%B1%D8%A9-%D8%AC%D9%88%D9%84%D9%87/"
-      ]
+      ],
+      "featured": true
     },
     {
       "slug": "place-e62fd125",
@@ -2848,7 +2911,7 @@
       },
       "phone": "050-9151594",
       "email": "amir.jabarin1@gmail.com",
-      "website": "http://",
+      "website": "",
       "lat": 32.51557188730978,
       "lng": 35.155422326868646,
       "photos": [
@@ -2884,7 +2947,8 @@
       "hasAr": false,
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%9E%D7%A4%D7%92%D7%A9%D7%99-%D7%AA%D7%A8%D7%91%D7%95%D7%AA/%D7%94%D7%9E%D7%98%D7%91%D7%97-%D7%A9%D7%9C-%D7%90%D7%9E%D7%90-%D7%A2%D7%A4%D7%90%D7%A3/"
-      ]
+      ],
+      "featured": true
     },
     {
       "slug": "place-88aa0d5a",
@@ -2949,7 +3013,8 @@
       "legacyPaths": [
         "/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D7%A1%D7%93%D7%A0%D7%90%D7%95%D7%AA-%D7%95%D7%92%D7%9C%D7%A8%D7%99%D7%95%D7%AA-%D7%90%D7%9E%D7%A0%D7%95%D7%AA/%D7%94%D7%92%D7%9C%D7%A8%D7%99%D7%94-%D7%9C%D7%90%D7%9E%D7%A0%D7%95%D7%AA-%D7%91%D7%90%D7%95%D7%9D-%D7%90%D7%9C-%D7%A4%D7%97%D7%9D/",
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%88%D8%B1%D8%B4-%D8%B9%D9%85%D9%84-%D9%88%D9%85%D8%B9%D8%A7%D8%B1%D8%B6-%D9%81%D9%86%D9%8A%D8%A9-ar/%D8%B5%D8%A7%D9%84%D8%A9-%D8%A7%D9%84%D8%B9%D8%B1%D8%B6-%D9%84%D9%84%D9%81%D9%86%D9%88%D9%86-%D8%A7%D9%85-%D8%A7%D9%84%D9%81%D8%AD%D9%85/"
-      ]
+      ],
+      "featured": true
     },
     {
       "slug": "place-98939f49",
@@ -2991,7 +3056,8 @@
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D8%B9%D9%84%D8%A7%D8%AC%D8%A7%D8%AA-%D9%88%D8%B9%D9%86%D8%A7%D9%8A%D9%87/%D9%86%D8%B9%D9%88%D9%85%D9%8A-%D8%BA%D9%88%D9%84%D8%AF%D8%A8%D8%B1%D8%AC-%D8%B9%D9%84%D8%A7%D8%AC-%D8%A8%D8%B3%D9%8A%D8%B7-2/"
       ],
       "hasAr": true,
-      "arOnly": true
+      "arOnly": true,
+      "featured": false
     },
     {
       "slug": "place-366edc95",
@@ -3002,7 +3068,7 @@
       },
       "phone": "050-5371162, פקס - 04-6253050",
       "email": "udivo@walla.com",
-      "website": "http://",
+      "website": "",
       "lat": 32.485178,
       "lng": 35.10873000000004,
       "photos": [],
@@ -3026,7 +3092,8 @@
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D8%A7%D9%84%D9%85%D8%B1%D8%B4%D8%AF%D9%8A%D9%86-%D8%A7%D9%84%D8%B3%D9%8A%D8%A7%D8%AD%D9%8A%D9%8A%D9%86/%D8%A3%D9%88%D8%AF%D9%8A-%D9%81%D9%88%D9%84%D9%8A%D8%AE%D9%85%D8%A7%D9%86-2/"
       ],
       "hasAr": true,
-      "arOnly": true
+      "arOnly": true,
+      "featured": false
     },
     {
       "slug": "place-fa86ee7a",
@@ -3037,7 +3104,7 @@
       },
       "phone": "054-9099017",
       "email": "golanz67@gmail.com",
-      "website": "http://",
+      "website": "",
       "lat": 32.485178,
       "lng": 35.10873000000004,
       "photos": [],
@@ -3057,7 +3124,8 @@
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D8%A7%D9%84%D9%85%D8%B1%D8%B4%D8%AF%D9%8A%D9%86-%D8%A7%D9%84%D8%B3%D9%8A%D8%A7%D8%AD%D9%8A%D9%8A%D9%86/%D8%AA%D8%B3%D9%81%D9%8A%D9%83%D8%A7-%D8%AC%D9%88%D9%84%D8%A7%D9%86-2/"
       ],
       "hasAr": true,
-      "arOnly": true
+      "arOnly": true,
+      "featured": false
     },
     {
       "slug": "place-a4658e60",
@@ -3066,9 +3134,9 @@
         "he": "",
         "ar": "عرعره"
       },
-      "phone": "مصطفى مرعي: 0528677844, شكيب مرعي: 0542028170,",
+      "phone": "مصطفى مرعي: 0528677844, شكيب مرعي: 0542028170",
       "email": "",
-      "website": "http://",
+      "website": "",
       "lat": 32.496323,
       "lng": 35.09729200000004,
       "photos": [
@@ -3119,7 +3187,8 @@
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%85%D9%86%D8%AA%D9%88%D8%AC-%D9%82%D8%B1%D9%88%D9%8A-%D9%88%D8%B6%D9%8A%D8%A7%D9%81%D9%87-%D8%A8%D9%8A%D8%AA%D9%8A%D9%87-ar/%D9%85%D8%AD%D9%84%D8%A8%D8%A9-%D8%A7%D9%84%D9%83%D8%B1%D9%85-%D9%84%D9%85%D8%B3-%D8%A7%D9%84%D8%AD%D9%8A%D9%88%D8%A7%D9%86%D8%A7%D8%AA-%D9%84%D9%85%D8%B3-%D8%A7%D9%84%D8%AD%D9%8A%D8%A7%D9%87-3/"
       ],
       "hasAr": true,
-      "arOnly": true
+      "arOnly": true,
+      "featured": false
     },
     {
       "slug": "place-01a13d93",
@@ -3130,7 +3199,7 @@
       },
       "phone": "راحيل: 0526690541 مالكا: 0524252959 حانا: 0503388274",
       "email": "",
-      "website": "http://",
+      "website": "",
       "lat": null,
       "lng": null,
       "photos": [],
@@ -3150,7 +3219,8 @@
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%85%D9%86%D8%AA%D9%88%D8%AC-%D9%82%D8%B1%D9%88%D9%8A-%D9%88%D8%B6%D9%8A%D8%A7%D9%81%D9%87-%D8%A8%D9%8A%D8%AA%D9%8A%D9%87-ar/%D9%85%D8%B0%D8%A7%D9%82%D8%A7%D8%AA-%D8%A8%D9%86%D8%A7%D8%AA-%D8%A7%D8%AF%D9%8A%D8%B3/"
       ],
       "hasAr": true,
-      "arOnly": true
+      "arOnly": true,
+      "featured": false
     },
     {
       "slug": "place-9575b1f7",
@@ -3161,7 +3231,7 @@
       },
       "phone": "يزهار - 052-3291713 | تلفاكس - 04-6387195",
       "email": "",
-      "website": "http://http://www.d-halev.co.il",
+      "website": "http://www.d-halev.co.il",
       "lat": 32.476096,
       "lng": 35.031044000000065,
       "photos": [],
@@ -3185,7 +3255,8 @@
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%86%D8%B4%D8%A7%D8%B7-%D8%AA%D8%B1%D8%A7%D8%AB-%D9%88%D8%AD%D8%B6%D8%A7%D8%B1%D9%87-ar/%D8%B7%D8%B1%D9%8A%D9%82-%D8%A7%D9%84%D9%82%D9%84%D8%A8/"
       ],
       "hasAr": true,
-      "arOnly": true
+      "arOnly": true,
+      "featured": false
     },
     {
       "slug": "place-597d4685",
@@ -3196,7 +3267,7 @@
       },
       "phone": "052-2821336",
       "email": "bustan-hadassa@barak.net.il",
-      "website": "http://",
+      "website": "",
       "lat": null,
       "lng": null,
       "photos": [],
@@ -3218,7 +3289,8 @@
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%86%D8%B4%D8%A7%D8%B7-%D8%AA%D8%B1%D8%A7%D8%AB-%D9%88%D8%AD%D8%B6%D8%A7%D8%B1%D9%87-ar/%D8%B3%D8%A7%D8%AD%D8%A9-%D8%A7%D9%84%D9%81%D9%84%D8%A7%D8%AD/"
       ],
       "hasAr": true,
-      "arOnly": true
+      "arOnly": true,
+      "featured": false
     },
     {
       "slug": "place-cf929893",
@@ -3249,7 +3321,8 @@
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%86%D8%B4%D8%A7%D8%B7-%D8%AA%D8%B1%D8%A7%D8%AB-%D9%88%D8%AD%D8%B6%D8%A7%D8%B1%D9%87-ar/%D8%A7%D9%84%D9%85%D8%B2%D8%B1%D8%B9%D9%87-%D8%A7%D9%84%D9%82%D8%B1%D9%88%D9%8A%D9%87-%D9%84%D9%84%D8%B3%D9%84%D8%A7%D9%85-%D9%85%D8%B2%D8%B1%D8%B9%D8%A9-%D8%A7%D8%A8%D9%88-%D8%AC%D9%85/"
       ],
       "hasAr": true,
-      "arOnly": true
+      "arOnly": true,
+      "featured": false
     },
     {
       "slug": "place-4c2a16b5",
@@ -3297,7 +3370,8 @@
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%86%D8%B4%D8%A7%D8%B7-%D8%AA%D8%B1%D8%A7%D8%AB-%D9%88%D8%AD%D8%B6%D8%A7%D8%B1%D9%87-ar/%D8%A8%D9%8A%D8%AA-%D8%A8%D9%86%D8%AC%D9%88%D8%B1%D8%A7/"
       ],
       "hasAr": true,
-      "arOnly": true
+      "arOnly": true,
+      "featured": false
     },
     {
       "slug": "place-0ddf4b2e",
@@ -3349,7 +3423,8 @@
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%85%D8%B7%D8%A7%D8%B9%D9%85-%D9%88%D8%AD%D9%84%D9%88%D9%8A%D8%A7%D8%AA-ar/%D9%83%D8%A7%D9%85%D8%A7%D9%84%D8%A7/"
       ],
       "hasAr": true,
-      "arOnly": true
+      "arOnly": true,
+      "featured": false
     },
     {
       "slug": "place-0c13e22f",
@@ -3399,7 +3474,8 @@
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%85%D8%B7%D8%A7%D8%B9%D9%85-%D9%88%D8%AD%D9%84%D9%88%D9%8A%D8%A7%D8%AA-ar/%D8%A8%D9%8A%D8%AA-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D8%AC%D8%A8%D9%84/"
       ],
       "hasAr": true,
-      "arOnly": true
+      "arOnly": true,
+      "featured": false
     },
     {
       "slug": "place-0caf8344",
@@ -3410,7 +3486,7 @@
       },
       "phone": "تلفون: 050-5700471, 04-6368884 | تلفون اضافي: 052-7333816",
       "email": "Hekayaresturant@gmail.com",
-      "website": "http://",
+      "website": "",
       "lat": 32.505518,
       "lng": 35.05425100000002,
       "photos": [
@@ -3445,7 +3521,8 @@
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%85%D8%B7%D8%A7%D8%B9%D9%85-%D9%88%D8%AD%D9%84%D9%88%D9%8A%D8%A7%D8%AA-ar/%D8%AD%D9%83%D8%A7%D9%8A%D9%87/"
       ],
       "hasAr": true,
-      "arOnly": true
+      "arOnly": true,
+      "featured": false
     },
     {
       "slug": "place-a21ca995",
@@ -3456,7 +3533,7 @@
       },
       "phone": "موشون– 055-8941600",
       "email": "",
-      "website": "http://",
+      "website": "",
       "lat": 32.46666700000001,
       "lng": 35.016666999999984,
       "photos": [
@@ -3483,7 +3560,8 @@
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%85%D8%B7%D8%A7%D8%B9%D9%85-%D9%88%D8%AD%D9%84%D9%88%D9%8A%D8%A7%D8%AA-ar/%D8%AD%D9%85%D8%B5-%D8%A7%D9%84%D9%8A%D8%A7%D9%87%D9%88-%D9%85%D9%86%D8%B4%D9%8A/"
       ],
       "hasAr": true,
-      "arOnly": true
+      "arOnly": true,
+      "featured": false
     },
     {
       "slug": "place-c1df6d7b",
@@ -3494,7 +3572,7 @@
       },
       "phone": "052-2821336",
       "email": "bustan-hadassa@barak.net.il",
-      "website": "http://",
+      "website": "",
       "lat": 32.468084,
       "lng": 35.059148999999934,
       "photos": [],
@@ -3518,7 +3596,8 @@
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%88%D8%B1%D8%B4-%D8%B9%D9%85%D9%84-%D9%88%D9%85%D8%B9%D8%A7%D8%B1%D8%B6-%D9%81%D9%86%D9%8A%D8%A9-ar/%D8%A7%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85-%D9%83%D8%A8%D9%87%D8%A7/"
       ],
       "hasAr": true,
-      "arOnly": true
+      "arOnly": true,
+      "featured": false
     },
     {
       "slug": "place-bb59de50",
@@ -3558,7 +3637,8 @@
         "/ar/%D7%90%D7%98%D7%A8%D7%A7%D7%A6%D7%99%D7%95%D7%AA/%D9%88%D8%B1%D8%B4-%D8%B9%D9%85%D9%84-%D9%88%D9%85%D8%B9%D8%A7%D8%B1%D8%B6-%D9%81%D9%86%D9%8A%D8%A9-ar/%D8%A7%D8%B1%D8%A7%D8%A8%D9%8A%D8%B3%D9%83-%D8%B5%D8%A7%D9%84%D8%A9-%D8%B9%D8%B1%D8%B6-%D9%84%D8%AE%D8%B7-%D8%A7%D9%84%D9%8A%D8%AF/"
       ],
       "hasAr": true,
-      "arOnly": true
+      "arOnly": true,
+      "featured": false
     }
   ]
 }

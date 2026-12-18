@@ -1,0 +1,88 @@
+---
+/**
+ * One place in a grid. The `data-slot` elements let cmsRender.ts fill a copy of this markup (from the grid's
+ * `<template data-tpl>`) when the CMS adds or edits places, so edited grids keep the built look.
+ */
+import Icon from "./Icon.astro";
+import { bizAddress, bizText, businessHref, categoryName, excerpt, inkOn, photoAlt, safeColor, searchText } from "../lib/content";
+import type { Business, Category, Lang } from "../lib/types";
+
+interface Props {
+  place: Business;
+  category: Category | undefined;
+  lang: Lang;
+  /** Smaller text for two-column phone grids. */
+  compact?: boolean;
+  /** Load the photo eagerly (first row above the fold). */
+  eager?: boolean;
+  /** Template markup for the CMS renderer: render both the photo and the placeholder. */
+  template?: boolean;
+}
+
+const { place, category, lang, compact = false, eager = false, template = false } = Astro.props;
+const { name, paragraphs } = bizText(place, lang);
+const address = bizAddress(place, lang);
+const photo = place.photos[0];
+const color = safeColor(category?.color);
+const catName = categoryName(category, lang);
+const icon = category?.bigIcon ?? category?.icon;
+const search = searchText(name, place.he?.name, place.ar?.name, address, place.address?.he, catName, ...paragraphs.slice(0, 2));
+---
+
+<li data-place data-slug={place.slug} data-category={place.category} data-search={search} class="min-w-0">
+  <a href={businessHref(lang, place.category, place.slug)} class="card card-link group flex h-full flex-col" data-slot="link">
+    <div class="relative aspect-[4/3] overflow-hidden bg-sage" style={`--cat:${color}`}>
+      {(photo || template) && (<img
+        src={photo?.src ?? "data:,"}
+        alt={photo ? photoAlt(photo, name) : ""}
+        width={photo?.width ?? undefined}
+        height={photo?.height ?? undefined}
+        class="size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
+        data-slot="img"
+      />)}
+      {(!photo || template) && (<div
+        class="absolute inset-0 grid place-items-center bg-[var(--cat)] bg-[radial-gradient(circle_at_30%_20%,rgb(255_255_255/0.22),transparent_55%)]"
+        data-slot="placeholder"
+      >
+        <img
+          src={icon?.src ?? "data:,"}
+          alt=""
+          width="74"
+          height="74"
+          class="size-16 rounded-full opacity-95 ring-4 ring-white/30 sm:size-20"
+          loading="lazy"
+          decoding="async"
+          data-slot="icon"
+        />
+      </div>)}
+      <span
+        class="absolute start-2.5 top-2.5 max-w-[calc(100%-1.25rem)] truncate rounded-full px-2.5 py-1 text-[0.78rem] font-bold shadow-sm"
+        style={`background:${color};color:${inkOn(color)}`}
+        data-slot="badge">{catName}</span
+      >
+    </div>
+    <div class:list={["flex flex-1 flex-col", compact ? "p-3 sm:p-4" : "p-4"]}>
+      <h3
+        class:list={[
+          "font-display leading-snug font-bold text-ink group-hover:text-olive-deep",
+          compact ? "text-[1rem] sm:text-[1.1rem]" : "text-[1.12rem]",
+        ]}
+        data-slot="name"
+      >
+        {name}
+      </h3>
+      <p class="mt-1.5 flex items-start gap-1 text-[0.88rem] text-muted" hidden={!address} data-slot="address-row">
+        <Icon name="pin" class="mt-0.5 size-4 shrink-0 text-olive" />
+        <span class="line-clamp-1" data-slot="address">{address}</span>
+      </p>
+      <p
+        class:list={["mt-2 line-clamp-3 text-[0.93rem] leading-relaxed text-ink-soft", compact && "max-sm:hidden"]}
+        data-slot="excerpt"
+      >
+        {excerpt(paragraphs, 150)}
+      </p>
+    </div>
+  </a>
+</li>

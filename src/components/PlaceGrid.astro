@@ -1,0 +1,51 @@
+---
+/**
+ * A grid of places. With the CMS, `cmsRender.ts` (renderer "places") rebuilds it from the published places using the
+ * same filters: `data-category`, `data-featured`, `data-exclude` and `data-limit`.
+ */
+import PlaceCard from "./PlaceCard.astro";
+import { categoryOf } from "../lib/data";
+import type { Business, Lang } from "../lib/types";
+
+interface Props {
+  places: Business[];
+  lang: Lang;
+  class?: string;
+  compact?: boolean;
+  /** Filters the CMS renderer applies to the published list. */
+  filter?: { category?: string; featured?: boolean; exclude?: string; limit?: number };
+  eagerCount?: number;
+  id?: string;
+}
+
+const { places, lang, class: className = "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3", compact = false, filter = {}, eagerCount = 0, id } = Astro.props;
+const sample: Business = {
+  slug: "__new__",
+  category: "other",
+  address: { he: "", ar: "" },
+  phone: "",
+  email: "",
+  website: "",
+  photos: [],
+  he: { name: "", paragraphs: [] },
+  ar: { name: "", paragraphs: [] },
+};
+---
+
+<ul
+  id={id}
+  class:list={["grid gap-4 sm:gap-5", className]}
+  role="list"
+  data-place-grid
+  data-cms-list="businesses:items"
+  data-cms-renderer="places"
+  data-lang={lang}
+  data-compact={compact ? "" : undefined}
+  data-category={filter.category}
+  data-featured={filter.featured ? "" : undefined}
+  data-exclude={filter.exclude}
+  data-limit={filter.limit}
+>
+  {places.map((place, i) => <PlaceCard place={place} category={categoryOf(place.category)} lang={lang} compact={compact} eager={i < eagerCount} />)}
+  <template data-tpl><PlaceCard place={sample} category={undefined} lang={lang} compact={compact} template /></template>
+</ul>

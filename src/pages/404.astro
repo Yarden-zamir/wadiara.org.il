@@ -1,0 +1,79 @@
+---
+// kitshn serves this page for every address without a file (`spa.fallback` in kitshn.recipe.ts). It speaks Hebrew or
+// Arabic by the address. A place or event added in the CMS has no built page: on /attractions/<cat>/<slug>/ or
+// /events/<slug>/ (and their /ar/ twins), src/scripts/newItemPage.ts mounts one of the templates below with its refs.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Icon from "../components/Icon.astro";
+import EventBody from "../views/EventBody.astro";
+import PlaceBody from "../views/PlaceBody.astro";
+import { categoryHref, categoryName, mainCategories, safeColor } from "../lib/data";
+import { localePath, t } from "../lib/i18n";
+import type { Business, Lang, WadiEvent } from "../lib/types";
+
+const langs: Lang[] = ["he", "ar"];
+const samplePlace: Business = {
+  slug: "@SLUG@",
+  category: "@CAT@",
+  address: { he: "", ar: "" },
+  phone: "",
+  email: "",
+  website: "",
+  photos: [],
+  he: { name: "", paragraphs: [] },
+  ar: { name: "", paragraphs: [] },
+};
+const sampleEvent: WadiEvent = { slug: "@SLUG@", kind: "tour", photos: [], he: { title: "", paragraphs: [] }, ar: { title: "", paragraphs: [] } };
+---
+
+<BaseLayout lang="he" title="404" noindex bilingual>
+  <div data-not-found>
+    {
+      langs.map((lang) => {
+        const s = t(lang);
+        return (
+          <section data-only={lang} lang={lang} class="container-site py-14 text-center sm:py-20">
+            <p class="font-display text-[4.5rem] leading-none font-bold text-olive">404</p>
+            <h1 class="mt-3 font-display text-[1.9rem] font-bold text-ink sm:text-[2.4rem]">{s.notFoundTitle}</h1>
+            <p class="mx-auto mt-3 max-w-[50ch] text-[1.06rem] text-ink-soft">{s.notFoundText}</p>
+            <form action={localePath("/attractions/", lang)} method="get" role="search" class="mx-auto mt-6 flex max-w-lg gap-2 rounded-full bg-paper p-1.5 shadow-[var(--shadow-card)] ring-1 ring-olive/15">
+              <label for={`nf-search-${lang}`} class="sr-only">{s.searchLabel}</label>
+              <input id={`nf-search-${lang}`} name="q" type="search" placeholder={s.searchPlaceholder} class="min-w-0 flex-1 bg-transparent px-4 focus:outline-none" />
+              <button type="submit" class="btn btn-primary min-h-10 px-5">{s.searchButton}</button>
+            </form>
+            <ul class="mt-7 flex flex-wrap justify-center gap-2" role="list">
+              {mainCategories.map((c) => (
+                <li>
+                  <a href={categoryHref(lang, c.slug)} class="chip">
+                    <span class="size-2.5 rounded-full" style={`background:${safeColor(c.color)}`} aria-hidden="true" />
+                    {categoryName(c, lang)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <a href={localePath("/", lang)} class="btn btn-ghost mt-8">
+              <Icon name="arrow-left" class="size-5 rotate-180" />
+              {s.backHome}
+            </a>
+          </section>
+        );
+      })
+    }
+  </div>
+
+  {
+    langs.map((lang) => (
+      <>
+        <template data-new-page="place" data-lang={lang}>
+          <div lang={lang}>
+            <PlaceBody lang={lang} place={samplePlace} category={undefined} cmsRef="@REF@" template />
+          </div>
+        </template>
+        <template data-new-page="event" data-lang={lang}>
+          <div lang={lang}>
+            <EventBody lang={lang} event={sampleEvent} cmsRef="@REF@" template />
+          </div>
+        </template>
+      </>
+    ))
+  }
+</BaseLayout>

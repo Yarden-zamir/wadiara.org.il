@@ -1,0 +1,69 @@
+import { searchText } from "../lib/content";
+import type { ClientStrings } from "./strings";
+
+/**
+ * The searchable, category-filterable directory (/attractions/). Filters the `[data-place]` cards of the grid by the
+ * search box and the category chips, keeps `?q=` and `?cat=` in the address, and filters again whenever the CMS
+ * re-renders the grid (`kcms:hydrated`).
+ */
+export function initDirectory(s: ClientStrings): void {
+  const root = document.querySelector<HTMLElement>("[data-directory]");
+  const grid = document.querySelector<HTMLElement>("[data-directory-grid]");
+  if (!root || !grid) return;
+  const input = root.querySelector<HTMLInputElement>("input[name=q]");
+  const chips = [...root.querySelectorAll<HTMLButtonElement>("[data-filter]")];
+  const count = document.querySelector<HTMLElement>("[data-directory-count]");
+  const empty = document.querySelector<HTMLElement>("[data-directory-empty]");
+  const clear = document.querySelector<HTMLButtonElement>("[data-directory-clear]");
+
+  const params = new URLSearchParams(location.search);
+  let category = params.get("cat") ?? "";
+  if (!chips.some((chip) => chip.dataset.filter === category)) category = "";
+  if (input) input.value = params.get("q") ?? "";
+
+  const apply = () => {
+    const terms = searchText(input?.value ?? "").split(" ").filter(Boolean);
+    const cards = [...grid.querySelectorAll<HTMLElement>("[data-place]")];
+    let shown = 0;
+    for (const card of cards) {
+      const text = card.dataset.search ?? searchText(card.textContent ?? "");
+      const visible = (!category || card.dataset.category === category) && terms.every((term) => text.includes(term));
+      card.hidden = !visible;
+      if (visible) shown++;
+    }
+    for (const chip of chips) chip.setAttribute("aria-pressed", String(chip.dataset.filter === category));
+    if (count) {
+      count.textContent =
+        shown === cards.length
+          ? s.showingAll.replace("{total}", String(cards.length))
+          : s.showingSome.replace("{n}", String(shown)).replace("{total}", String(cards.length));
+    }
+    if (empty) empty.hidden = shown > 0;
+    const next = new URLSearchParams();
+    if (input?.value.trim()) next.set("q", input.value.trim());
+    if (category) next.set("cat", category);
+    const query = next.toString();
+    history.replaceState(history.state, "", `${location.pathname}${query ? `?${query}` : ""}${location.hash}`);
+  };
+
+  root.addEventListener("submit", (event) => {
+    event.preventDefault();
+    apply();
+    grid.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  input?.addEventListener("input", apply);
+  for (const chip of chips) {
+    chip.addEventListener("click", () => {
+      category = chip.dataset.filter ?? "";
+      apply();
+    });
+  }
+  clear?.addEventListener("click", () => {
+    category = "";
+    if (input) input.value = "";
+    apply();
+    input?.focus();
+  });
+  document.addEventListener("kcms:hydrated", apply);
+  apply();
+}
