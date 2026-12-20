@@ -8,7 +8,7 @@
  *   list-drafts              List open drafts in `cms_drafts` (use `--json` for raw JSON).
  *   pull-cache               Save live `cms` to `.cms-cache.json` for `CMS_OFFLINE=1` dev/builds.
  *   draft-set                Create or update a draft in `cms_drafts` via `kitshn op site.rows_mutate`.
- *   submit                   Propose a section update into `cms_submissions` (via `kitshn` CLI or `CMS_SUBMIT_TOKEN`).
+ *   submit                   Propose a section update into `cms_submissions` via `kitshn op site.rows_mutate`.
  */
 
 import { execFileSync } from "node:child_process";
@@ -30,6 +30,8 @@ const MAX_LIST_PAGES = 20;
 const TIMEOUT_MS = 20_000;
 const KNOWN_SECTIONS = new Set(["site", "pages", "categories", "businesses", "events"]);
 const DRAFT_ID_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
+const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
+const SLUG_SECTIONS = new Set(["categories", "businesses", "events"]);
 const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
 const URL_CONTROLS = /[\u0000-\u001F\u007F-\u009F\u00AD\u200B-\u200F\u2028\u2029\u2060\uFEFF]/;
 const KITSHN_INSTALL_URL = "https://kitshn.com/install/";
@@ -53,7 +55,7 @@ Commands:
             [--preview-url <url>] [--pr <num>] [--branch <name>]
                            Create or update a draft in cms_drafts (requires kitshn CLI)
   submit --draft <slug> --section <sec> --file <json> [--note "<note>"] [--title "<title>"]
-                           Submit a draft proposal to cms_submissions (kitshn CLI or CMS_SUBMIT_TOKEN)
+                           Submit a draft proposal to cms_submissions (requires kitshn CLI)
 
 Global options / env:
   --origin <url>           CMS site origin (default: CMS_ORIGIN or ${DEFAULT_ORIGIN})
@@ -155,6 +157,19 @@ function readSectionJson(filePath, sectionId) {
   const bytes = Buffer.byteLength(JSON.stringify(parsed), "utf8");
   if (bytes > MAX_SECTION_BYTES) {
     die(`Section "${sectionId}" payload is ${Math.ceil(bytes / 1024)} KiB, exceeding the 240 KiB safe limit.`);
+  }
+  if (SLUG_SECTIONS.has(sectionId) && Array.isArray(parsed?.items)) {
+    const seen = new Set();
+    for (let i = 0; i < parsed.items.length; i++) {
+      const slug = parsed.items[i]?.slug;
+      if (typeof slug !== "string" || !SLUG_RE.test(slug)) {
+        die(`Section "${sectionId}" items[${i}].slug "${slug}" must match ^[a-z0-9][a-z0-9-]*$.`);
+      }
+      if (seen.has(slug)) {
+        die(`Section "${sectionId}" has duplicate slug "${slug}".`);
+      }
+      seen.add(slug);
+    }
   }
   return parsed;
 }
@@ -584,30 +599,6 @@ async function cmdSubmit(origin, cardId, flags) {
     ...(note ? { note } : {}),
     sections: { [sectionId]: sectionValue },
   };
-
-  const token = process.env.CMS_SUBMIT_TOKEN?.trim();
-  if (token) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
-    try {
-      const res = await fetch(`${origin}/_kitshn/in/submit`, {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(payload),
-        signal: controller.signal,
-      });
-      if (!res.ok) {
-        die(`POST ${origin}/_kitshn/in/submit failed with HTTP ${res.status}.`);
-      }
-      process.stdout.write(`Submission sent for draft "${draftId}" (section "${sectionId}").\nReview in: ${origin}/admin/#drafts\n`);
-    } finally {
-      clearTimeout(timer);
-    }
-    return;
-  }
 
   ensureKitshnCli();
   const res = runRowsMutate({

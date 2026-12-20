@@ -1,6 +1,9 @@
 ---
-/** One of the eight attraction categories: its original icon and color, name, blurb and live count of places. */
-import { categoryHref, inkOn, safeColor } from "../lib/content";
+/**
+ * One of the eight attraction categories: its original icon and color, name, blurb and live count of places.
+ * Rebuilt dynamically by cmsRender.ts (`categoryCards` renderer) via `<template data-tpl>`.
+ */
+import { categoryDescription, categoryHref, categoryIcon, categoryName, inkOn, safeColor } from "../lib/content";
 import { t } from "../lib/i18n";
 import type { Category, Lang } from "../lib/types";
 
@@ -8,47 +11,55 @@ interface Props {
   category: Category;
   lang: Lang;
   count: number;
+  template?: boolean;
 }
 
-const { category, lang, count } = Astro.props;
+const { category, lang, count, template = false } = Astro.props;
 const s = t(lang);
 const color = safeColor(category.color);
 const ink = inkOn(color);
-const icon = category.bigIcon ?? category.icon;
-const ref = `categories:items[slug=${category.slug}]`;
+const icon = categoryIcon(category);
+const name = categoryName(category, lang);
+const description = categoryDescription(category, lang);
 ---
 
 <li class="min-w-0">
-  <a href={categoryHref(lang, category.slug)} class="card card-link group flex h-full flex-col">
-    <div class="relative flex flex-1 flex-col items-center gap-2.5 px-3 py-4 text-center sm:py-5" style={`background:${color};color:${ink}`}>
+  <a href={categoryHref(lang, category.slug)} class="card card-link group flex h-full flex-col" data-slot="link">
+    <div
+      class="relative flex flex-1 flex-col items-center gap-2.5 px-3 py-4 text-center sm:py-5"
+      style={`background:${color};color:${ink}`}
+      data-slot="head"
+    >
       <span class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_85%_0%,rgb(255_255_255/0.28),transparent_60%)]" aria-hidden="true"></span>
       {
-        icon && (
+        (icon || template) && (
           <img
-            src={icon.src}
+            src={icon?.src ?? "data:,"}
             alt=""
             width="74"
             height="74"
             class="relative size-14 shrink-0 rounded-full shadow-[0_4px_12px_rgb(0_0_0/0.25)] ring-[3px] ring-white/80 transition-transform duration-300 group-hover:scale-105 sm:size-[4.4rem]"
             loading="lazy"
             decoding="async"
-            data-cms-image={`${ref}.bigIcon`}
+            data-slot="icon"
           />
         )
       }
-      <h3 class="relative font-display text-[1.2rem] leading-tight font-bold" data-cms-text={`${ref}.${lang}.name`}>
-        {category[lang].name}
+      <h3 class="relative font-display text-[1.2rem] leading-tight font-bold" data-slot="name">
+        {name}
       </h3>
     </div>
     <div class="flex flex-col items-center gap-3 p-3 sm:flex-1 sm:items-stretch sm:p-4">
-      <p class="line-clamp-3 flex-1 text-[0.92rem] leading-relaxed text-ink-soft max-sm:hidden" data-cms-text={`${ref}.${lang}.description`}>
-        {category[lang].description}
+      <p class="line-clamp-3 flex-1 text-[0.92rem] leading-relaxed text-ink-soft max-sm:hidden" data-slot="description">
+        {description}
       </p>
       <span
         class="inline-flex w-fit items-center rounded-full px-3 py-1 text-[0.86rem] font-bold text-ink"
         style={`background:color-mix(in srgb, ${color} 18%, white)`}
+        data-slot="count"
         data-count-for={category.slug}
-        data-count-label={s.places(999).replace("999", "{n}")}
+        data-count-one={s.places(1)}
+        data-count-many={s.places(999).replace("999", "{n}")}
       >
         {s.places(count)}
       </span>

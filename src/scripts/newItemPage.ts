@@ -4,11 +4,19 @@
  * this turns that page into the new item's page from the hidden templates in 404.astro.
  */
 import type { CmsStore } from "kitshn-cms/hydrate";
-import { bizText, eventText } from "../lib/content";
-import type { Business, Lang, WadiEvent } from "../lib/types";
+import {
+  bizText,
+  businessHref,
+  categoryHref,
+  categoryName,
+  eventHref,
+  eventText,
+  isSafeSlug,
+  whatsappLink,
+} from "../lib/content";
+import type { Business, Category, Lang, Site, WadiEvent } from "../lib/types";
 
-const BRAND: Record<Lang, string> = { he: "מרבד ירוק — ואדי עארה", ar: "النسيج الأخضر — وادي عارة" };
-const SAFE = /^[\p{L}\p{N}_-]+$/u;
+const FALLBACK_BRAND: Record<Lang, string> = { he: "מרבד ירוק — ואדי עארה", ar: "النسيج الأخضر — وادي عارة" };
 
 type Match = { lang: Lang; kind: "place"; category: string; slug: string } | { lang: Lang; kind: "event"; slug: string };
 
@@ -20,11 +28,11 @@ function match(pathname: string): Match | null {
     return null;
   }
   const place = /^\/(?:(ar)\/)?attractions\/([^/]+)\/([^/]+)\/?$/.exec(path);
-  if (place && SAFE.test(place[2]!) && SAFE.test(place[3]!)) {
+  if (place && isSafeSlug(place[2]) && isSafeSlug(place[3])) {
     return { lang: place[1] ? "ar" : "he", kind: "place", category: place[2]!, slug: place[3]! };
   }
   const event = /^\/(?:(ar)\/)?events\/([^/]+)\/?$/.exec(path);
-  if (event && SAFE.test(event[2]!)) return { lang: event[1] ? "ar" : "he", kind: "event", slug: event[2]! };
+  if (event && isSafeSlug(event[2])) return { lang: event[1] ? "ar" : "he", kind: "event", slug: event[2]! };
   return null;
 }
 
@@ -51,6 +59,11 @@ function fill(template: HTMLTemplateElement, replacements: Record<string, string
   return page;
 }
 
+function patchLanguageSwitchers(twins: { he: string; ar: string }): void {
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('a[data-lang-switch="he"]')) a.href = twins.he;
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('a[data-lang-switch="ar"]')) a.href = twins.ar;
+}
+
 export const mountNewItemPage = {
   /** Reads the address once, before the CMS loads. */
   prepare() {
@@ -75,11 +88,59 @@ export const mountNewItemPage = {
           "@SLUG@": target.slug,
           "@CAT@": target.kind === "place" ? (item as Business).category : "",
         });
+
+        const title = target.kind === "place" ? bizText(item as Business, target.lang).name : eventText(item as WadiEvent, target.lang).title;
+
+        // Set PhotoGallery context before `runtime.apply` runs `renderPhotos`.
+        const gallery = page.querySelector<HTMLElement>('[data-gallery="photos"]');
+        if (gallery) gallery.dataset.context = title;
+
+        // Populate category breadcrumb (places) or parent ramadan/events breadcrumb + WhatsApp text (events).
+        if (target.kind === "place") {
+          const place = item as Business;
+          const cats = Array.isArray(store.categories?.items) ? (store.categories.items as Category[]) : [];
+          const cat = cats.find((c) => c?.slug === place.category);
+          const crumb = page.querySelector<HTMLAnchorElement>("[data-place-category-crumb]");
+          if (crumb) {
+            crumb.href = categoryHref(target.lang, place.category);
+            crumb.textContent = categoryName(cat, target.lang) || place.category;
+          }
+          patchLanguageSwitchers({
+            he: place.arOnly ? categoryHref("he", place.category) : businessHref("he", place.category, place.slug),
+            ar: businessHref("ar", place.category, place.slug),
+          });
+        } else {
+          const event = item as WadiEvent;
+          const crumb = page.querySelector<HTMLAnchorElement>("[data-event-parent-crumb]");
+          if (crumb) {
+            const isRamadan = event.kind === "ramadan";
+            const href = isRamadan ? crumb.dataset.ramadanHref : crumb.dataset.eventsHref;
+            const label = isRamadan ? crumb.dataset.ramadanLabel : crumb.dataset.eventsLabel;
+            if (href) crumb.href = href;
+            if (label) crumb.textContent = label;
+          }
+          const wa = page.querySelector<HTMLAnchorElement>('[data-slot="event-wa"]');
+          if (wa) {
+            const waText = `${wa.dataset.waPrefix ?? ""} ${title}`.trim();
+            wa.dataset.waText = waText;
+            const waNum = (store.site as Site | undefined)?.contact?.whatsappNumber ?? "";
+            if (waNum) wa.href = whatsappLink(waNum, waText);
+          }
+          patchLanguageSwitchers({
+            he: event.arOnly ? "/events/" : eventHref("he", event.slug),
+            ar: eventHref("ar", event.slug),
+          });
+        }
+
         notFound.replaceWith(page);
         mounted = true;
         document.documentElement.lang = target.lang;
-        const title = target.kind === "place" ? bizText(item as Business, target.lang).name : eventText(item as WadiEvent, target.lang).title;
-        document.title = `${title} | ${BRAND[target.lang]}`;
+        const siteBrand = (store.site as Site | undefined)?.brand;
+        const brand =
+          (target.lang === "ar"
+            ? siteBrand?.nameAr?.trim() || siteBrand?.nameHe?.trim()
+            : siteBrand?.nameHe?.trim()) || FALLBACK_BRAND[target.lang];
+        document.title = `${title} | ${brand}`;
         document.querySelector('meta[name="robots"]')?.remove();
         return true;
       },

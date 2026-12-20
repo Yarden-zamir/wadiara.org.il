@@ -2,10 +2,10 @@
 /** The body of an event's page. 404.astro renders it as a template for events added in the CMS (`@REF@`, `@SLUG@`). */
 import EventGrid from "../components/EventGrid.astro";
 import Icon from "../components/Icon.astro";
-import PageHeader from "../components/PageHeader.astro";
+import PageHeader, { type TrailItem } from "../components/PageHeader.astro";
 import PhotoGallery from "../components/PhotoGallery.astro";
 import Prose from "../components/Prose.astro";
-import { eventsFor, eventText, site, whatsappLink } from "../lib/data";
+import { eventLocation, eventsFor, eventText, pages, pickText, site, sitePhoneHref, websiteHref, whatsappLink } from "../lib/data";
 import { localePath, t } from "../lib/i18n";
 import type { Lang, WadiEvent } from "../lib/types";
 
@@ -18,32 +18,115 @@ interface Props {
 
 const { lang, event, cmsRef, template = false } = Astro.props;
 const s = t(lang);
+const he = lang === "he";
 const { title, paragraphs } = eventText(event, lang);
-const parent = event.kind === "ramadan" ? { label: s.nav.ramadan, href: localePath("/ramadan/", lang) } : { label: s.nav.events, href: localePath("/events/", lang) };
+const isRamadan = event.kind === "ramadan";
+const parent: TrailItem = {
+  label: isRamadan ? s.nav.ramadan : s.nav.events,
+  href: localePath(isRamadan ? "/ramadan/" : "/events/", lang),
+  attrs: {
+    "data-event-parent-crumb": "",
+    "data-event-ref": cmsRef,
+    "data-ramadan-href": localePath("/ramadan/", lang),
+    "data-ramadan-label": s.nav.ramadan,
+    "data-events-href": localePath("/events/", lang),
+    "data-events-label": s.nav.events,
+  },
+};
 const more = template ? [] : eventsFor(lang).filter((e) => e.slug !== event.slug).slice(0, 3);
-const waText = `${s.whatsappHello} ${title}`;
+const waText = `${s.whatsappHello} ${title}`.trim();
+const phoneHref = sitePhoneHref(site.contact);
+const contactLead = pickText(he ? pages.contact?.leadHe : pages.contact?.leadAr, s.contactLead);
+const date = (event.date ?? "").trim();
+const location = eventLocation(event, lang);
+const price = (event.price ?? "").trim();
+const hasMeta = Boolean(date || location || price);
+const regHref = websiteHref(event.registrationUrl);
+const show = (value: unknown) => template || Boolean(value);
 const galleryClass = (n: number) => (n === 1 ? "grid-cols-1 max-w-3xl" : n === 2 ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-3");
 ---
 
-<PageHeader lang={lang} title={title} titleRef={`${cmsRef}.${lang}.title`} trail={[parent]} />
+<PageHeader
+  lang={lang}
+  title={title}
+  titleRef={`${cmsRef}.${lang}.title`}
+  titleFallbackRef={lang === "ar" ? `${cmsRef}.he.title` : undefined}
+  trail={[parent]}
+/>
 
 <section class="container-site grid gap-8 py-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-10">
   <div class="min-w-0">
     <div data-photos-wrap>
-      <PhotoGallery photos={event.photos} cmsRef={`${cmsRef}.photos`} group={`event-${event.slug}`} context={title} lang={lang} class={galleryClass(event.photos.length)}
-        feature={template || event.photos.length >= 3} />
+      <PhotoGallery
+        photos={event.photos}
+        cmsRef={`${cmsRef}.photos`}
+        group={`event-${event.slug}`}
+        context={title}
+        lang={lang}
+        class={galleryClass(event.photos.length)}
+        feature={!template && event.photos.length >= 3}
+        adaptive
+      />
     </div>
-    <Prose paragraphs={paragraphs} cmsRef={`${cmsRef}.${lang}.paragraphs`} class={event.photos.length > 0 || template ? "mt-8 max-w-[68ch]" : "max-w-[68ch]"} />
+    <Prose
+      paragraphs={paragraphs}
+      cmsRef={`${cmsRef}.${lang}.paragraphs`}
+      fallbackRef={lang === "ar" ? `${cmsRef}.he.paragraphs` : undefined}
+      class={event.photos.length > 0 || template ? "mt-8 max-w-[68ch]" : "max-w-[68ch]"}
+    />
   </div>
-  <aside class="card h-fit p-5 sm:p-6 lg:sticky lg:top-20">
+  <aside
+    class="card h-fit p-5 sm:p-6 lg:sticky lg:top-20"
+    data-cms-list={cmsRef}
+    data-cms-renderer="eventMeta"
+  >
+    <dl class="mb-4 grid gap-2.5 border-b border-olive/15 pb-4 text-[0.95rem]" data-slot="event-meta" hidden={!show(hasMeta)}>
+      <div class="flex gap-2.5" data-slot="date-row" hidden={!show(date)}>
+        <dt class="mt-0.5 shrink-0 text-olive"><Icon name="calendar" class="size-4.5" label={s.eventDate} /></dt>
+        <dd data-slot="date">{date}</dd>
+      </div>
+      <div class="flex gap-2.5" data-slot="location-row" hidden={!show(location)}>
+        <dt class="mt-0.5 shrink-0 text-olive"><Icon name="pin" class="size-4.5" label={s.eventLocation} /></dt>
+        <dd data-slot="location">{location}</dd>
+      </div>
+      <div class="flex gap-2.5" data-slot="price-row" hidden={!show(price)}>
+        <dt class="mt-0.5 shrink-0 text-olive"><Icon name="ticket" class="size-4.5" label={s.eventPrice} /></dt>
+        <dd data-slot="price">{price}</dd>
+      </div>
+    </dl>
     <h2 class="font-display text-[1.2rem] font-bold text-olive-deep">{s.register}</h2>
-    <p class="mt-2 text-[0.95rem] text-ink-soft">{s.contactLead}</p>
+    <p
+      class="mt-2 text-[0.95rem] text-ink-soft"
+      data-cms-text={he ? "pages:contact.leadHe" : "pages:contact.leadAr"}
+      data-cms-default={s.contactLead}
+    >
+      {contactLead}
+    </p>
     <div class="mt-4 grid gap-2">
-      <a href={whatsappLink(site.contact.whatsappNumber, waText)} target="_blank" rel="noopener" class="btn btn-whatsapp" data-wa-text={waText}>
+      <a
+        href={regHref || undefined}
+        target="_blank"
+        rel="noopener"
+        class="btn btn-primary"
+        data-slot="registration-link"
+        hidden={!show(regHref)}
+      >
+        <Icon name="ticket" class="size-5" />
+        {s.eventRegisterLink}
+      </a>
+      <a
+        href={whatsappLink(site.contact.whatsappNumber, waText)}
+        target="_blank"
+        rel="noopener"
+        class="btn btn-whatsapp"
+        data-slot="event-wa"
+        data-wa-prefix={s.whatsappHello}
+        data-wa-text={waText}
+      >
         <Icon name="whatsapp" class="size-5" />
         WhatsApp
       </a>
-      <a href={site.contact.phoneHref} class="btn btn-ghost" data-contact-phone>
+      <a href={phoneHref} class="btn btn-ghost" data-contact-phone>
         <Icon name="phone" class="size-5" />
         <span dir="ltr" data-cms-text="site:contact.phone">{site.contact.phone}</span>
       </a>

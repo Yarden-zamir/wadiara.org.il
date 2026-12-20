@@ -7,41 +7,57 @@ import { resolveRef, sanitizeUrl, type HydrateContext, type OnHydrateContext } f
 import { initSlideshow, parseYouTubeId, youTubeThumbnailUrl, type YouTubeFacadesHandle } from "kitshn-cms/widgets";
 import {
   bizAddress,
+  bizHours,
   bizText,
   businessHref,
+  categoryDescription,
   categoryHref,
+  categoryIcon,
   categoryName,
   emailList,
   eventHref,
+  eventLocation,
   eventText,
   excerpt,
   inkOn,
+  isSafeSlug,
   mapLinks,
+  nonEmptyParagraphs,
+  orgText,
   phoneLinks,
   photoAlt,
   photosOf,
+  placeSearchText,
   proseBlocks,
   safeColor,
-  searchText,
+  sitePhoneHref,
+  upcomingText,
   visibleBusinesses,
   visibleEvents,
   websiteHref,
   websiteLabel,
   whatsappLink,
 } from "../lib/content";
-import type { Business, Category, ImageAsset, Lang, Org, Site, Upcoming, WadiEvent } from "../lib/types";
+import type { Business, Category, ImageAsset, Lang, Org, Pages, Site, Upcoming, WadiEvent } from "../lib/types";
 
 interface Store {
   site?: Site;
+  pages?: Pages;
   categories?: { items?: Category[] };
   businesses?: { items?: Business[] };
   events?: { items?: WadiEvent[] };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Templates
+// Templates & post-hydrate hooks
 
 const templates = new WeakMap<Element, HTMLTemplateElement[]>();
+const hydrateHooks = new Set<() => void>();
+
+/** Registers a callback invoked synchronously at the end of `onHydrate` (including same-page Studio previews). */
+export function onAfterHydrate(fn: () => void): void {
+  hydrateHooks.add(fn);
+}
 
 /** Remembers every `<template data-tpl>` by its parent before the first render replaces the parent's children. */
 export function collectTemplates(root: ParentNode = document): void {
@@ -99,9 +115,42 @@ function setImage(img: Element | null, photo: ImageAsset | string | undefined | 
   }
 }
 
+function formatCount(el: HTMLElement, n: number): string {
+  if (n === 1 && el.dataset.countOne) return el.dataset.countOne;
+  const tpl = el.dataset.countMany ?? el.dataset.countLabel ?? "{n}";
+  return tpl.replace("{n}", String(n));
+}
+
 const list = <T>(value: unknown): T[] => (Array.isArray(value) ? (value as T[]) : []);
 const langOf = (el: Element): Lang => ((el.closest("[lang]")?.getAttribute("lang") ?? "he").startsWith("ar") ? "ar" : "he");
-const categoriesOf = (store: Store): Category[] => list<Category>(store.categories?.items);
+const categoriesOf = (store: Store): Category[] => list<Category>(store.categories?.items).filter((c) => c && isSafeSlug(c.slug));
+
+function countsByLang(store: Store): Record<Lang, Record<string, number>> {
+  const counts: Record<Lang, Record<string, number>> = { he: {}, ar: {} };
+  for (const lang of ["he", "ar"] as const) {
+    for (const place of visibleBusinesses(list<Business>(store.businesses?.items), lang)) {
+      counts[lang][place.category] = (counts[lang][place.category] ?? 0) + 1;
+    }
+  }
+  return counts;
+}
+
+function renderEmailLinks(container: Element | null, emails: string[]): void {
+  if (!container) return;
+  const tpl = container.querySelector<HTMLTemplateElement>("template");
+  container.replaceChildren(
+    ...emails.map((addr) => {
+      const node = tpl?.content.firstElementChild?.cloneNode(true) as HTMLElement | undefined;
+      const a = node ? slot<HTMLAnchorElement>(node, "email-link") : null;
+      if (node && a) {
+        a.href = `mailto:${addr}`;
+        setText(node, "email-text", addr);
+      }
+      return node ?? document.createTextNode("");
+    }),
+    ...(tpl ? [tpl] : []),
+  );
+}
 
 // ---------------------------------------------------------------------------------------------------------------
 // Galleries
@@ -125,6 +174,14 @@ function renderSlides(el: Element, photos: ImageAsset[]): void {
 
 function renderPhotos(el: HTMLElement, photos: ImageAsset[]): void {
   const context = el.dataset.context ?? "";
+  const openPhoto = el.dataset.openPhoto ?? "";
+  if (el.hasAttribute("data-adaptive-grid")) {
+    const n = photos.length;
+    el.classList.remove("grid-cols-1", "max-w-3xl", "grid-cols-2", "sm:grid-cols-3", "gallery-feature");
+    if (n === 1) el.classList.add("grid-cols-1", "max-w-3xl");
+    else if (n === 2) el.classList.add("grid-cols-2");
+    else if (n >= 3) el.classList.add("grid-cols-2", "sm:grid-cols-3", "gallery-feature");
+  }
   const feature = el.classList.contains("gallery-feature");
   const nodes = photos.map((photo, i) => {
     const item = clone(el);
@@ -134,6 +191,7 @@ function renderPhotos(el: HTMLElement, photos: ImageAsset[]): void {
     const alt = photoAlt(photo, context, i);
     setHref(link, photo.src);
     link?.setAttribute("data-caption", photo.caption || alt);
+    if (link && openPhoto) link.setAttribute("aria-label", `${openPhoto}: ${alt}`);
     setImage(slot(item, "img"), photo, alt);
     return item;
   });
@@ -158,17 +216,132 @@ export function renderGallery(el: Element, items: unknown[], _ctx: HydrateContex
 }
 
 // ---------------------------------------------------------------------------------------------------------------
+// Categories
+
+function renderCategoryCards(el: Element, value: unknown, ctx: HydrateContext): void {
+  if (!(el instanceof HTMLElement)) return;
+  const store = ctx.store as Store;
+  const lang = (el.dataset.lang as Lang | undefined) ?? langOf(el);
+  const exclude = (el.dataset.exclude ?? "").split(",").filter(Boolean);
+  const counts = countsByLang(store)[lang];
+  const cats = list<Category>(value).filter((c) => c && isSafeSlug(c.slug) && !exclude.includes(c.slug));
+  const nodes = cats.map((cat) => {
+    const item = clone(el);
+    if (!item) return null;
+    const color = safeColor(cat.color);
+    const ink = inkOn(color);
+    const icon = categoryIcon(cat);
+    const count = counts[cat.slug] ?? 0;
+    setHref(slot(item, "link"), categoryHref(lang, cat.slug));
+    const head = slot<HTMLElement>(item, "head");
+    if (head) {
+      head.style.background = color;
+      head.style.color = ink;
+    }
+    const img = slot(item, "icon");
+    if (icon?.src) setImage(img, icon, "");
+    else img?.remove();
+    setText(item, "name", categoryName(cat, lang));
+    setText(item, "description", categoryDescription(cat, lang));
+    const countEl = slot<HTMLElement>(item, "count");
+    if (countEl) {
+      countEl.style.background = `color-mix(in srgb, ${color} 18%, white)`;
+      countEl.dataset.countFor = cat.slug;
+      countEl.textContent = formatCount(countEl, count);
+    }
+    return item;
+  });
+  replaceItems(el, nodes);
+}
+
+function renderCategoryChips(el: Element, value: unknown): void {
+  if (!(el instanceof HTMLElement)) return;
+  const lang = (el.dataset.lang as Lang | undefined) ?? langOf(el);
+  const exclude = (el.dataset.exclude ?? "").split(",").filter(Boolean);
+  const cats = list<Category>(value).filter((c) => c && isSafeSlug(c.slug) && !exclude.includes(c.slug));
+  const nodes = cats.map((cat) => {
+    const item = clone(el);
+    if (!item) return null;
+    setHref(slot(item, "link"), categoryHref(lang, cat.slug));
+    const dot = slot<HTMLElement>(item, "dot");
+    if (dot) dot.style.background = safeColor(cat.color);
+    setText(item, "name", categoryName(cat, lang));
+    return item;
+  });
+  replaceItems(el, nodes);
+}
+
+function renderDirectoryChips(el: Element, value: unknown, store: Store): void {
+  if (!(el instanceof HTMLElement)) return;
+  const lang = (el.dataset.lang as Lang | undefined) ?? langOf(el);
+  const counts = countsByLang(store)[lang];
+  const cats = list<Category>(value).filter((c) => c && isSafeSlug(c.slug) && (counts[c.slug] ?? 0) > 0);
+  const existingAll = el.querySelector<HTMLButtonElement>('button[data-filter=""]');
+  const allBtn = existingAll ?? el.ownerDocument.createElement("button");
+  if (!existingAll) {
+    allBtn.type = "button";
+    allBtn.className = "chip shrink-0";
+    allBtn.dataset.filter = "";
+    allBtn.setAttribute("aria-pressed", "true");
+    allBtn.textContent = el.dataset.allLabel ?? "";
+  }
+  const nodes: (Node | null)[] = [
+    allBtn,
+    ...cats.map((cat) => {
+      const btn = clone(el);
+      if (!btn) return null;
+      btn.dataset.filter = cat.slug;
+      const dot = slot<HTMLElement>(btn, "dot");
+      if (dot) dot.style.background = safeColor(cat.color);
+      setText(btn, "name", categoryName(cat, lang));
+      const countEl = slot<HTMLElement>(btn, "count");
+      if (countEl) {
+        countEl.dataset.countFor = cat.slug;
+        countEl.textContent = formatCount(countEl, counts[cat.slug] ?? 0);
+      }
+      return btn;
+    }),
+  ];
+  replaceItems(el, nodes);
+}
+
+// ---------------------------------------------------------------------------------------------------------------
 // Places
+
+function applyCategoryToPlaceCard(item: HTMLElement, category: Category | undefined, lang: Lang): void {
+  const color = safeColor(category?.color);
+  const catName = categoryName(category, lang);
+  const media = slot<HTMLElement>(item, "media") ?? item.querySelector<HTMLElement>("[style*='--cat']");
+  media?.style.setProperty("--cat", color);
+  const placeholder = slot<HTMLElement>(item, "placeholder");
+  if (placeholder) {
+    placeholder.style.setProperty("--cat", color);
+    const icon = categoryIcon(category);
+    const iconEl = slot<HTMLImageElement>(item, "icon");
+    if (iconEl) {
+      if (icon?.src) {
+        setImage(iconEl, icon, "");
+        iconEl.hidden = false;
+      } else {
+        iconEl.hidden = true;
+      }
+    }
+  }
+  const badge = slot<HTMLElement>(item, "badge");
+  if (badge) {
+    badge.textContent = catName;
+    badge.style.background = color;
+    badge.style.color = inkOn(color);
+  }
+}
 
 function fillPlace(item: HTMLElement, place: Business, category: Category | undefined, lang: Lang): void {
   const { name, paragraphs } = bizText(place, lang);
   const address = bizAddress(place, lang);
-  const color = safeColor(category?.color);
-  const catName = categoryName(category, lang);
   const photo = photosOf(place.photos)[0];
   item.dataset.slug = place.slug;
   item.dataset.category = place.category;
-  item.dataset.search = searchText(name, place.he?.name, place.ar?.name, address, place.address?.he, catName, ...paragraphs.slice(0, 2));
+  item.dataset.search = placeSearchText(place, category, lang);
   setHref(slot(item, "link"), businessHref(lang, place.category, place.slug));
   const img = slot(item, "img");
   const placeholder = slot(item, "placeholder");
@@ -177,18 +350,8 @@ function fillPlace(item: HTMLElement, place: Business, category: Category | unde
     placeholder?.remove();
   } else {
     img?.remove();
-    placeholder?.style.setProperty("--cat", color);
-    const icon = category?.bigIcon ?? category?.icon;
-    if (icon?.src) setImage(slot(item, "icon"), icon, "");
-    else slot(item, "icon")?.remove();
   }
-  item.querySelector<HTMLElement>("[style*='--cat']")?.style.setProperty("--cat", color);
-  const badge = slot(item, "badge");
-  if (badge) {
-    badge.textContent = catName;
-    badge.style.background = color;
-    badge.style.color = inkOn(color);
-  }
+  applyCategoryToPlaceCard(item, category, lang);
   setText(item, "name", name);
   setText(item, "address", address);
   setHidden(item, "address-row", !address);
@@ -208,18 +371,44 @@ function renderPlaces(el: Element, value: unknown, ctx: HydrateContext): void {
   if (limit > 0) places = places.slice(0, limit);
   const nodes = places.map((place) => {
     const item = clone(el);
-    if (item)
+    if (item) {
       fillPlace(
         item,
         place,
         cats.find((c) => c.slug === place.category),
         lang,
       );
+    }
     return item;
   });
   replaceItems(el, nodes);
   const section = el.closest<HTMLElement>("[data-hide-empty]");
   if (section) section.hidden = places.length === 0;
+}
+
+function syncBizCategoryUI(el: Element, category: Category | undefined, categorySlug: string, lang: Lang): void {
+  const color = safeColor(category?.color);
+  const chip = slot<HTMLAnchorElement>(el, "category");
+  if (chip) {
+    chip.textContent = categoryName(category, lang);
+    chip.style.background = color;
+    chip.style.color = inkOn(color);
+    setHref(chip, categoryHref(lang, categorySlug));
+  }
+  const wrap = el.ownerDocument.querySelector<HTMLElement>("[data-photos-empty]");
+  if (wrap) {
+    wrap.style.setProperty("--cat", color);
+    const icon = categoryIcon(category);
+    const img = wrap.querySelector<HTMLImageElement>("img");
+    if (img) {
+      if (icon?.src) {
+        setImage(img, icon, "");
+        img.hidden = false;
+      } else {
+        img.hidden = true;
+      }
+    }
+  }
 }
 
 /** The contact panel of a place's page. */
@@ -228,22 +417,22 @@ function renderBizInfo(el: Element, value: unknown, ctx: HydrateContext): void {
   if (!place || typeof place !== "object") return;
   const lang = langOf(el);
   const category = categoriesOf(ctx.store as Store).find((c) => c.slug === place.category);
-  const color = safeColor(category?.color);
+  syncBizCategoryUI(el, category, place.category, lang);
 
-  const chip = slot<HTMLAnchorElement>(el, "category");
-  if (chip) {
-    chip.textContent = categoryName(category, lang);
-    chip.style.background = color;
-    chip.style.color = inkOn(color);
-    setHref(chip, categoryHref(lang, place.category));
-  }
   const address = bizAddress(place, lang);
   setText(el, "address", address);
   setHidden(el, "address-row", !address);
 
-  const phones = slot(el, "phones");
+  const hours = bizHours(place, lang);
+  setText(el, "hours", hours);
+  setHidden(el, "hours-row", !hours);
+
+  const phones = slot<HTMLElement>(el, "phones");
   if (phones) {
-    const links = phoneLinks(place.phone);
+    const rawPhone = (place.phone ?? "").trim();
+    const links = phoneLinks(rawPhone);
+    const hasPhone = rawPhone.length > 0;
+    const showRawPhone = hasPhone && links.map((p) => p.display).join(", ") !== rawPhone;
     const tpl = phones.querySelector<HTMLTemplateElement>("template");
     phones.replaceChildren(
       ...links.map((phone) => {
@@ -257,17 +446,28 @@ function renderBizInfo(el: Element, value: unknown, ctx: HydrateContext): void {
       }),
       ...(tpl ? [tpl] : []),
     );
-    setHidden(el, "phone-row", links.length === 0);
-    setText(el, "phone-raw", place.phone ?? "");
-    setHidden(el, "phone-raw", links.map((p) => p.display).join(", ") === (place.phone ?? "").trim());
+    phones.hidden = links.length === 0;
+    setHidden(el, "phone-row", !hasPhone);
+    const rawEl = slot<HTMLElement>(el, "phone-raw");
+    if (rawEl) {
+      rawEl.textContent = rawPhone;
+      rawEl.hidden = !showRawPhone;
+      rawEl.classList.toggle("mt-1.5", links.length > 0);
+      rawEl.classList.toggle("text-[0.86rem]", links.length > 0);
+      rawEl.classList.toggle("text-muted", links.length > 0);
+      rawEl.classList.toggle("text-[0.98rem]", links.length === 0);
+      rawEl.classList.toggle("text-ink", links.length === 0);
+    }
   }
+
+  const waHref = whatsappLink(place.whatsapp ?? "");
+  setHref(slot(el, "whatsapp"), waHref);
+  setHidden(el, "whatsapp-row", !waHref);
+
   const emails = emailList(place.email);
-  const mail = slot<HTMLAnchorElement>(el, "email");
-  if (mail && emails[0]) {
-    mail.href = `mailto:${emails[0]}`;
-    setText(el, "email-text", emails[0]);
-  }
+  renderEmailLinks(slot(el, "emails"), emails);
   setHidden(el, "email-row", emails.length === 0);
+
   const web = websiteHref(place.website);
   const site = slot<HTMLAnchorElement>(el, "website");
   if (site && web) {
@@ -275,23 +475,59 @@ function renderBizInfo(el: Element, value: unknown, ctx: HydrateContext): void {
     setText(el, "website-text", websiteLabel(web));
   }
   setHidden(el, "website-row", !web);
+
+  const fbHref = websiteHref(place.facebook);
+  setHref(slot(el, "facebook"), fbHref);
+  setHidden(el, "facebook-row", !fbHref);
+
+  const igHref = websiteHref(place.instagram);
+  setHref(slot(el, "instagram"), igHref);
+  setHidden(el, "instagram-row", !igHref);
+
   const maps = mapLinks(place.lat, place.lng);
   setHidden(el, "maps-row", !maps);
   if (maps) {
     setHref(slot(el, "google"), maps.google);
     setHref(slot(el, "waze"), maps.waze);
   }
-  const wrap = el.ownerDocument.querySelector<HTMLElement>("[data-photos-empty]");
-  if (wrap) {
-    wrap.style.setProperty("--cat", color);
-    const icon = category?.bigIcon ?? category?.icon;
-    const img = wrap.querySelector("img");
-    if (icon?.src && img) setImage(img, icon, "");
-  }
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Events, upcoming, organizations, prose
+// Events, upcoming, organizations, prose, subjects
+
+function renderEventMeta(el: Element, value: unknown, ctx: HydrateContext): void {
+  const event = value as WadiEvent | undefined;
+  if (!event || typeof event !== "object") return;
+  const lang = langOf(el);
+  const { title } = eventText(event, lang);
+  const date = (event.date ?? "").trim();
+  const location = eventLocation(event, lang);
+  const price = (event.price ?? "").trim();
+  const regHref = websiteHref(event.registrationUrl);
+
+  setText(el, "date", date);
+  setHidden(el, "date-row", !date);
+  setText(el, "location", location);
+  setHidden(el, "location-row", !location);
+  setText(el, "price", price);
+  setHidden(el, "price-row", !price);
+  setHidden(el, "event-meta", !(date || location || price));
+
+  const regLink = slot<HTMLAnchorElement>(el, "registration-link");
+  if (regLink) {
+    setHref(regLink, regHref);
+    regLink.hidden = !regHref;
+  }
+
+  const wa = slot<HTMLAnchorElement>(el, "event-wa");
+  if (wa) {
+    const prefix = wa.dataset.waPrefix ?? "";
+    const waText = `${prefix} ${title}`.trim();
+    wa.dataset.waText = waText;
+    const whatsappNumber = (ctx.store as Store).site?.contact?.whatsappNumber ?? "";
+    if (whatsappNumber) wa.href = whatsappLink(whatsappNumber, waText);
+  }
+}
 
 function renderEvents(el: Element, value: unknown): void {
   if (!(el instanceof HTMLElement)) return;
@@ -329,9 +565,9 @@ function renderUpcoming(el: Element, value: unknown): void {
   const nodes = list<Upcoming>(value).map((entry) => {
     const item = clone(el);
     if (!item) return null;
-    const own = entry?.[lang] ?? entry?.he;
-    setText(item, "title", own?.title ?? "");
-    setText(item, "text", own?.text ?? "");
+    const own = upcomingText(entry, lang);
+    setText(item, "title", own.title);
+    setText(item, "text", own.text);
     const link = slot<HTMLAnchorElement>(item, "link");
     const href = entry?.href?.startsWith("/") && lang === "ar" && !entry.href.startsWith("/ar/") ? `/ar${entry.href}` : entry?.href;
     const ok = setHref(link, href);
@@ -355,48 +591,56 @@ function renderOrgs(el: Element, value: unknown): void {
   const nodes = list<Org>(value).map((org) => {
     const item = clone(el);
     if (!item) return null;
-    const own = org?.[lang] ?? org?.he;
-    setImage(slot(item, "logo"), org.logo, own?.name ?? "");
+    const own = orgText(org, lang);
+    setImage(slot(item, "logo"), org.logo, own.name);
     setHidden(item, "logo-wrap", !org.logo?.src);
-    setText(item, "name", own?.name ?? "");
-    setText(item, "location-text", own?.location ?? "");
-    setHidden(item, "location", !own?.location);
+    setText(item, "name", own.name);
+    setText(item, "location-text", own.location);
+    setHidden(item, "location", !own.location);
     const text = slot(item, "text");
     if (text) {
       text.replaceChildren(
-        ...list<string>(own?.paragraphs).map((p) => {
+        ...own.paragraphs.map((p) => {
           const para = document.createElement("p");
           para.textContent = p;
           return para;
         }),
       );
     }
-    const phone = phoneLinks(org.phone)[0];
-    setHidden(item, "phone-row", !phone);
+    const rawPhone = (org.phone ?? "").trim();
+    const phone = phoneLinks(rawPhone)[0];
+    const hasPhone = rawPhone.length > 0;
+    setHidden(item, "phone-row", !hasPhone);
+    setHidden(item, "phone", !phone);
+    setHidden(item, "phone-raw", Boolean(phone) || !hasPhone);
     if (phone) {
       setHref(slot(item, "phone"), phone.href, { allowMailTel: true });
       setText(item, "phone-text", phone.display);
+    } else if (hasPhone) {
+      setText(item, "phone-raw-text", rawPhone);
     }
-    const email = emailList(org.email)[0];
-    setHidden(item, "email-row", !email);
-    if (email) {
-      setHref(slot(item, "email"), `mailto:${email}`, { allowMailTel: true });
-      setText(item, "email-text", email);
-    }
+    const emails = emailList(org.email);
+    renderEmailLinks(slot(item, "emails"), emails);
+    setHidden(item, "email-row", emails.length === 0);
     const web = websiteHref(org.website);
     setHidden(item, "website-row", !web);
     if (web) {
       setHref(slot(item, "website"), web);
       setText(item, "website-text", websiteLabel(web));
     }
+    setHidden(item, "contacts", !hasPhone && emails.length === 0 && !web);
     return item;
   });
   replaceItems(el, nodes);
 }
 
-function renderProse(el: Element, value: unknown): void {
+function renderProse(el: Element, value: unknown, ctx: HydrateContext): void {
   const doc = el.ownerDocument;
-  const nodes = proseBlocks(list<string>(value).map(String)).map((block) => {
+  let paragraphs = nonEmptyParagraphs(value as string[] | undefined);
+  if (!paragraphs.length && el instanceof HTMLElement && el.dataset.cmsFallback) {
+    paragraphs = nonEmptyParagraphs(resolveRef(ctx.store, el.dataset.cmsFallback) as string[] | undefined);
+  }
+  const nodes = proseBlocks(paragraphs).map((block) => {
     if (block.kind === "facts") {
       const dl = doc.createElement("dl");
       dl.className = "facts";
@@ -418,13 +662,43 @@ function renderProse(el: Element, value: unknown): void {
   el.replaceChildren(...nodes);
 }
 
+function renderSubjects(el: Element, value: unknown): void {
+  if (!(el instanceof HTMLSelectElement)) return;
+  let items = list<unknown>(value)
+    .map((v) => String(v ?? "").trim())
+    .filter(Boolean);
+  if (!items.length && el.dataset.defaultSubjects) {
+    try {
+      items = (JSON.parse(el.dataset.defaultSubjects) as string[]).filter(Boolean);
+    } catch {
+      items = [];
+    }
+  }
+  if (!items.length) return;
+  const current = el.value;
+  el.replaceChildren(
+    ...items.map((subject) => {
+      const opt = el.ownerDocument.createElement("option");
+      opt.value = subject;
+      opt.textContent = subject;
+      return opt;
+    }),
+  );
+  if (items.includes(current)) el.value = current;
+}
+
 export const renderers: Record<string, (el: Element, value: unknown, ctx: HydrateContext) => void> = {
   places: renderPlaces,
   bizInfo: renderBizInfo,
+  eventMeta: renderEventMeta,
   events: (el, value) => renderEvents(el, value),
   upcoming: (el, value) => renderUpcoming(el, value),
   orgs: (el, value) => renderOrgs(el, value),
-  prose: (el, value) => renderProse(el, value),
+  prose: renderProse,
+  categoryCards: renderCategoryCards,
+  categoryChips: (el, value) => renderCategoryChips(el, value),
+  directoryChips: (el, value, ctx) => renderDirectoryChips(el, value, ctx.store as Store),
+  subjects: (el, value) => renderSubjects(el, value),
 };
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -435,38 +709,137 @@ export function setYouTubeFacades(handle: YouTubeFacadesHandle): void {
   youtube = handle;
 }
 
-/** `config.onHydrate`: category counts, brand patterns, contact links, the video and the contact forms. */
+/** `config.onHydrate`: fallbacks, category counts & colors, brand patterns, contact links, video, forms and directory. */
 export function onHydrate(raw: Record<string, unknown>, ctx: OnHydrateContext): void {
   const store = raw as Store;
   const root = ctx.root;
   const doc = root instanceof Document ? root : document;
 
-  const counts: Record<Lang, Record<string, number>> = { he: {}, ar: {} };
-  for (const lang of ["he", "ar"] as const) {
-    for (const place of visibleBusinesses(list<Business>(store.businesses?.items), lang)) {
-      counts[lang][place.category] = (counts[lang][place.category] ?? 0) + 1;
+  // 1. Arabic-to-Hebrew & i18n default fallbacks on `data-cms-text` + live `hidden` toggling for leads.
+  for (const el of root.querySelectorAll<HTMLElement>("[data-cms-text]")) {
+    const ref = el.dataset.cmsText;
+    if (!ref) continue;
+    const needsCheck =
+      Boolean(el.dataset.cmsFallback) || el.dataset.cmsDefault !== undefined || el.hasAttribute("data-hide-if-empty");
+    if (!needsCheck) continue;
+    const rawVal = resolveRef(raw, ref);
+    if (rawVal === undefined) continue;
+    let resolved = typeof rawVal === "string" || typeof rawVal === "number" ? String(rawVal).trim() : "";
+    if (!resolved && el.dataset.cmsFallback) {
+      const fb = resolveRef(raw, el.dataset.cmsFallback);
+      if (typeof fb === "string" || typeof fb === "number") resolved = String(fb).trim();
+    }
+    if (!resolved && el.dataset.cmsDefault !== undefined) {
+      resolved = el.dataset.cmsDefault;
+    }
+    if (el.textContent !== resolved) el.textContent = resolved;
+    if (el.hasAttribute("data-hide-if-empty")) el.hidden = resolved.length === 0;
+  }
+
+  // 2. Arabic-to-Hebrew fallback on `data-cms-paragraphs` blocks (`about`, `ramadan`, `accessibility`).
+  for (const el of root.querySelectorAll<HTMLElement>("[data-cms-paragraphs][data-cms-fallback]")) {
+    const primary = nonEmptyParagraphs(resolveRef(raw, el.dataset.cmsParagraphs ?? "") as string[] | undefined);
+    if (primary.length > 0) continue;
+    const fallback = nonEmptyParagraphs(resolveRef(raw, el.dataset.cmsFallback ?? "") as string[] | undefined);
+    if (!fallback.length) continue;
+    el.replaceChildren(
+      ...fallback.map((text) => {
+        const p = doc.createElement("p");
+        p.textContent = text;
+        return p;
+      }),
+    );
+  }
+
+  // 3. Category counts (with singular grammar) & cross-section category UI sync.
+  const counts = countsByLang(store);
+  const cats = categoriesOf(store);
+  const catBySlug = new Map(cats.map((c) => [c.slug, c]));
+
+  if (cats.length > 0) {
+    // Re-sync Directory filter chips whenever either `businesses` or `categories` hydrates.
+    for (const host of root.querySelectorAll<HTMLElement>('[data-cms-renderer="directoryChips"]')) {
+      renderDirectoryChips(host, cats, store);
+    }
+    // CategoryView tinted header (color, ink, icon).
+    for (const header of root.querySelectorAll<HTMLElement>("[data-category-header]")) {
+      const cat = catBySlug.get(header.dataset.categoryHeader ?? "");
+      if (!cat) continue;
+      const color = safeColor(cat.color);
+      header.style.background = color;
+      header.style.color = inkOn(color);
+      const iconImg = header.querySelector<HTMLImageElement>("[data-category-icon]");
+      if (iconImg) {
+        const icon = categoryIcon(cat);
+        if (icon?.src) {
+          setImage(iconImg, icon, "");
+          iconImg.hidden = false;
+        } else {
+          iconImg.hidden = true;
+        }
+      }
+    }
+    // Refresh PlaceGrid category pills/colors even when `only: ["categories"]`.
+    for (const card of root.querySelectorAll<HTMLElement>("[data-place][data-category]")) {
+      const cat = catBySlug.get(card.dataset.category ?? "");
+      if (cat) applyCategoryToPlaceCard(card, cat, langOf(card));
+    }
+    // Refresh BizInfo category pill + empty-photo placeholder even when `only: ["categories"]`.
+    for (const aside of root.querySelectorAll<HTMLElement>('[data-cms-renderer="bizInfo"]')) {
+      const ref = aside.getAttribute("data-cms-list");
+      const place = ref ? (resolveRef(raw, ref) as Business | undefined) : undefined;
+      const slug = place?.category;
+      if (slug) syncBizCategoryUI(aside, catBySlug.get(slug), slug, langOf(aside));
+    }
+    // Keep PlaceBody category breadcrumb synced (built pages & 404 new-item pages).
+    for (const crumb of root.querySelectorAll<HTMLAnchorElement>("[data-place-category-crumb]")) {
+      const slug = crumb.dataset.placeCategoryCrumb ?? "";
+      const cat = catBySlug.get(slug);
+      if (cat) {
+        const lang = langOf(crumb);
+        crumb.textContent = categoryName(cat, lang);
+        setHref(crumb, categoryHref(lang, slug));
+      }
     }
   }
+
   for (const el of root.querySelectorAll<HTMLElement>("[data-count-for]")) {
     const lang = langOf(el);
     const n = counts[lang][el.dataset.countFor ?? ""] ?? 0;
-    const label = el.dataset.countLabel ?? "{n}";
-    el.textContent = label.replace("{n}", String(n));
+    el.textContent = formatCount(el, n);
   }
 
+  // Keep EventBody parent breadcrumb synced with `event.kind`.
+  for (const crumb of root.querySelectorAll<HTMLAnchorElement>("[data-event-parent-crumb]")) {
+    const ref = crumb.dataset.eventRef;
+    if (!ref) continue;
+    const event = resolveRef(raw, ref) as WadiEvent | undefined;
+    if (!event || typeof event !== "object") continue;
+    const isRamadan = event.kind === "ramadan";
+    const href = isRamadan ? crumb.dataset.ramadanHref : crumb.dataset.eventsHref;
+    const label = isRamadan ? crumb.dataset.ramadanLabel : crumb.dataset.eventsLabel;
+    if (href) setHref(crumb, href);
+    if (label) crumb.textContent = label;
+  }
+
+  // 4. Brand patterns.
   const brand = store.site?.brand;
   const header = sanitizeUrl(brand?.headerPattern?.src ?? "");
   const footer = sanitizeUrl(brand?.footerPattern?.src ?? "");
   if (header) doc.documentElement.style.setProperty("--header-pattern", `url(${JSON.stringify(header)})`);
   if (footer) doc.documentElement.style.setProperty("--footer-pattern", `url(${JSON.stringify(footer)})`);
 
+  // 5. Contact links (auto-deriving `tel:` from `contact.phone`) and contact forms.
   const contact = store.site?.contact;
   if (contact) {
-    const tel = sanitizeUrl(contact.phoneHref, { allowMailTel: true });
+    const tel = sanitizeUrl(sitePhoneHref(contact), { allowMailTel: true });
     if (tel) for (const a of root.querySelectorAll<HTMLAnchorElement>("a[data-contact-phone]")) a.href = tel;
     if (contact.email) for (const a of root.querySelectorAll<HTMLAnchorElement>("a[data-contact-email]")) a.href = `mailto:${contact.email}`;
     if (contact.whatsappNumber) {
-      for (const a of root.querySelectorAll<HTMLAnchorElement>("a[data-wa-text]")) a.href = whatsappLink(contact.whatsappNumber, a.dataset.waText);
+      for (const a of root.querySelectorAll<HTMLAnchorElement>("a[data-wa-text]")) {
+        const wa = whatsappLink(contact.whatsappNumber, a.dataset.waText);
+        if (wa) a.href = wa;
+      }
     }
     for (const form of root.querySelectorAll<HTMLFormElement>("[data-inquiry-form]")) {
       if (contact.whatsappNumber) form.dataset.whatsapp = contact.whatsappNumber;
@@ -475,12 +848,13 @@ export function onHydrate(raw: Record<string, unknown>, ctx: OnHydrateContext): 
     }
   }
 
+  // 6. YouTube video facades.
   const video = store.site?.youtubeVideo;
   const id = parseYouTubeId(video?.id ?? "");
   if (video && id) {
     for (const facade of root.querySelectorAll<HTMLElement>("[data-youtube]")) {
       const lang = langOf(facade);
-      const title = (lang === "ar" ? video.titleAr : video.titleHe) || "";
+      const title = (lang === "ar" ? video.titleAr?.trim() || video.titleHe?.trim() : video.titleHe?.trim()) || "";
       if (facade.dataset.ytId === id && facade.dataset.ytTitle === title) continue;
       facade.dataset.ytId = id;
       facade.dataset.ytTitle = title;
@@ -492,12 +866,18 @@ export function onHydrate(raw: Record<string, unknown>, ctx: OnHydrateContext): 
     youtube?.refresh();
   }
 
-  // The map thumbnail opens its own photo in the lightbox.
+  // 7. Map thumbnail opens its own photo in the lightbox with live caption.
   const map = sanitizeUrl((store.site?.mapImage as ImageAsset | undefined)?.src ?? "");
-  if (map) for (const a of root.querySelectorAll<HTMLAnchorElement>("a[data-map-zoom]")) a.href = map;
-
-  for (const el of root.querySelectorAll<HTMLElement>("[data-ref-hidden-empty]")) {
-    const value = resolveRef(raw, el.dataset.refHiddenEmpty ?? "");
-    el.hidden = Array.isArray(value) ? value.length === 0 : !value;
+  const home = store.pages?.home;
+  for (const a of root.querySelectorAll<HTMLAnchorElement>("a[data-map-zoom]")) {
+    if (map) a.href = map;
+    if (home) {
+      const lang = langOf(a);
+      const mapTitle = (lang === "ar" ? home.mapTitleAr : home.mapTitleHe)?.trim();
+      if (mapTitle) a.dataset.caption = mapTitle;
+    }
   }
+
+  // 8. Notify directory filters and contact forms (covers same-page Studio previews too).
+  for (const hook of hydrateHooks) hook();
 }

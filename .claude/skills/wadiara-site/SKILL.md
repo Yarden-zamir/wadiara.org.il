@@ -17,7 +17,7 @@ If `kitshn` CLI is not installed yet, follow the [kitshn install instructions](h
   - `cms_drafts` — versioned public drafts (`draft-<slug>` + immutable `dsec-*` rows). Read: `view`; write: `control`.
   - `cms_submissions` — agent draft proposals reviewed at `/admin/#drafts`. Read/write: `control`.
   - `inquiries` — contact form inbox. Create: `view` (rate-limited); read/update/delete: `control`.
-- **Authoritative sections (`src/lib/cmsConfig.ts`):** `site`, `pages`, `categories`, `businesses` (~167 KiB), `events`.
+- **Authoritative sections (`src/lib/cmsConfig.ts`):** `site`, `pages`, `categories`, `businesses` (~167 KiB raw, ~138.9 KiB once dead `legacyPaths`/`hasAr` are stripped; keep `<= 240 KiB`), `events`.
 - **Languages:** Hebrew at `/` (default, RTL) and Arabic at `/ar/` (RTL). Keep `he` and `ar` fields aligned; Arabic text falls back to Hebrew when empty, and `arOnly: true` items appear only under `/ar/`.
 
 ## 1. Decide whether a request is content or code
@@ -28,7 +28,7 @@ If `kitshn` CLI is not installed yet, follow the [kitshn install instructions](h
    - Never mutate live `cms` directly unless the user explicitly authorizes publishing live.
 2. **Code, styling, component, route, or schema change:**
    - Work on a Git branch and open a Pull Request.
-   - Pull Requests automatically build with `GITHUB_EVENT_NAME=pull_request` (`CMS_PREVIEW=1`, `PUBLIC_CMS_PREVIEW=1`), fetching live production content, rewriting `/_kitshn/uploads/...` to `https://wadiara.yarden-zamir.com/_kitshn/uploads/...`, and enabling `previewMode`.
+   - Pull Requests automatically build with `GITHUB_EVENT_NAME=pull_request` (`CMS_PREVIEW=1`, `PUBLIC_CMS_PREVIEW=1`), fetching live production content, rewriting `/_kitshn/uploads/...` to `https://wadiara.yarden-zamir.com/_kitshn/uploads/...`, placing previews in `Public apps` (`previews: { suggest: { room: "Public apps" } }`), and enabling `previewMode`.
 
 ## 2. Read current content & develop offline
 
@@ -81,7 +81,7 @@ node scripts/cms.mjs submit \
   --note "Updated Ramadan nights intro in HE and AR"
 ```
 
-Uses `kitshn op site.rows_mutate` by default, or `POST /_kitshn/in/submit` when `CMS_SUBMIT_TOKEN` is set. Tell the owner to open `https://wadiara.yarden-zamir.com/admin/#drafts` and click **Apply to Draft**.
+Uses `kitshn op site.rows_mutate` via the `kitshn` CLI. Tell the owner to open `https://wadiara.yarden-zamir.com/admin/#drafts` and click **Apply to Draft**.
 
 **Direct `kitshn op site.rows_mutate` rules (if bypassing `scripts/cms.mjs`):**
 - Always pass JSON on stdin (`kitshn op site.rows_mutate --input -`), never inline credentials or huge JSON on argv.

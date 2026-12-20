@@ -1,17 +1,17 @@
 // /sw.js: the service worker that makes public pages open from the device. src/scripts/cmsBoot.ts registers it.
 //
 // It never answers for kitshn: requests to /_kitshn/ (login, logout, data, uploads, live), /admin, /sw.js, draft
-// previews (?draft=...), query-string HTML requests, other origins, non-GET methods, ranges and event streams go
-// straight to the network, exactly as without a worker.
+// previews (?draft=...), other origins, non-GET methods, ranges and event streams are bypassed directly, and any
+// query-string HTML request (such as directory ?q=/&cat=...) goes straight to the network without caching.
 //
 // - /_astro/* (content-hashed bundles) and /images/* (content-hashed photos): cache first, in a cache that outlives
 //   deploys.
 // - Public HTML: the cached copy answers at once while the network refreshes it (stale-while-revalidate). Only a plain
 //   200 from this origin is kept, so redirects and not-found pages are never stored. Owner edits do not depend on it:
-//   kitshn-cms reads the published content on every page load.
+//   kitshn-cms checks the published manifest on every page load (caching immutable section rows in sessionStorage).
 // - Each build has its own page cache, named by a deterministic VERSION: the git commit SHA plus the live CMS
-//   manifest revision from SiteDO (never a clock). Rebuilding the same commit against the same CMS revision gives a
-//   byte-identical /sw.js, so a rerun publishes the same files.
+//   manifest revision from SiteDO (or a content hash for offline/fixture builds; never a clock). Rebuilding the same
+//   commit against the same CMS revision gives a byte-identical /sw.js, so a rerun publishes the same files.
 import { createHash } from "node:crypto";
 import type { APIRoute } from "astro";
 import { businesses, categories, cmsBuildMeta, events, pages, site } from "../lib/data";

@@ -3,25 +3,27 @@ import type { ClientStrings } from "./strings";
 
 /**
  * The searchable, category-filterable directory (/attractions/). Filters the `[data-place]` cards of the grid by the
- * search box and the category chips, keeps `?q=` and `?cat=` in the address, and filters again whenever the CMS
- * re-renders the grid (`kcms:hydrated`).
+ * search box and the category chips, keeps `?q=` and `?cat=` in the address, and returns a `reapply` hook so
+ * `onHydrate` re-filters whenever `businesses` or `categories` hydrates (including same-page Studio previews).
  */
-export function initDirectory(s: ClientStrings): void {
+export function initDirectory(s: ClientStrings): () => void {
   const root = document.querySelector<HTMLElement>("[data-directory]");
   const grid = document.querySelector<HTMLElement>("[data-directory-grid]");
-  if (!root || !grid) return;
+  if (!root || !grid) return () => {};
   const input = root.querySelector<HTMLInputElement>("input[name=q]");
-  const chips = [...root.querySelectorAll<HTMLButtonElement>("[data-filter]")];
   const count = document.querySelector<HTMLElement>("[data-directory-count]");
   const empty = document.querySelector<HTMLElement>("[data-directory-empty]");
   const clear = document.querySelector<HTMLButtonElement>("[data-directory-clear]");
 
+  const getChips = () => [...root.querySelectorAll<HTMLButtonElement>("[data-filter]")];
   const params = new URLSearchParams(location.search);
   let category = params.get("cat") ?? "";
-  if (!chips.some((chip) => chip.dataset.filter === category)) category = "";
+  if (!getChips().some((chip) => chip.dataset.filter === category)) category = "";
   if (input) input.value = params.get("q") ?? "";
 
   const apply = () => {
+    const chips = getChips();
+    if (category && !chips.some((chip) => chip.dataset.filter === category)) category = "";
     const terms = searchText(input?.value ?? "").split(" ").filter(Boolean);
     const cards = [...grid.querySelectorAll<HTMLElement>("[data-place]")];
     let shown = 0;
@@ -54,12 +56,13 @@ export function initDirectory(s: ClientStrings): void {
     grid.scrollIntoView({ behavior: "smooth", block: "start" });
   });
   input?.addEventListener("input", apply);
-  for (const chip of chips) {
-    chip.addEventListener("click", () => {
-      category = chip.dataset.filter ?? "";
-      apply();
-    });
-  }
+  // Event delegation so live-rebuilt category filter chips stay clickable after CMS hydration.
+  root.addEventListener("click", (event) => {
+    const chip = (event.target as Element | null)?.closest<HTMLButtonElement>("[data-filter]");
+    if (!chip || !root.contains(chip)) return;
+    category = chip.dataset.filter ?? "";
+    apply();
+  });
   clear?.addEventListener("click", () => {
     category = "";
     if (input) input.value = "";
@@ -68,4 +71,5 @@ export function initDirectory(s: ClientStrings): void {
   });
   document.addEventListener("kcms:hydrated", apply);
   apply();
+  return apply;
 }

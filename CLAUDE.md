@@ -13,7 +13,7 @@ Bilingual RTL static Astro 7 site for מרבד ירוק — ואדי עארה (�
 - **SiteDO + R2 are the sole source of truth for content and uploaded photos.** Never re-add `src/data/*.json` or commit mutable site copy or uploaded photos into Git. Static builds fetch live content from SiteDO via `src/lib/data.ts` (`kitshn-cms/fetch`).
 - **Keep client JS free of site copy.** `src/lib/cmsConfig.ts` must never import `src/lib/data.ts`; derive structural defaults with `createEmptyStore(sections, { locales: CMS_LOCALES })`.
 - **Stage content changes in drafts or submissions by default.** Never write directly to live `cms` unless the user explicitly authorizes live publication. Use `cms_drafts` (`scripts/cms.mjs draft-set`) for shareable `/?draft=<slug>` previews or `cms_submissions` (`scripts/cms.mjs submit`) for owner review at `/admin/#drafts`.
-- **Respect kitshn's 256 KiB row cap (stay `<= 240 KiB` per section).** `businesses` is ~167 KiB; store draft section payloads in immutable `dsec-*` rows referenced by `sectionKeys` (which `scripts/cms.mjs draft-set` handles automatically).
+- **Respect kitshn's 256 KiB row cap (stay `<= 240 KiB` per section).** `businesses` is ~167 KiB (~138.9 KiB once dead `legacyPaths`/`hasAr` are stripped, ~58+ places of headroom); store draft section payloads in immutable `dsec-*` rows referenced by `sectionKeys` (which `scripts/cms.mjs draft-set` handles automatically).
 - **Keep cross-origin preview strict.** Never add `"*"` to `TRUSTED_PREVIEW_ORIGINS` in `src/lib/cmsConfig.ts`, and never write to a PR preview card's `SiteDO`.
 - **Keep `/sw.js` deterministic and bypass query strings.** `src/pages/sw.js.ts` derives `VERSION` from git commit SHA + `cmsBuildMeta.manifestRevision` (never a clock) and bypasses `/_kitshn/*`, `/admin/*`, `?draft=*`, and all query-string HTML requests.
 
@@ -33,4 +33,4 @@ npm run cms -- pull-cache        # creates ignored .cms-cache.json for CMS_OFFLI
 ## Change routing
 
 - **Content edits (text, places, events, photos):** stage in `cms_drafts` or `cms_submissions` via `scripts/cms.mjs` (or edit in `/admin/`). Do not open a Git PR just to change copy.
-- **Code, layout, or schema changes:** work on a Git branch and open a Pull Request. CI deploys a PR preview (`CMS_PREVIEW=1`) rendered from live production content with rewritten upload URLs; link the PR preview URL to a draft for live Studio iframe preview.
+- **Code, layout, or schema changes:** work on a Git branch and open a Pull Request. CI deploys a PR preview (`CMS_PREVIEW=1`, placed in `Public apps` via `previews: { suggest: { room: "Public apps" } }`) rendered from live production content with rewritten upload URLs; link the PR preview URL to a draft for live Studio iframe preview.

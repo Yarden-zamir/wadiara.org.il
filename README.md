@@ -12,7 +12,7 @@ Site copy, directory listings, events and uploaded photos live in kitshn `SiteDO
 
 ## Editing, drafts & PR previews
 
-- **Browser editing:** Owners sign in from the quiet „כניסת מנהל“ / „دخول الإدارة“ link at the bottom of every page or at `/admin/`. Members with `control` get inline page editing, the Content Studio (site details, pages, categories, places, events, photo uploads) and the inquiries inbox.
+- **Browser editing:** Owners sign in from the quiet „כניסת מנהל“ / „دخول الإدارة“ link at the bottom of every page or at `/admin/`. Members with `control` get inline page editing, the Content Studio (site details, editable page headings/blurbs/topics, categories, filterable places, events, photo uploads) and the inquiries inbox.
 - **Versioned public drafts (`cms_drafts`):** Stage edits without changing the live site and share `/?draft=<slug>` (and `/ar/?draft=<slug>`) with anyone. Promote reviewed drafts atomically to live `cms` from the Draft Banner or Studio with conflict protection.
 - **Agent submissions (`cms_submissions`):** External tools or agents propose section updates into `cms_submissions`. Owners review and apply or dismiss them in `/admin/#drafts`.
 - **Cross-origin PR redesign previews:** Pull requests build with `CMS_PREVIEW=1`, rendering live production content with rewritten production upload URLs and `previewMode: true`. Standalone visits show a quiet banner linking to `https://wadiara.yarden-zamir.com/admin/`. Attaching the PR preview URL to a draft lets the production Studio drive the PR preview inside a live cross-origin `<iframe>` over `postMessage`.
@@ -20,7 +20,7 @@ Site copy, directory listings, events and uploaded photos live in kitshn `SiteDO
 
 ## CLI helper (`scripts/cms.mjs`)
 
-Requires Node 20+ with zero extra dependencies (`draft-set` and default `submit` require the [kitshn CLI](https://kitshn.com/install/)).
+Requires Node 20+ with zero extra dependencies (`draft-set` and `submit` require the [kitshn CLI](https://kitshn.com/install/)).
 
 ```sh
 npm run cms -- export [out.json]        # export live cms + cms_drafts over HTTPS

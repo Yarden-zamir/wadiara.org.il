@@ -6,7 +6,7 @@
 import type { EditorConfig } from "kitshn-cms/editor";
 import { hydrateCms } from "kitshn-cms/hydrate";
 import { initLightbox, initSlideshow, initYouTubeFacades } from "kitshn-cms/widgets";
-import { collectTemplates, onHydrate, renderGallery, renderers, setYouTubeFacades } from "./cmsRender";
+import { collectTemplates, onAfterHydrate, onHydrate, renderGallery, renderers, setYouTubeFacades } from "./cmsRender";
 import { initInquiryForms } from "./contactForm";
 import { initDirectory } from "./directory";
 import { initMenus } from "./nav";
@@ -37,8 +37,8 @@ initMenus();
 initLightbox();
 for (const slideshow of document.querySelectorAll("[data-slideshow]")) initSlideshow(slideshow);
 setYouTubeFacades(initYouTubeFacades(document));
-initDirectory(strings);
-initInquiryForms(strings);
+onAfterHydrate(initDirectory(strings));
+onAfterHydrate(initInquiryForms(strings));
 
 /** Runs `start` once the page is shown: at once, or when a page Chrome prerendered on hover becomes visible. */
 function whenActivated(start: () => void): void {

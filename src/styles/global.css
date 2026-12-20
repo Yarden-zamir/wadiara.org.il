@@ -4,7 +4,6 @@
   --color-olive: #678044;
   --color-olive-deep: #4e6530;
   --color-olive-dark: #3d5026;
-  --color-olive-soft: #8aa063;
   --color-buttercup: #f4eea9;
   --color-buttercup-deep: #e9df7c;
   --color-sage: #e5e7dc;
@@ -15,7 +14,6 @@
   --color-ink-soft: #545a4c;
   --color-muted: #646b5a;
   --color-charcoal: #3f423b;
-  --color-gold-ink: #2e3329;
   --color-paper: #ffffff;
   --color-whatsapp: #1f9d55;
 
@@ -173,9 +171,6 @@
   }
   .btn-ghost {
     @apply border border-olive/35 bg-paper text-olive-deep hover:border-olive hover:bg-sage-light;
-  }
-  .btn-buttercup {
-    @apply bg-buttercup text-ink hover:bg-buttercup-deep;
   }
   .btn-whatsapp {
     @apply bg-whatsapp text-white hover:brightness-95;

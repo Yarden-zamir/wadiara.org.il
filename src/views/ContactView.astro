@@ -3,7 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import ContactForm from "../components/ContactForm.astro";
 import Icon from "../components/Icon.astro";
 import PageHeader from "../components/PageHeader.astro";
-import { site, whatsappLink } from "../lib/data";
+import { pages, pickText, site, sitePhoneHref, whatsappLink } from "../lib/data";
 import { t } from "../lib/i18n";
 import type { Lang } from "../lib/types";
 
@@ -13,23 +13,41 @@ interface Props {
 
 const { lang } = Astro.props;
 const s = t(lang);
+const he = lang === "he";
 const { contact } = site;
+const orgName = he ? contact.orgNameHe : contact.orgNameAr?.trim() || contact.orgNameHe;
+const title = pickText(he ? pages.contact?.titleHe : pages.contact?.titleAr, s.contactTitle);
+const lead = pickText(he ? pages.contact?.leadHe : pages.contact?.leadAr, s.contactLead);
+const fbLabel = pickText(he ? contact.facebookLabelHe : contact.facebookLabelAr, s.facebook);
+const phoneHref = sitePhoneHref(contact);
 ---
 
-<BaseLayout lang={lang} title={s.contactTitle} description={s.contactLead}>
-  <PageHeader lang={lang} title={s.contactTitle} lead={s.contactLead} />
+<BaseLayout lang={lang} title={title} description={lead}>
+  <PageHeader
+    lang={lang}
+    title={title}
+    titleRef={he ? "pages:contact.titleHe" : "pages:contact.titleAr"}
+    titleDefault={s.contactTitle}
+    lead={lead}
+    leadRef={he ? "pages:contact.leadHe" : "pages:contact.leadAr"}
+    leadDefault={s.contactLead}
+  />
   <section class="container-site grid gap-8 py-10 sm:py-12 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-10">
     <div class="card p-5 sm:p-8">
       <ContactForm lang={lang} idPrefix="contact" />
     </div>
     <aside class="grid content-start gap-4">
       <div class="card p-6">
-        <h2 class="font-display text-[1.25rem] font-bold text-olive-deep" data-cms-text={lang === "he" ? "site:contact.orgNameHe" : "site:contact.orgNameAr"}>
-          {lang === "he" ? contact.orgNameHe : contact.orgNameAr}
+        <h2
+          class="font-display text-[1.25rem] font-bold text-olive-deep"
+          data-cms-text={he ? "site:contact.orgNameHe" : "site:contact.orgNameAr"}
+          data-cms-fallback={he ? undefined : "site:contact.orgNameHe"}
+        >
+          {orgName}
         </h2>
         <ul class="mt-4 grid gap-3 text-[1rem]" role="list">
           <li>
-            <a href={contact.phoneHref} class="inline-flex items-center gap-2.5 font-bold text-olive-deep" data-contact-phone>
+            <a href={phoneHref} class="inline-flex items-center gap-2.5 font-bold text-olive-deep" data-contact-phone>
               <Icon name="phone" class="size-5" />
               <span dir="ltr" data-cms-text="site:contact.phone">{contact.phone}</span>
             </a>
@@ -43,7 +61,12 @@ const { contact } = site;
           <li>
             <a href={contact.facebookHref} target="_blank" rel="noopener" class="inline-flex items-center gap-2.5 text-ink" data-cms-href="site:contact.facebookHref">
               <Icon name="facebook" class="size-5 text-olive" />
-              {s.facebook}
+              <span
+                data-cms-text={he ? "site:contact.facebookLabelHe" : "site:contact.facebookLabelAr"}
+                data-cms-default={s.facebook}
+              >
+                {fbLabel}
+              </span>
             </a>
           </li>
         </ul>

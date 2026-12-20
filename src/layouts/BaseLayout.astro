@@ -4,7 +4,7 @@ import "../styles/global.css";
 import PrefetchGuard from "../components/PrefetchGuard.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
-import { brandName, pages, site, tagline } from "../lib/data";
+import { brandName, pages, site, sitePhoneHref, tagline } from "../lib/data";
 import { basePath, clientStrings, counterpartPath, t } from "../lib/i18n";
 import { speculationRules } from "../lib/speed";
 import type { Lang } from "../lib/types";
@@ -30,27 +30,33 @@ const noindex = explicitNoindex || isPreviewBuild;
 const path = Astro.url.pathname;
 const s = t(lang);
 const brand = brandName(lang);
-const fullTitle = title ? `${title} | ${brand}` : `${brand} | ${tagline(lang)}`;
-const rawDescription = description || (lang === "he" ? pages.home.introHe : pages.home.introAr);
+const brandTagline = tagline(lang);
+const fullTitle = title ? `${title} | ${brand}` : `${brand} | ${brandTagline}`;
+const homeIntro = lang === "he" ? pages.home.introHe : pages.home.introAr?.trim() || pages.home.introHe;
+const rawDescription = description || homeIntro;
 const desc = rawDescription.length > 180 ? `${rawDescription.slice(0, 177).trimEnd()}…` : rawDescription;
 const origin = Astro.site ?? new URL("https://wadiara.org.il");
 const canonical = new URL(path, origin).href;
 const twins = Astro.props.twins ?? { he: counterpartPath(path, "he"), ar: counterpartPath(path, "ar") };
 const ogImage = new URL(image ?? pages.home.slides[0]?.src ?? site.brand.logo.src, origin).href;
 const isHome = basePath(path) === "/";
+const phoneHref = sitePhoneHref(site.contact);
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "TouristInformationCenter",
-  name: site.brand.nameHe,
-  alternateName: [site.brand.nameAr, "Green Tapestry Wadi Ara"],
-  slogan: site.brand.taglineHe,
-  url: origin.href,
+  name: brand,
+  alternateName:
+    lang === "ar"
+      ? [site.brand.nameHe, "Green Tapestry Wadi Ara"]
+      : [site.brand.nameAr || site.brand.nameHe, "Green Tapestry Wadi Ara"],
+  slogan: brandTagline,
+  url: canonical,
   logo: new URL(site.brand.logo.src, origin).href,
   image: ogImage,
-  telephone: site.contact.phoneHref.replace("tel:", ""),
+  telephone: phoneHref.replace(/^tel:/i, ""),
   email: site.contact.email,
-  areaServed: { "@type": "Place", name: "Wadi Ara" },
-  address: { "@type": "PostalAddress", addressRegion: "ואדי עארה", addressCountry: "IL" },
+  areaServed: { "@type": "Place", name: lang === "ar" ? "وادي عارة" : "ואדי עארה" },
+  address: { "@type": "PostalAddress", addressRegion: lang === "ar" ? "وادي عارة" : "ואדי עארה", addressCountry: "IL" },
   sameAs: [site.contact.facebookHref],
 };
 ---

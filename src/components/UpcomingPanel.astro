@@ -1,16 +1,20 @@
 ---
 /** „סיורים ואירועים קרובים“: readable cards below the hero; a swipeable row on phones. Renderer "upcoming". */
 import Icon from "./Icon.astro";
+import { pickText, upcomingText } from "../lib/content";
 import { localePath, t } from "../lib/i18n";
 import type { Lang, Upcoming } from "../lib/types";
 
 interface Props {
   lang: Lang;
   items: Upcoming[];
+  title?: string | undefined;
+  titleRef?: string | undefined;
 }
 
-const { lang, items } = Astro.props;
+const { lang, items, title, titleRef } = Astro.props;
 const s = t(lang);
+const heading = pickText(title, s.upcomingTitle);
 const hrefFor = (href: string) => (href.startsWith("/") ? localePath(href, lang) : href);
 const sample: Upcoming = { href: "", he: { title: "", text: "" }, ar: { title: "", text: "" } };
 ---
@@ -21,7 +25,9 @@ const sample: Upcoming = { href: "", he: { title: "", text: "" }, ar: { title: "
       <span class="grid size-11 place-items-center rounded-full bg-olive text-white shadow-[var(--shadow-card)]">
         <Icon name="calendar" class="size-5.5" />
       </span>
-      <h2 id="upcoming-title" class="section-title">{s.upcomingTitle}</h2>
+      <h2 id="upcoming-title" class="section-title" data-cms-text={titleRef} data-cms-default={s.upcomingTitle}>
+        {heading}
+      </h2>
     </div>
     <a href={localePath("/events/", lang)} class="inline-flex items-center gap-1.5 font-bold text-olive-deep hover:underline">
       {s.allEvents}
@@ -36,7 +42,7 @@ const sample: Upcoming = { href: "", he: { title: "", text: "" }, ar: { title: "
   >
     {
       [...items, sample].map((item, i) => {
-        const own = item[lang];
+        const own = upcomingText(item, lang);
         const card = (
           <li class="w-[82%] max-w-[20rem] shrink-0 snap-start sm:w-auto sm:max-w-none">
             <article class="flex h-full flex-col rounded-2xl border-t-4 border-buttercup-deep bg-paper p-5 shadow-[var(--shadow-card)]">

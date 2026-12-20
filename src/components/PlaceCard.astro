@@ -4,7 +4,7 @@
  * `<template data-tpl>`) when the CMS adds or edits places, so edited grids keep the built look.
  */
 import Icon from "./Icon.astro";
-import { bizAddress, bizText, businessHref, categoryName, excerpt, inkOn, photoAlt, safeColor, searchText } from "../lib/content";
+import { bizAddress, bizText, businessHref, categoryIcon, categoryName, excerpt, inkOn, photoAlt, placeSearchText, safeColor } from "../lib/content";
 import type { Business, Category, Lang } from "../lib/types";
 
 interface Props {
@@ -25,13 +25,13 @@ const address = bizAddress(place, lang);
 const photo = place.photos[0];
 const color = safeColor(category?.color);
 const catName = categoryName(category, lang);
-const icon = category?.bigIcon ?? category?.icon;
-const search = searchText(name, place.he?.name, place.ar?.name, address, place.address?.he, catName, ...paragraphs.slice(0, 2));
+const icon = categoryIcon(category);
+const search = placeSearchText(place, category, lang);
 ---
 
 <li data-place data-slug={place.slug} data-category={place.category} data-search={search} class="min-w-0">
   <a href={businessHref(lang, place.category, place.slug)} class="card card-link group flex h-full flex-col" data-slot="link">
-    <div class="relative aspect-[4/3] overflow-hidden bg-sage" style={`--cat:${color}`}>
+    <div class="relative aspect-[4/3] overflow-hidden bg-sage" style={`--cat:${color}`} data-slot="media">
       {(photo || template) && (<img
         src={photo?.src ?? "data:,"}
         alt={photo ? photoAlt(photo, name) : ""}
@@ -54,6 +54,7 @@ const search = searchText(name, place.he?.name, place.ar?.name, address, place.a
           class="size-16 rounded-full opacity-95 ring-4 ring-white/30 sm:size-20"
           loading="lazy"
           decoding="async"
+          hidden={!icon && !template}
           data-slot="icon"
         />
       </div>)}

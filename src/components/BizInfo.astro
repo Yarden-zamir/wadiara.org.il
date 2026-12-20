@@ -1,7 +1,20 @@
 ---
-/** The contact panel of a place: category, address, phones, email, website and navigation. Renderer "bizInfo". */
+/** The contact panel of a place: category, address, hours, phones, whatsapp, emails, website, socials and navigation. Renderer "bizInfo". */
 import Icon from "./Icon.astro";
-import { bizAddress, categoryHref, categoryName, emailList, inkOn, mapLinks, phoneLinks, safeColor, websiteHref, websiteLabel } from "../lib/content";
+import {
+  bizAddress,
+  bizHours,
+  categoryHref,
+  categoryName,
+  emailList,
+  inkOn,
+  mapLinks,
+  phoneLinks,
+  safeColor,
+  websiteHref,
+  websiteLabel,
+  whatsappLink,
+} from "../lib/content";
 import { t } from "../lib/i18n";
 import type { Business, Category, Lang } from "../lib/types";
 
@@ -18,9 +31,16 @@ const { lang, place, category, cmsRef, template = false } = Astro.props;
 const s = t(lang);
 const color = safeColor(category?.color);
 const address = bizAddress(place, lang);
-const phones = phoneLinks(place.phone);
-const email = emailList(place.email)[0];
+const hours = bizHours(place, lang);
+const rawPhone = (place.phone ?? "").trim();
+const phones = phoneLinks(rawPhone);
+const hasPhone = rawPhone.length > 0;
+const showRawPhone = hasPhone && phones.map((p) => p.display).join(", ") !== rawPhone;
+const waHref = whatsappLink(place.whatsapp ?? "");
+const emails = emailList(place.email);
 const web = websiteHref(place.website);
+const fbHref = websiteHref(place.facebook);
+const igHref = websiteHref(place.instagram);
 const maps = mapLinks(place.lat, place.lng);
 const show = (value: unknown) => template || Boolean(value);
 ---
@@ -38,10 +58,14 @@ const show = (value: unknown) => template || Boolean(value);
       <dt class="mt-0.5 shrink-0 text-olive"><Icon name="pin" class="size-5" label={s.address} /></dt>
       <dd data-slot="address">{address}</dd>
     </div>
-    <div class="flex gap-3" data-slot="phone-row" hidden={!show(phones.length)}>
+    <div class="flex gap-3" data-slot="hours-row" hidden={!show(hours)}>
+      <dt class="mt-0.5 shrink-0 text-olive"><Icon name="clock" class="size-5" label={s.hours} /></dt>
+      <dd data-slot="hours">{hours}</dd>
+    </div>
+    <div class="flex gap-3" data-slot="phone-row" hidden={!show(hasPhone)}>
       <dt class="mt-0.5 shrink-0 text-olive"><Icon name="phone" class="size-5" label={s.phone} /></dt>
       <dd class="min-w-0">
-        <span class="flex flex-wrap gap-2" data-slot="phones">
+        <span class="flex flex-wrap gap-2" data-slot="phones" hidden={phones.length === 0}>
           {
             phones.map((phone) => (
               <a href={phone.href} class="rounded-full bg-sage px-3 py-1 font-bold text-olive-deep hover:bg-sage-dark" dir="ltr" data-slot="phone-link">
@@ -55,15 +79,44 @@ const show = (value: unknown) => template || Boolean(value);
             </a>
           </template>
         </span>
-        <span class="mt-1.5 block text-[0.86rem] text-muted" data-slot="phone-raw" hidden={phones.map((p) => p.display).join(", ") === place.phone.trim()}>{place.phone}</span>
+        <span
+          class:list={["block", phones.length > 0 ? "mt-1.5 text-[0.86rem] text-muted" : "text-[0.98rem] text-ink"]}
+          data-slot="phone-raw"
+          hidden={!showRawPhone}>{rawPhone}</span
+        >
       </dd>
     </div>
-    <div class="flex gap-3" data-slot="email-row" hidden={!show(email)}>
+    <div class="flex gap-3" data-slot="whatsapp-row" hidden={!show(waHref)}>
+      <dt class="mt-0.5 shrink-0 text-whatsapp"><Icon name="whatsapp" class="size-5" label="WhatsApp" /></dt>
+      <dd class="min-w-0">
+        <a
+          href={waHref || undefined}
+          target="_blank"
+          rel="noopener"
+          class="inline-flex items-center gap-1.5 rounded-full bg-whatsapp/12 px-3 py-1 font-bold text-whatsapp hover:bg-whatsapp/20"
+          data-slot="whatsapp"
+        >
+          <span>WhatsApp</span>
+        </a>
+      </dd>
+    </div>
+    <div class="flex gap-3" data-slot="email-row" hidden={!show(emails.length)}>
       <dt class="mt-0.5 shrink-0 text-olive"><Icon name="mail" class="size-5" label={s.email} /></dt>
       <dd class="min-w-0">
-        <a href={email ? `mailto:${email}` : undefined} class="break-all text-ink underline-offset-4 hover:underline" dir="ltr" data-slot="email">
-          <span data-slot="email-text">{email}</span>
-        </a>
+        <span class="flex flex-col gap-1" data-slot="emails">
+          {
+            emails.map((addr) => (
+              <a href={`mailto:${addr}`} class="break-all text-ink underline-offset-4 hover:underline" dir="ltr" data-slot="email-link">
+                <span data-slot="email-text">{addr}</span>
+              </a>
+            ))
+          }
+          <template>
+            <a href="#" class="break-all text-ink underline-offset-4 hover:underline" dir="ltr" data-slot="email-link">
+              <span data-slot="email-text"></span>
+            </a>
+          </template>
+        </span>
       </dd>
     </div>
     <div class="flex gap-3" data-slot="website-row" hidden={!show(web)}>
@@ -71,6 +124,22 @@ const show = (value: unknown) => template || Boolean(value);
       <dd class="min-w-0">
         <a href={web || undefined} target="_blank" rel="noopener" class="break-all text-ink underline-offset-4 hover:underline" dir="ltr" data-slot="website">
           <span data-slot="website-text">{web ? websiteLabel(web) : ""}</span>
+        </a>
+      </dd>
+    </div>
+    <div class="flex gap-3" data-slot="facebook-row" hidden={!show(fbHref)}>
+      <dt class="mt-0.5 shrink-0 text-olive"><Icon name="facebook" class="size-5" label={s.socialFacebook} /></dt>
+      <dd class="min-w-0">
+        <a href={fbHref || undefined} target="_blank" rel="noopener" class="text-ink underline-offset-4 hover:underline" data-slot="facebook">
+          {s.socialFacebook}
+        </a>
+      </dd>
+    </div>
+    <div class="flex gap-3" data-slot="instagram-row" hidden={!show(igHref)}>
+      <dt class="mt-0.5 shrink-0 text-olive"><Icon name="instagram" class="size-5" label={s.instagram} /></dt>
+      <dd class="min-w-0">
+        <a href={igHref || undefined} target="_blank" rel="noopener" class="text-ink underline-offset-4 hover:underline" data-slot="instagram">
+          {s.instagram}
         </a>
       </dd>
     </div>

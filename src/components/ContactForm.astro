@@ -4,7 +4,7 @@
  * WhatsApp and email when kitshn is unreachable. Works on every page that renders it.
  */
 import Icon from "./Icon.astro";
-import { site, whatsappLink } from "../lib/data";
+import { pages, site, whatsappLink } from "../lib/data";
 import { t } from "../lib/i18n";
 import type { Lang } from "../lib/types";
 
@@ -16,6 +16,9 @@ interface Props {
 const { lang, idPrefix = "cf" } = Astro.props;
 const s = t(lang);
 const id = (name: string) => `${idPrefix}-${name}`;
+const rawSubjects = (lang === "he" ? pages.contact?.subjectsHe : pages.contact?.subjectsAr) ?? [];
+const cmsSubjects = rawSubjects.map((v) => String(v ?? "").trim()).filter(Boolean);
+const subjects = cmsSubjects.length ? cmsSubjects : s.subjects;
 ---
 
 <form
@@ -44,8 +47,15 @@ const id = (name: string) => `${idPrefix}-${name}`;
     </div>
     <div>
       <label for={id("subject")} class="label">{s.subject}</label>
-      <select id={id("subject")} name="subject" class="field">
-        {s.subjects.map((subject) => <option value={subject}>{subject}</option>)}
+      <select
+        id={id("subject")}
+        name="subject"
+        class="field"
+        data-cms-list={lang === "he" ? "pages:contact.subjectsHe" : "pages:contact.subjectsAr"}
+        data-cms-renderer="subjects"
+        data-default-subjects={JSON.stringify(s.subjects)}
+      >
+        {subjects.map((subject) => <option value={subject}>{subject}</option>)}
       </select>
     </div>
   </div>
@@ -68,6 +78,7 @@ const id = (name: string) => `${idPrefix}-${name}`;
       target="_blank"
       rel="noopener"
       data-whatsapp-fallback
+      data-wa-text={s.whatsappHello}
     >
       <Icon name="whatsapp" class="size-5" />
       {s.orWhatsapp}

@@ -3,7 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Icon from "../components/Icon.astro";
 import PageHeader from "../components/PageHeader.astro";
 import PlaceGrid from "../components/PlaceGrid.astro";
-import { businessesFor, categories, categoryName, countsFor, safeColor } from "../lib/data";
+import { businessesFor, categories, categoryName, countsFor, pages, pickText, safeColor } from "../lib/data";
 import { t } from "../lib/i18n";
 import type { Lang } from "../lib/types";
 
@@ -13,13 +13,24 @@ interface Props {
 
 const { lang } = Astro.props;
 const s = t(lang);
+const he = lang === "he";
+const title = pickText(he ? pages.home.attractionsTitleHe : pages.home.attractionsTitleAr, s.attractionsTitle);
+const lead = pickText(he ? pages.home.attractionsLeadHe : pages.home.attractionsLeadAr, s.attractionsLead);
 const places = businessesFor(lang);
 const counts = countsFor(lang);
 const shown = categories.filter((c) => (counts[c.slug] ?? 0) > 0);
 ---
 
-<BaseLayout lang={lang} title={s.attractionsTitle} description={s.attractionsLead}>
-  <PageHeader lang={lang} title={s.attractionsTitle} lead={s.attractionsLead} />
+<BaseLayout lang={lang} title={title} description={lead}>
+  <PageHeader
+    lang={lang}
+    title={title}
+    titleRef={he ? "pages:home.attractionsTitleHe" : "pages:home.attractionsTitleAr"}
+    titleDefault={s.attractionsTitle}
+    lead={lead}
+    leadRef={he ? "pages:home.attractionsLeadHe" : "pages:home.attractionsLeadAr"}
+    leadDefault={s.attractionsLead}
+  />
 
   <section class="container-site py-8 sm:py-10">
     <form role="search" class="rounded-2xl bg-paper p-4 shadow-[var(--shadow-card)] sm:p-5" data-directory>
@@ -39,21 +50,34 @@ const shown = categories.filter((c) => (counts[c.slug] ?? 0) > 0);
         </div>
         <button type="submit" class="btn btn-primary">{s.searchButton}</button>
       </div>
-      <fieldset class="mt-4">
+      <fieldset class="mt-4 min-w-0">
         <legend class="sr-only">{s.categoryFilter}</legend>
-        <div class="thin-scroll -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible">
+        <div
+          class="thin-scroll -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible"
+          data-cms-list="categories:items"
+          data-cms-renderer="directoryChips"
+          data-lang={lang}
+          data-all-label={s.allCategories}
+        >
           <button type="button" class="chip shrink-0" data-filter="" aria-pressed="true">{s.allCategories}</button>
           {
             shown.map((c) => (
               <button type="button" class="chip shrink-0" data-filter={c.slug} aria-pressed="false">
-                <span class="size-2.5 rounded-full" style={`background:${safeColor(c.color)}`} aria-hidden="true" />
-                <span data-cms-text={`categories:items[slug=${c.slug}].${lang}.name`}>{categoryName(c, lang)}</span>
-                <span class="text-[0.8rem] opacity-70" data-count-for={c.slug} data-count-label="{n}">
+                <span class="size-2.5 rounded-full" style={`background:${safeColor(c.color)}`} aria-hidden="true" data-slot="dot" />
+                <span data-slot="name">{categoryName(c, lang)}</span>
+                <span class="text-[0.8rem] opacity-70" data-slot="count" data-count-for={c.slug} data-count-one="1" data-count-many="{n}">
                   {counts[c.slug]}
                 </span>
               </button>
             ))
           }
+          <template data-tpl>
+            <button type="button" class="chip shrink-0" data-filter="" aria-pressed="false">
+              <span class="size-2.5 rounded-full" aria-hidden="true" data-slot="dot" />
+              <span data-slot="name"></span>
+              <span class="text-[0.8rem] opacity-70" data-slot="count" data-count-for="" data-count-one="1" data-count-many="{n}"></span>
+            </button>
+          </template>
         </div>
       </fieldset>
     </form>

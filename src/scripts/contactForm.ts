@@ -38,21 +38,26 @@ function messageText(data: Inquiry, s: ClientStrings): string {
 const isPreviewHost = () =>
   import.meta.env?.PUBLIC_CMS_PREVIEW === "1" || (typeof location !== "undefined" && /^pr-\d+-/.test(location.hostname));
 
-/** Wires every contact form on the page. */
-export function initInquiryForms(s: ClientStrings): void {
+/** Wires every contact form on the page and returns a hook to re-sync WhatsApp fallback links after CMS hydration. */
+export function initInquiryForms(s: ClientStrings): () => void {
   const forms = document.querySelectorAll<HTMLFormElement>("[data-inquiry-form]");
-  if (!forms.length) return;
+  if (!forms.length) return () => {};
   // Load the client early on live hosts so the first submit is quick; skip on PR previews.
   if (!isPreviewHost()) void loadKitshnSdk();
-  for (const form of forms) initForm(form, s);
+  const syncers = [...forms].map((form) => initForm(form, s));
+  const syncAll = () => {
+    for (const sync of syncers) sync();
+  };
+  document.addEventListener("kcms:hydrated", syncAll);
+  return syncAll;
 }
 
-function initForm(form: HTMLFormElement, s: ClientStrings): void {
+function initForm(form: HTMLFormElement, s: ClientStrings): () => void {
   const status = form.querySelector<HTMLElement>("[data-form-status]");
   const submit = form.querySelector<HTMLButtonElement>("[data-submit]");
   const submitLabel = form.querySelector<HTMLElement>("[data-submit-label]");
   const fallback = form.querySelector<HTMLAnchorElement>("[data-whatsapp-fallback]");
-  if (!status || !submit || !submitLabel) return;
+  if (!status || !submit || !submitLabel) return () => {};
 
   // The CMS keeps these attributes current when the contact details are edited.
   const contact = () => ({ whatsapp: form.dataset.whatsapp ?? "", email: form.dataset.email ?? "" });
@@ -100,7 +105,10 @@ function initForm(form: HTMLFormElement, s: ClientStrings): void {
   const syncFallback = () => {
     if (!fallback) return;
     const data = read();
-    fallback.href = whatsappLink(contact().whatsapp, data.name || data.message ? messageText(data, s) : s.whatsappHello);
+    const text = data.name || data.message ? messageText(data, s) : s.whatsappHello;
+    fallback.dataset.waText = text;
+    const href = whatsappLink(contact().whatsapp, text);
+    if (href) fallback.href = href;
   };
   form.addEventListener("input", syncFallback);
   form.addEventListener("change", syncFallback);
@@ -161,4 +169,5 @@ function initForm(form: HTMLFormElement, s: ClientStrings): void {
       submitLabel.textContent = s.send;
     }
   });
+  return syncFallback;
 }

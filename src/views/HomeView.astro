@@ -7,9 +7,9 @@ import Icon from "../components/Icon.astro";
 import PlaceGrid from "../components/PlaceGrid.astro";
 import UpcomingPanel from "../components/UpcomingPanel.astro";
 import YouTubeFacade from "../components/YouTubeFacade.astro";
-import { businessesFor, countsFor, mainCategories, pages, site } from "../lib/data";
+import { businessesFor, countsFor, mainCategories, pages, pickText, site, sitePhoneHref } from "../lib/data";
 import { localePath, t } from "../lib/i18n";
-import type { Lang } from "../lib/types";
+import type { Category, Lang } from "../lib/types";
 
 interface Props {
   lang: Lang;
@@ -22,15 +22,44 @@ const he = lang === "he";
 const counts = countsFor(lang);
 const featured = businessesFor(lang).filter((b) => b.featured);
 const video = site.youtubeVideo;
+const slogan = he ? home.sloganHe : home.sloganAr?.trim() || home.sloganHe;
+const intro = he ? home.introHe : home.introAr?.trim() || home.introHe;
+const attractionsTitle = pickText(he ? home.attractionsTitleHe : home.attractionsTitleAr, s.attractionsTitle);
+const attractionsLead = pickText(he ? home.attractionsLeadHe : home.attractionsLeadAr, s.attractionsLead);
+const featuredTitle = pickText(he ? home.featuredTitleHe : home.featuredTitleAr, s.featuredTitle);
+const featuredLead = pickText(he ? home.featuredLeadHe : home.featuredLeadAr, s.featuredLead);
+const videoTitle = (he ? video.titleHe : video.titleAr)?.trim() || video.titleHe?.trim() || s.videoTitle;
+const mapTitle = pickText(he ? home.mapTitleHe : home.mapTitleAr, s.mapTitle);
+const contactTitle = pickText(he ? pages.contact?.titleHe : pages.contact?.titleAr, s.contactTitle);
+const contactLead = pickText(he ? pages.contact?.leadHe : pages.contact?.leadAr, s.contactLead);
+const phoneHref = sitePhoneHref(site.contact);
+const sampleCategory: Category = {
+  slug: "__new__",
+  color: "#678044",
+  icon: null,
+  bigIcon: null,
+  he: { name: "", description: "" },
+  ar: { name: "", description: "" },
+};
 ---
 
 <BaseLayout lang={lang} preloadImage={home.slides[0]?.src}>
-  <HeroSlideshow lang={lang} slides={home.slides} slogan={he ? home.sloganHe : home.sloganAr} sloganRef={he ? "pages:home.sloganHe" : "pages:home.sloganAr"} />
+  <HeroSlideshow
+    lang={lang}
+    slides={home.slides}
+    slogan={slogan}
+    sloganRef={he ? "pages:home.sloganHe" : "pages:home.sloganAr"}
+    sloganFallbackRef={he ? undefined : "pages:home.sloganHe"}
+  />
 
   <div class="bg-gradient-to-b from-sage to-sage-light pt-12 pb-2 sm:pt-14">
     <div class="container-site text-center">
-      <p class="mx-auto max-w-[62ch] text-[1.06rem] leading-relaxed text-ink-soft sm:text-[1.15rem]" data-cms-text={he ? "pages:home.introHe" : "pages:home.introAr"}>
-        {he ? home.introHe : home.introAr}
+      <p
+        class="mx-auto max-w-[62ch] text-[1.06rem] leading-relaxed text-ink-soft sm:text-[1.15rem]"
+        data-cms-text={he ? "pages:home.introHe" : "pages:home.introAr"}
+        data-cms-fallback={he ? undefined : "pages:home.introHe"}
+      >
+        {intro}
       </p>
       <div class="mt-5 flex flex-wrap justify-center gap-3">
         <a href={localePath("/attractions/", lang)} class="btn btn-primary">
@@ -45,14 +74,32 @@ const video = site.youtubeVideo;
     </div>
   </div>
 
-  <UpcomingPanel lang={lang} items={home.upcoming} />
+  <UpcomingPanel
+    lang={lang}
+    items={home.upcoming}
+    title={he ? home.upcomingTitleHe : home.upcomingTitleAr}
+    titleRef={he ? "pages:home.upcomingTitleHe" : "pages:home.upcomingTitleAr"}
+  />
 
   <section class="container-site pt-14 sm:pt-20" aria-labelledby="categories-title">
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
         <p class="eyebrow">{s.nav.attractions}</p>
-        <h2 id="categories-title" class="section-title mt-1">{s.attractionsTitle}</h2>
-        <p class="section-lead">{s.attractionsLead}</p>
+        <h2
+          id="categories-title"
+          class="section-title mt-1"
+          data-cms-text={he ? "pages:home.attractionsTitleHe" : "pages:home.attractionsTitleAr"}
+          data-cms-default={s.attractionsTitle}
+        >
+          {attractionsTitle}
+        </h2>
+        <p
+          class="section-lead"
+          data-cms-text={he ? "pages:home.attractionsLeadHe" : "pages:home.attractionsLeadAr"}
+          data-cms-default={s.attractionsLead}
+        >
+          {attractionsLead}
+        </p>
       </div>
     </div>
     <form action={localePath("/attractions/", lang)} method="get" role="search" class="mt-6 flex gap-2 rounded-full bg-paper p-1.5 shadow-[var(--shadow-card)] ring-1 ring-olive/15 sm:max-w-2xl">
@@ -69,8 +116,18 @@ const video = site.youtubeVideo;
       />
       <button type="submit" class="btn btn-primary min-h-10 px-5">{s.searchButton}</button>
     </form>
-    <ul class="mt-7 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4" role="list">
+    <ul
+      class="mt-7 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4"
+      role="list"
+      data-cms-list="categories:items"
+      data-cms-renderer="categoryCards"
+      data-lang={lang}
+      data-exclude="other"
+    >
       {mainCategories.map((category) => <CategoryCard category={category} lang={lang} count={counts[category.slug] ?? 0} />)}
+      <template data-tpl>
+        <CategoryCard category={sampleCategory} lang={lang} count={0} template />
+      </template>
     </ul>
   </section>
 
@@ -78,8 +135,21 @@ const video = site.youtubeVideo;
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
         <p class="eyebrow">{s.nav.attractions}</p>
-        <h2 id="featured-title" class="section-title mt-1">{s.featuredTitle}</h2>
-        <p class="section-lead">{s.featuredLead}</p>
+        <h2
+          id="featured-title"
+          class="section-title mt-1"
+          data-cms-text={he ? "pages:home.featuredTitleHe" : "pages:home.featuredTitleAr"}
+          data-cms-default={s.featuredTitle}
+        >
+          {featuredTitle}
+        </h2>
+        <p
+          class="section-lead"
+          data-cms-text={he ? "pages:home.featuredLeadHe" : "pages:home.featuredLeadAr"}
+          data-cms-default={s.featuredLead}
+        >
+          {featuredLead}
+        </p>
       </div>
       <a href={localePath("/attractions/", lang)} class="btn btn-ghost">
         {s.allPlaces}
@@ -96,20 +166,33 @@ const video = site.youtubeVideo;
     <div class="container-site grid gap-8 py-14 sm:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:gap-10">
       <div class="grid content-start gap-8">
         <div>
-          <h2 class="font-display text-[1.5rem] font-bold sm:text-[1.8rem]">{s.videoTitle}</h2>
+          <h2
+            class="font-display text-[1.5rem] font-bold sm:text-[1.8rem]"
+            data-cms-text={he ? "site:youtubeVideo.titleHe" : "site:youtubeVideo.titleAr"}
+            data-cms-fallback={he ? undefined : "site:youtubeVideo.titleHe"}
+            data-cms-default={s.videoTitle}
+          >
+            {videoTitle}
+          </h2>
           <div class="mt-4">
-            <YouTubeFacade id={video.id} title={he ? video.titleHe : video.titleAr} />
+            <YouTubeFacade id={video.id} title={videoTitle} />
           </div>
         </div>
         <div>
-          <h2 class="font-display text-[1.5rem] font-bold sm:text-[1.8rem]">{s.mapTitle}</h2>
+          <h2
+            class="font-display text-[1.5rem] font-bold sm:text-[1.8rem]"
+            data-cms-text={he ? "pages:home.mapTitleHe" : "pages:home.mapTitleAr"}
+            data-cms-default={s.mapTitle}
+          >
+            {mapTitle}
+          </h2>
           <div class="mt-4 overflow-hidden rounded-2xl bg-sage text-ink shadow-[var(--shadow-lift)]">
             <a
               href={site.mapImage.src}
               class="group relative block bg-paper"
               data-lightbox-item
               data-map-zoom
-              data-caption={s.mapTitle}
+              data-caption={mapTitle}
               aria-label={s.mapZoom}
             >
               <img
@@ -134,11 +217,24 @@ const video = site.youtubeVideo;
         </div>
       </div>
       <div id="contact" class="rounded-3xl bg-sage p-5 text-ink shadow-[var(--shadow-lift)] sm:p-8">
-        <h2 id="contact-title" class="font-display text-[1.6rem] font-bold text-olive-deep sm:text-[1.9rem]">{s.contactTitle}</h2>
-        <p class="mt-2 mb-6 text-[1rem] leading-relaxed text-ink-soft">{s.contactLead}</p>
+        <h2
+          id="contact-title"
+          class="font-display text-[1.6rem] font-bold text-olive-deep sm:text-[1.9rem]"
+          data-cms-text={he ? "pages:contact.titleHe" : "pages:contact.titleAr"}
+          data-cms-default={s.contactTitle}
+        >
+          {contactTitle}
+        </h2>
+        <p
+          class="mt-2 mb-6 text-[1rem] leading-relaxed text-ink-soft"
+          data-cms-text={he ? "pages:contact.leadHe" : "pages:contact.leadAr"}
+          data-cms-default={s.contactLead}
+        >
+          {contactLead}
+        </p>
         <ContactForm lang={lang} idPrefix="home" />
         <p class="mt-6 flex flex-wrap gap-x-5 gap-y-2 border-t border-olive/15 pt-4 text-[0.95rem]">
-          <a href={site.contact.phoneHref} class="inline-flex items-center gap-2 font-bold text-olive-deep" data-contact-phone>
+          <a href={phoneHref} class="inline-flex items-center gap-2 font-bold text-olive-deep" data-contact-phone>
             <Icon name="phone" class="size-4.5" />
             <span dir="ltr" data-cms-text="site:contact.phone">{site.contact.phone}</span>
           </a>

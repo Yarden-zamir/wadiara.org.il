@@ -10,7 +10,7 @@ import { resolve } from "node:path";
 import { rewriteUploadUrls } from "kitshn-cms/drafts";
 import { fetchLiveCmsContent } from "kitshn-cms/fetch";
 import { mergeStore, type CmsStore } from "kitshn-cms/hydrate";
-import { defaults, sections, type CmsContent } from "./cmsConfig";
+import { CMS_LOCALES, defaults, sections, type CmsContent } from "./cmsConfig";
 import { visibleBusinesses, visibleEvents } from "./content";
 import type { Business, Category, Lang, Pages, Site, WadiEvent } from "./types";
 
@@ -67,6 +67,7 @@ async function loadBuildContent(): Promise<{ content: CmsContent; manifestRevisi
     rewriteUploadsOrigin: isPreview ? siteOrigin : undefined,
     defaults: defaults as unknown as CmsStore,
     sections,
+    locales: [...CMS_LOCALES],
   });
   if (fetched.manifestRevision === null) {
     throw new Error(`Live CMS manifest not found at ${siteOrigin}/_kitshn/data/cms/manifest. Check CMS_ORIGIN or seed SiteDO first.`);
@@ -95,12 +96,6 @@ export const events: WadiEvent[] = loaded.content.events.items;
 /** The eight attraction categories with an original icon of their own; "other" is listed in the directory only. */
 export const mainCategories = categories.filter((c) => c.slug !== "other");
 
-export function requireCategory(slug: string): Category {
-  const found = categories.find((c) => c.slug === slug);
-  if (!found) throw new Error(`Unknown category: ${slug}`);
-  return found;
-}
-
 export const categoryOf = (slug: string): Category | undefined => categories.find((c) => c.slug === slug);
 
 export const businessesFor = (lang: Lang): Business[] => visibleBusinesses(businesses, lang);
@@ -112,5 +107,7 @@ export function countsFor(lang: Lang): Record<string, number> {
   return counts;
 }
 
-export const brandName = (lang: Lang): string => (lang === "he" ? site.brand.nameHe : site.brand.nameAr);
-export const tagline = (lang: Lang): string => (lang === "he" ? site.brand.taglineHe : site.brand.taglineAr);
+export const brandName = (lang: Lang): string =>
+  lang === "ar" ? site.brand.nameAr?.trim() || site.brand.nameHe : site.brand.nameHe;
+export const tagline = (lang: Lang): string =>
+  lang === "ar" ? site.brand.taglineAr?.trim() || site.brand.taglineHe : site.brand.taglineHe;

@@ -1,7 +1,7 @@
 ---
 /** Partner organizations or municipalities as logo cards. Renderer "orgs" rebuilds them. */
 import Icon from "./Icon.astro";
-import { emailList, phoneLinks, websiteHref, websiteLabel } from "../lib/content";
+import { emailList, orgText, phoneLinks, websiteHref, websiteLabel } from "../lib/content";
 import type { Lang, Org } from "../lib/types";
 
 interface Props {
@@ -26,10 +26,13 @@ const cards = [...orgs.map((org) => ({ org, template: false })), { org: sample, 
 <ul class:list={["grid gap-5", className]} role="list" data-cms-list={cmsRef} data-cms-renderer="orgs">
   {
     cards.map(({ org, template }) => {
-      const own = org[lang];
-      const phone = phoneLinks(org.phone)[0];
-      const email = emailList(org.email)[0];
+      const own = orgText(org, lang);
+      const rawPhone = (org.phone ?? "").trim();
+      const phone = phoneLinks(rawPhone)[0];
+      const hasPhone = rawPhone.length > 0;
+      const emails = emailList(org.email);
       const web = websiteHref(org.website);
+      const hasContacts = Boolean(hasPhone || emails.length || web);
       const card = (
         <li class="min-w-0">
           <article class="card flex h-full flex-col">
@@ -56,18 +59,48 @@ const cards = [...orgs.map((org) => ({ org, template: false })), { org: sample, 
               <div class="mt-3 flex-1 space-y-2 text-[0.95rem] leading-relaxed text-ink-soft" data-slot="text">
                 {own.paragraphs.map((p) => <p>{p}</p>)}
               </div>
-              <ul class="mt-4 grid gap-1.5 border-t border-olive/10 pt-3 text-[0.93rem]" role="list">
-                <li data-slot="phone-row" hidden={!template && !phone}>
-                  <a href={phone?.href} class="inline-flex items-center gap-2 font-bold text-olive-deep hover:underline" data-slot="phone">
+              <ul
+                class="mt-4 grid gap-1.5 border-t border-olive/10 pt-3 text-[0.93rem]"
+                role="list"
+                data-slot="contacts"
+                hidden={!template && !hasContacts}
+              >
+                <li data-slot="phone-row" hidden={!template && !hasPhone}>
+                  <a
+                    href={phone?.href}
+                    class="inline-flex items-center gap-2 font-bold text-olive-deep hover:underline"
+                    data-slot="phone"
+                    hidden={!template && !phone}
+                  >
                     <Icon name="phone" class="size-4" />
                     <span dir="ltr" data-slot="phone-text">{phone?.display}</span>
                   </a>
+                  <span
+                    class="inline-flex items-center gap-2 text-ink"
+                    data-slot="phone-raw"
+                    hidden={!template && (Boolean(phone) || !hasPhone)}
+                  >
+                    <Icon name="phone" class="size-4 text-olive" />
+                    <span data-slot="phone-raw-text">{rawPhone}</span>
+                  </span>
                 </li>
-                <li data-slot="email-row" hidden={!template && !email}>
-                  <a href={email ? `mailto:${email}` : undefined} class="inline-flex items-center gap-2 text-ink hover:underline" data-slot="email">
-                    <Icon name="mail" class="size-4 text-olive" />
-                    <span dir="ltr" class="break-all" data-slot="email-text">{email}</span>
-                  </a>
+                <li data-slot="email-row" hidden={!template && !emails.length}>
+                  <div class="flex flex-col gap-1" data-slot="emails">
+                    {
+                      emails.map((addr) => (
+                        <a href={`mailto:${addr}`} class="inline-flex items-center gap-2 text-ink hover:underline" data-slot="email-link">
+                          <Icon name="mail" class="size-4 shrink-0 text-olive" />
+                          <span dir="ltr" class="break-all" data-slot="email-text">{addr}</span>
+                        </a>
+                      ))
+                    }
+                    <template>
+                      <a href="#" class="inline-flex items-center gap-2 text-ink hover:underline" data-slot="email-link">
+                        <Icon name="mail" class="size-4 shrink-0 text-olive" />
+                        <span dir="ltr" class="break-all" data-slot="email-text"></span>
+                      </a>
+                    </template>
+                  </div>
                 </li>
                 <li data-slot="website-row" hidden={!template && !web}>
                   <a href={web || undefined} target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-ink hover:underline" data-slot="website">

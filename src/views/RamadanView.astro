@@ -3,7 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import EventGrid from "../components/EventGrid.astro";
 import PageHeader from "../components/PageHeader.astro";
 import PhotoGallery from "../components/PhotoGallery.astro";
-import { eventsFor, excerpt, pages } from "../lib/data";
+import { eventsFor, excerpt, pages, titledText } from "../lib/data";
 import { localePath, t } from "../lib/i18n";
 import type { Lang } from "../lib/types";
 
@@ -13,17 +13,28 @@ interface Props {
 
 const { lang } = Astro.props;
 const s = t(lang);
+const he = lang === "he";
 const page = pages.ramadan;
-const text = page[lang];
+const text = titledText(page, lang);
 const nights = eventsFor(lang).filter((e) => e.kind === "ramadan");
 const festivals = eventsFor(lang).filter((e) => e.kind === "festival");
 ---
 
 <BaseLayout lang={lang} title={text.title} description={excerpt(text.paragraphs, 170)} image={page.photos[0]?.src}>
-  <PageHeader lang={lang} title={text.title} titleRef={`pages:ramadan.${lang}.title`} trail={[{ label: s.nav.events, href: localePath("/events/", lang) }]} />
+  <PageHeader
+    lang={lang}
+    title={text.title}
+    titleRef={`pages:ramadan.${lang}.title`}
+    titleFallbackRef={he ? undefined : "pages:ramadan.he.title"}
+    trail={[{ label: s.nav.events, href: localePath("/events/", lang) }]}
+  />
 
   <section class="container-site grid gap-8 py-10 sm:py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-12">
-    <div class="prose-wadi" data-cms-paragraphs={`pages:ramadan.${lang}.paragraphs`}>
+    <div
+      class="prose-wadi"
+      data-cms-paragraphs={`pages:ramadan.${lang}.paragraphs`}
+      data-cms-fallback={he ? undefined : "pages:ramadan.he.paragraphs"}
+    >
       {text.paragraphs.map((p) => <p>{p}</p>)}
     </div>
     <PhotoGallery photos={page.photos} cmsRef="pages:ramadan.photos" group="ramadan" context={text.title} lang={lang} class="grid-cols-2" feature />

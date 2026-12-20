@@ -40,15 +40,30 @@ const sampleEvent: WadiEvent = { slug: "@SLUG@", kind: "tour", photos: [], he: {
               <input id={`nf-search-${lang}`} name="q" type="search" placeholder={s.searchPlaceholder} class="min-w-0 flex-1 bg-transparent px-4 focus:outline-none" />
               <button type="submit" class="btn btn-primary min-h-10 px-5">{s.searchButton}</button>
             </form>
-            <ul class="mt-7 flex flex-wrap justify-center gap-2" role="list">
+            <ul
+              class="mt-7 flex flex-wrap justify-center gap-2"
+              role="list"
+              data-cms-list="categories:items"
+              data-cms-renderer="categoryChips"
+              data-lang={lang}
+              data-exclude="other"
+            >
               {mainCategories.map((c) => (
                 <li>
-                  <a href={categoryHref(lang, c.slug)} class="chip">
-                    <span class="size-2.5 rounded-full" style={`background:${safeColor(c.color)}`} aria-hidden="true" />
-                    {categoryName(c, lang)}
+                  <a href={categoryHref(lang, c.slug)} class="chip" data-slot="link">
+                    <span class="size-2.5 rounded-full" style={`background:${safeColor(c.color)}`} aria-hidden="true" data-slot="dot" />
+                    <span data-slot="name">{categoryName(c, lang)}</span>
                   </a>
                 </li>
               ))}
+              <template data-tpl>
+                <li>
+                  <a href="#" class="chip" data-slot="link">
+                    <span class="size-2.5 rounded-full" aria-hidden="true" data-slot="dot" />
+                    <span data-slot="name"></span>
+                  </a>
+                </li>
+              </template>
             </ul>
             <a href={localePath("/", lang)} class="btn btn-ghost mt-8">
               <Icon name="arrow-left" class="size-5 rotate-180" />

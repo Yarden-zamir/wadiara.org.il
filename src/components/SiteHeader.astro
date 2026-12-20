@@ -4,7 +4,7 @@
  * becomes a right-hand drawer on small screens.
  */
 import Icon from "./Icon.astro";
-import { site } from "../lib/data";
+import { brandName, pickText, site, sitePhoneHref, tagline } from "../lib/data";
 import { basePath, localePath, navPaths, t, type NavKey } from "../lib/i18n";
 import type { Lang } from "../lib/types";
 
@@ -19,8 +19,10 @@ interface Props {
 const { lang, path, twins } = Astro.props;
 const s = t(lang);
 const { brand, contact } = site;
-const name = lang === "he" ? brand.nameHe : brand.nameAr;
-const taglineText = lang === "he" ? brand.taglineHe : brand.taglineAr;
+const name = brandName(lang);
+const taglineText = tagline(lang);
+const phoneHref = sitePhoneHref(contact);
+const fbLabel = pickText(lang === "he" ? contact.facebookLabelHe : contact.facebookLabelAr, s.facebook);
 const base = basePath(path);
 const isActive = (key: NavKey, href: string) => (key === "home" ? base === "/" : base.startsWith(href));
 const links = navPaths.map(([key, href]) => ({ key, href: localePath(href, lang), label: s.nav[key], active: isActive(key, href) }));
@@ -45,11 +47,13 @@ const menuId = `menu-${lang}`;
         <span class="min-w-0">
           <span
             class="block font-display text-[1.02rem] leading-tight font-bold text-balance [text-shadow:0_1px_2px_rgb(0_0_0/0.35)] min-[420px]:text-[1.2rem] sm:text-[1.6rem]"
-            data-cms-text={lang === "he" ? "site:brand.nameHe" : "site:brand.nameAr"}>{name}</span
+            data-cms-text={lang === "he" ? "site:brand.nameHe" : "site:brand.nameAr"}
+            data-cms-fallback={lang === "ar" ? "site:brand.nameHe" : undefined}>{name}</span
           >
           <span
             class="mt-0.5 hidden text-[0.92rem] text-buttercup/95 [text-shadow:0_1px_2px_rgb(0_0_0/0.35)] min-[420px]:block"
-            data-cms-text={lang === "he" ? "site:brand.taglineHe" : "site:brand.taglineAr"}>{taglineText}</span
+            data-cms-text={lang === "he" ? "site:brand.taglineHe" : "site:brand.taglineAr"}
+            data-cms-fallback={lang === "ar" ? "site:brand.taglineHe" : undefined}>{taglineText}</span
           >
         </span>
       </a>
@@ -60,6 +64,7 @@ const menuId = `menu-${lang}`;
             href={twins.he}
             lang="he"
             hreflang="he"
+            data-lang-switch="he"
             class:list={["rounded-full px-2 py-1 transition-colors sm:px-3 sm:py-1.5", lang === "he" ? "bg-buttercup text-ink" : "text-white hover:bg-white/15"]}
             aria-current={lang === "he" ? "true" : undefined}>עברית</a
           >
@@ -68,6 +73,7 @@ const menuId = `menu-${lang}`;
             href={twins.ar}
             lang="ar"
             hreflang="ar"
+            data-lang-switch="ar"
             class:list={[
               "rounded-full px-2 py-1 font-arabic transition-colors sm:px-3 sm:py-1.5",
               lang === "ar" ? "bg-buttercup text-ink" : "text-white hover:bg-white/15",
@@ -82,7 +88,7 @@ const menuId = `menu-${lang}`;
           rel="noopener"
           data-cms-href="site:contact.facebookHref"
         >
-          <Icon name="facebook" class="size-5" label={s.facebook} />
+          <Icon name="facebook" class="size-5" label={fbLabel} />
         </a>
         <button
           type="button"
@@ -127,8 +133,20 @@ const menuId = `menu-${lang}`;
     data-menu
   >
     <div class="pattern-header flex items-center gap-3 px-4 py-3 text-white">
-      <img src={brand.logo.src} alt="" width="169" height="169" class="size-12 rounded-full bg-paper p-[2px]" loading="lazy" />
-      <span class="min-w-0 flex-1 font-display text-[1.1rem] leading-tight font-bold">{name}</span>
+      <img
+        src={brand.logo.src}
+        alt=""
+        width="169"
+        height="169"
+        class="size-12 rounded-full bg-paper p-[2px]"
+        loading="lazy"
+        data-cms-image="site:brand.logo"
+      />
+      <span
+        class="min-w-0 flex-1 font-display text-[1.1rem] leading-tight font-bold"
+        data-cms-text={lang === "he" ? "site:brand.nameHe" : "site:brand.nameAr"}
+        data-cms-fallback={lang === "ar" ? "site:brand.nameHe" : undefined}>{name}</span
+      >
       <button type="button" class="grid size-11 place-items-center rounded-full bg-black/25 ring-1 ring-white/20" data-menu-close>
         <Icon name="close" class="size-6" label={s.closeMenu} />
       </button>
@@ -153,7 +171,7 @@ const menuId = `menu-${lang}`;
       }
     </ul>
     <div class="mx-3 mb-4 grid gap-2 rounded-2xl bg-sage-light p-4 text-[0.98rem]">
-      <a href={contact.phoneHref} class="flex items-center gap-2 font-bold text-olive-deep" dir="ltr" data-contact-phone>
+      <a href={phoneHref} class="flex items-center gap-2 font-bold text-olive-deep" dir="ltr" data-contact-phone>
         <Icon name="phone" class="size-5" />
         <span data-cms-text="site:contact.phone">{contact.phone}</span>
       </a>

@@ -2,7 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHeader from "../components/PageHeader.astro";
 import PhotoGallery from "../components/PhotoGallery.astro";
-import { brandName, pages } from "../lib/data";
+import { brandName, pages, pickText } from "../lib/data";
 import { t } from "../lib/i18n";
 import type { Lang } from "../lib/types";
 
@@ -12,10 +12,21 @@ interface Props {
 
 const { lang } = Astro.props;
 const s = t(lang);
+const he = lang === "he";
+const title = pickText(he ? pages.gallery.titleHe : pages.gallery.titleAr, s.galleryTitle);
+const lead = pickText(he ? pages.gallery.leadHe : pages.gallery.leadAr, s.galleryLead);
 ---
 
-<BaseLayout lang={lang} title={s.galleryTitle} description={s.galleryLead} image={pages.gallery.photos[2]?.src}>
-  <PageHeader lang={lang} title={s.galleryTitle} lead={s.galleryLead} />
+<BaseLayout lang={lang} title={title} description={lead} image={pages.gallery.photos[2]?.src}>
+  <PageHeader
+    lang={lang}
+    title={title}
+    titleRef={he ? "pages:gallery.titleHe" : "pages:gallery.titleAr"}
+    titleDefault={s.galleryTitle}
+    lead={lead}
+    leadRef={he ? "pages:gallery.leadHe" : "pages:gallery.leadAr"}
+    leadDefault={s.galleryLead}
+  />
   <section class="container-site py-10 sm:py-12">
     <PhotoGallery photos={pages.gallery.photos} cmsRef="pages:gallery.photos" group="gallery" context={brandName(lang)} lang={lang} />
   </section>

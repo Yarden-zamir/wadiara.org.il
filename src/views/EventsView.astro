@@ -3,7 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import EventGrid from "../components/EventGrid.astro";
 import Icon from "../components/Icon.astro";
 import PageHeader from "../components/PageHeader.astro";
-import { eventsFor, pages } from "../lib/data";
+import { eventsFor, eventsPageText, pages } from "../lib/data";
 import { localePath, t } from "../lib/i18n";
 import type { EventKind, Lang } from "../lib/types";
 
@@ -13,7 +13,8 @@ interface Props {
 
 const { lang } = Astro.props;
 const s = t(lang);
-const intro = pages.events[lang];
+const he = lang === "he";
+const intro = eventsPageText(pages.events, lang);
 const all = eventsFor(lang);
 const groups: { kinds: EventKind[]; title: string }[] = [
   { kinds: ["festival"], title: s.festivalPages },
@@ -23,7 +24,15 @@ const groups: { kinds: EventKind[]; title: string }[] = [
 ---
 
 <BaseLayout lang={lang} title={intro.title} description={intro.intro}>
-  <PageHeader lang={lang} title={intro.title} titleRef={`pages:events.${lang}.title`} lead={intro.intro} leadRef={`pages:events.${lang}.intro`} />
+  <PageHeader
+    lang={lang}
+    title={intro.title}
+    titleRef={`pages:events.${lang}.title`}
+    titleFallbackRef={he ? undefined : "pages:events.he.title"}
+    lead={intro.intro}
+    leadRef={`pages:events.${lang}.intro`}
+    leadFallbackRef={he ? undefined : "pages:events.he.intro"}
+  />
   <div class="container-site grid gap-12 py-10 sm:py-12">
     {
       groups.map((group) => {

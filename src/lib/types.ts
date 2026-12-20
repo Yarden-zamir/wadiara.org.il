@@ -17,6 +17,8 @@ export interface Site {
     nameAr: string;
     taglineHe: string;
     taglineAr: string;
+    footerAboutHe?: string;
+    footerAboutAr?: string;
     logo: ImageAsset;
     headerPattern: ImageAsset;
     footerPattern: ImageAsset;
@@ -26,9 +28,11 @@ export interface Site {
     orgNameAr: string;
     email: string;
     phone: string;
-    phoneHref: string;
+    phoneHref?: string;
     whatsappNumber: string;
     facebookHref: string;
+    facebookLabelHe?: string;
+    facebookLabelAr?: string;
   };
   youtubeVideo: { id: string; titleHe: string; titleAr: string };
   mapImage: ImageAsset;
@@ -42,7 +46,6 @@ export interface Category {
   bigIcon: ImageAsset | null;
   he: { name: string; description?: string };
   ar: { name: string; description?: string };
-  legacyPaths?: string[];
 }
 
 export interface LocalizedText {
@@ -54,20 +57,22 @@ export interface Business {
   slug: string;
   category: string;
   address: { he: string; ar: string };
+  hours?: { he?: string; ar?: string };
   phone: string;
+  whatsapp?: string;
   email: string;
   website: string;
+  facebook?: string;
+  instagram?: string;
   lat?: number | null;
   lng?: number | null;
   photos: ImageAsset[];
   he: LocalizedText;
   ar: LocalizedText;
-  hasAr?: boolean;
   /** Listed only on the Arabic site (the Hebrew site had no page for it). */
   arOnly?: boolean;
   /** Shown in the home page's featured places. */
   featured?: boolean;
-  legacyPaths?: string[];
 }
 
 export type EventKind = "tour" | "ramadan" | "festival";
@@ -76,10 +81,13 @@ export interface WadiEvent {
   slug: string;
   kind: EventKind;
   arOnly?: boolean;
+  date?: string;
+  location?: { he?: string; ar?: string };
+  price?: string;
+  registrationUrl?: string;
   photos: ImageAsset[];
   he: { title: string; paragraphs: string[] };
   ar: { title: string; paragraphs: string[] };
-  legacyPaths?: string[];
 }
 
 export interface Upcoming {
@@ -109,13 +117,33 @@ export interface Pages {
     sloganAr: string;
     introHe: string;
     introAr: string;
+    upcomingTitleHe?: string;
+    upcomingTitleAr?: string;
     upcoming: Upcoming[];
+    attractionsTitleHe?: string;
+    attractionsTitleAr?: string;
+    attractionsLeadHe?: string;
+    attractionsLeadAr?: string;
+    featuredTitleHe?: string;
+    featuredTitleAr?: string;
+    featuredLeadHe?: string;
+    featuredLeadAr?: string;
+    mapTitleHe?: string;
+    mapTitleAr?: string;
   };
   about: { he: TitledText; ar: TitledText };
   events: { he: { title: string; intro: string }; ar: { title: string; intro: string } };
   ramadan: { photos: ImageAsset[]; he: TitledText; ar: TitledText };
-  partners: { items: Org[] };
-  municipalities: { items: Org[] };
+  partners: { titleHe?: string; titleAr?: string; leadHe?: string; leadAr?: string; items: Org[] };
+  municipalities: { titleHe?: string; titleAr?: string; leadHe?: string; leadAr?: string; items: Org[] };
   accessibility: { he: TitledText; ar: TitledText };
-  gallery: { photos: ImageAsset[] };
+  gallery: { titleHe?: string; titleAr?: string; leadHe?: string; leadAr?: string; photos: ImageAsset[] };
+  contact?: {
+    titleHe?: string;
+    titleAr?: string;
+    leadHe?: string;
+    leadAr?: string;
+    subjectsHe?: string[];
+    subjectsAr?: string[];
+  };
 }

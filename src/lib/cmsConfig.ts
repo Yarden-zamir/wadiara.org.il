@@ -37,6 +37,8 @@ const ltr = { dir: "ltr" } as const;
 const rtl = { dir: "rtl" } as const;
 const text = (key: string, label: Label, extra: Record<string, unknown> = {}): FieldSchema =>
   ({ key, type: "text", label, ...extra }) as FieldSchema;
+const textarea = (key: string, label: Label, extra: Record<string, unknown> = {}): FieldSchema =>
+  ({ key, type: "textarea", label, ...extra }) as FieldSchema;
 const image = (key: string, label: Label, extra: Record<string, unknown> = {}): FieldSchema =>
   ({ key, type: "image", label, ...extra }) as FieldSchema;
 const gallery = (key: string, label: Label, extra: Record<string, unknown> = {}): FieldSchema =>
@@ -59,6 +61,11 @@ const factsHelp = L(
   "A „label: value“ line becomes a detail row. A short line ending with a colon is a subheading.",
 );
 
+const slugHelp = L(
+  "אותיות לועזיות קטנות, ספרות ומקפים (^[a-z0-9][a-z0-9-]*$). משנים רק בפריט חדש.",
+  "Lowercase ASCII letters, digits and dashes (^[a-z0-9][a-z0-9-]*$). Change only on new items.",
+);
+
 /** `he.title` + `he.paragraphs` and `ar.title` + `ar.paragraphs`. */
 const titled = (help?: Label): FieldSchema => ({
   type: "bilingual",
@@ -70,12 +77,20 @@ const titled = (help?: Label): FieldSchema => ({
 });
 const titledText = titled();
 
+const pageHeaderFields = (): FieldSchema[] => [
+  text("titleHe", L("כותרת (עברית)", "Title (Hebrew)"), rtl),
+  text("titleAr", L("כותרת (ערבית)", "Title (Arabic)"), rtl),
+  textarea("leadHe", L("פתיח (עברית)", "Lead (Hebrew)"), { ...rtl, rows: 2 }),
+  textarea("leadAr", L("פתיח (ערבית)", "Lead (Arabic)"), { ...rtl, rows: 2 }),
+];
+
 const org = (key: string, label: Label, noun: Label): FieldSchema => ({
   key,
   type: "object",
   label,
   collapsed: true,
   fields: [
+    ...pageHeaderFields(),
     {
       key: "items",
       type: "list",
@@ -102,8 +117,8 @@ const org = (key: string, label: Label, noun: Label): FieldSchema => ({
             { key: "paragraphs", type: "paragraphs", label: L("תיאור", "Description") },
           ],
         },
-        text("phone", L("טלפון", "Phone"), ltr),
-        text("email", L("אימייל", "Email"), ltr),
+        { key: "phone", type: "phone", label: L("טלפון", "Phone") },
+        { key: "email", type: "email", label: L("אימייל", "Email") },
         { key: "website", type: "url", label: L("אתר", "Website") },
       ],
     },
@@ -126,6 +141,8 @@ export const sections: SectionSchema[] = [
           text("nameAr", L("שם (ערבית)", "Name (Arabic)"), { ...rtl, required: true }),
           text("taglineHe", L("סלוגן (עברית)", "Tagline (Hebrew)"), rtl),
           text("taglineAr", L("סלוגן (ערבית)", "Tagline (Arabic)"), rtl),
+          textarea("footerAboutHe", L("תיאור קצר בתחתית האתר (עברית)", "Footer blurb (Hebrew)"), { ...rtl, rows: 3 }),
+          textarea("footerAboutAr", L("תיאור קצר בתחתית האתר (ערבית)", "Footer blurb (Arabic)"), { ...rtl, rows: 3 }),
           image("logo", L("לוגו (חותם עגול)", "Logo")),
           image("headerPattern", L("דוגמת הרקע העליונה", "Header pattern")),
           image("footerPattern", L("דוגמת הרקע התחתונה", "Footer pattern")),
@@ -138,14 +155,22 @@ export const sections: SectionSchema[] = [
         fields: [
           text("orgNameHe", L("שם העמותה (עברית)", "Association (Hebrew)"), rtl),
           text("orgNameAr", L("שם העמותה (ערבית)", "Association (Arabic)"), rtl),
-          text("email", L("אימייל", "Email"), ltr),
-          text("phone", L("טלפון (לתצוגה)", "Phone (display)"), ltr),
-          text("phoneHref", L("קישור חיוג", "Phone link"), { ...ltr, help: L("בפורמט tel:+972…", "tel:+972…") }),
-          text("whatsappNumber", L("מספר וואטסאפ", "WhatsApp number"), {
-            ...ltr,
-            help: L("ספרות עם קידומת המדינה, למשל 972505835517", "Digits with country code"),
-          }),
+          { key: "email", type: "email", label: L("אימייל", "Email") },
+          {
+            key: "phone",
+            type: "phone",
+            label: L("טלפון", "Phone"),
+            help: L("קישור החיוג (tel:) נגזר אוטומטית מהמספר.", "The tel: link is derived automatically from this number."),
+          },
+          {
+            key: "whatsappNumber",
+            type: "phone",
+            label: L("מספר וואטסאפ", "WhatsApp number"),
+            help: L("ספרות עם קידומת המדינה, למשל 972505835517 (או 050-…)", "Digits with country code, e.g. 972505835517"),
+          },
           { key: "facebookHref", type: "url", label: L("עמוד הפייסבוק", "Facebook page") },
+          text("facebookLabelHe", L("תווית קישור פייסבוק (עברית)", "Facebook link label (Hebrew)"), rtl),
+          text("facebookLabelAr", L("תווית קישור פייסבוק (ערבית)", "Facebook link label (Arabic)"), rtl),
         ],
       },
       {
@@ -153,7 +178,12 @@ export const sections: SectionSchema[] = [
         type: "object",
         label: L("הסרטון בדף הבית", "Home video"),
         fields: [
-          text("id", L("סרטון YouTube", "YouTube video"), { ...ltr, help: L("קישור לסרטון או מזהה בן 11 תווים", "Link or 11-character id") }),
+          {
+            key: "id",
+            type: "youtube",
+            label: L("סרטון YouTube", "YouTube video"),
+            help: L("קישור לסרטון או מזהה בן 11 תווים", "Link or 11-character id"),
+          },
           text("titleHe", L("כותרת (עברית)", "Title (Hebrew)"), rtl),
           text("titleAr", L("כותרת (ערבית)", "Title (Arabic)"), rtl),
         ],
@@ -166,8 +196,8 @@ export const sections: SectionSchema[] = [
     id: "pages",
     label: L("עמודים", "Pages"),
     description: L(
-      "דף הבית, סיורים ואירועים, לילות רמדאן, אודות, שותפים, רשויות, נגישות והגלריה.",
-      "Home, events, Ramadan, about, partners, municipalities, accessibility and gallery.",
+      "דף הבית, סיורים ואירועים, לילות רמדאן, אודות, שותפים, רשויות, נגישות, הגלריה וצור קשר.",
+      "Home, events, Ramadan, about, partners, municipalities, accessibility, gallery and contact.",
     ),
     page: "/",
     fields: [
@@ -183,8 +213,10 @@ export const sections: SectionSchema[] = [
           }),
           text("sloganHe", L("סלוגן בסרט הצהוב (עברית)", "Slogan (Hebrew)"), rtl),
           text("sloganAr", L("סלוגן בסרט הצהוב (ערבית)", "Slogan (Arabic)"), rtl),
-          { key: "introHe", type: "textarea", label: L("פתיח (עברית)", "Intro (Hebrew)"), ...rtl },
-          { key: "introAr", type: "textarea", label: L("פתיח (ערבית)", "Intro (Arabic)"), ...rtl },
+          textarea("introHe", L("פתיח (עברית)", "Intro (Hebrew)"), rtl),
+          textarea("introAr", L("פתיח (ערבית)", "Intro (Arabic)"), rtl),
+          text("upcomingTitleHe", L("כותרת אזור אירועים קרובים (עברית)", "Upcoming heading (Hebrew)"), rtl),
+          text("upcomingTitleAr", L("כותרת אזור אירועים קרובים (ערבית)", "Upcoming heading (Arabic)"), rtl),
           {
             key: "upcoming",
             type: "list",
@@ -201,9 +233,24 @@ export const sections: SectionSchema[] = [
                   { key: "text", type: "textarea", label: L("תיאור קצר", "Short text"), rows: 3 },
                 ],
               },
-              text("href", L("קישור", "Link"), { ...ltr, help: L("למשל /events/… או https://… (ריק: ללא קישור)", "/events/… or https://…") }),
+              {
+                key: "href",
+                type: "url",
+                label: L("קישור", "Link"),
+                help: L("למשל /events/… או https://… (ריק: ללא קישור)", "/events/… or https://…"),
+              },
             ],
           },
+          text("attractionsTitleHe", L("כותרת אזור אטרקציות (עברית)", "Attractions heading (Hebrew)"), rtl),
+          text("attractionsTitleAr", L("כותרת אזור אטרקציות (ערבית)", "Attractions heading (Arabic)"), rtl),
+          textarea("attractionsLeadHe", L("פתיח אטרקציות (עברית)", "Attractions lead (Hebrew)"), { ...rtl, rows: 2 }),
+          textarea("attractionsLeadAr", L("פתיח אטרקציות (ערבית)", "Attractions lead (Arabic)"), { ...rtl, rows: 2 }),
+          text("featuredTitleHe", L("כותרת מקומות מומלצים (עברית)", "Featured heading (Hebrew)"), rtl),
+          text("featuredTitleAr", L("כותרת מקומות מומלצים (ערבית)", "Featured heading (Arabic)"), rtl),
+          textarea("featuredLeadHe", L("פתיח מקומות מומלצים (עברית)", "Featured lead (Hebrew)"), { ...rtl, rows: 2 }),
+          textarea("featuredLeadAr", L("פתיח מקומות מומלצים (ערבית)", "Featured lead (Arabic)"), { ...rtl, rows: 2 }),
+          text("mapTitleHe", L("כותרת המפה (עברית)", "Map heading (Hebrew)"), rtl),
+          text("mapTitleAr", L("כותרת המפה (ערבית)", "Map heading (Arabic)"), rtl),
         ],
       },
       {
@@ -238,7 +285,30 @@ export const sections: SectionSchema[] = [
         type: "object",
         label: L("גלריה", "Gallery"),
         collapsed: true,
-        fields: [gallery("photos", L("תמונות הגלריה", "Gallery photos"))],
+        fields: [...pageHeaderFields(), gallery("photos", L("תמונות הגלריה", "Gallery photos"))],
+      },
+      {
+        key: "contact",
+        type: "object",
+        label: L("צור קשר", "Contact"),
+        collapsed: true,
+        fields: [
+          ...pageHeaderFields(),
+          {
+            key: "subjectsHe",
+            type: "list",
+            label: L("נושאי פנייה בטופס (עברית)", "Inquiry topics (Hebrew)"),
+            itemNoun: L("נושא", "topic"),
+            of: { type: "text", dir: "rtl" },
+          },
+          {
+            key: "subjectsAr",
+            type: "list",
+            label: L("נושאי פנייה בטופס (ערבית)", "Inquiry topics (Arabic)"),
+            itemNoun: L("נושא", "topic"),
+            of: { type: "text", dir: "rtl" },
+          },
+        ],
       },
     ],
   },
@@ -268,7 +338,11 @@ export const sections: SectionSchema[] = [
           text("slug", L("מזהה לכתובת", "Slug"), {
             ...ltr,
             required: true,
-            help: L("אותיות לועזיות קטנות ומקפים. קטגוריה חדשה מקבלת עמוד רק אחרי הבנייה הבאה.", "New categories get a page on the next build."),
+            maxLength: 80,
+            help: L(
+              "אותיות לועזיות קטנות ומקפים (^[a-z0-9][a-z0-9-]*$). קטגוריה חדשה מקבלת עמוד רק אחרי הבנייה הבאה.",
+              "Lowercase ASCII letters and dashes. New categories get a page on the next build.",
+            ),
           }),
           {
             type: "bilingual",
@@ -302,13 +376,18 @@ export const sections: SectionSchema[] = [
         itemLabel: "{locale}.name",
         itemImage: "photos[0]",
         uniqueKey: "slug",
+        filterBy: "category",
         defaultItem: () => ({
           slug: `place-${Date.now().toString(36)}`,
           category: "other",
           address: { he: "", ar: "" },
+          hours: { he: "", ar: "" },
           phone: "",
+          whatsapp: "",
           email: "",
           website: "",
+          facebook: "",
+          instagram: "",
           lat: null,
           lng: null,
           photos: [],
@@ -320,7 +399,8 @@ export const sections: SectionSchema[] = [
           text("slug", L("מזהה לכתובת", "Slug"), {
             ...ltr,
             required: true,
-            help: L("אותיות לועזיות קטנות, ספרות ומקפים. משנים רק במקום חדש.", "Lowercase letters, digits and dashes."),
+            maxLength: 80,
+            help: slugHelp,
           }),
           {
             key: "category",
@@ -342,9 +422,28 @@ export const sections: SectionSchema[] = [
             type: "bilingual",
             label: L("כתובת", "Address"),
           },
-          text("phone", L("טלפון", "Phone"), { ...ltr, help: L("אפשר כמה מספרים מופרדים בפסיק.", "Several numbers, comma separated.") }),
-          text("email", L("אימייל", "Email"), ltr),
+          {
+            key: "hours",
+            type: "bilingual",
+            label: L("שעות פעילות", "Opening hours"),
+          },
+          text("phone", L("טלפון", "Phone"), {
+            ...ltr,
+            help: L("אפשר כמה מספרים מופרדים בפסיק או הערות (כגון פקס / שמות).", "Several numbers or notes, comma separated."),
+          }),
+          {
+            key: "whatsapp",
+            type: "phone",
+            label: L("וואטסאפ", "WhatsApp"),
+            help: L("מספר וואטסאפ ישיר של המקום (למשל 050-… או 97250…)", "Direct WhatsApp number (e.g. 050-… or 97250…)"),
+          },
+          text("email", L("אימייל", "Email"), {
+            ...ltr,
+            help: L("אפשר כמה כתובות מופרדות בפסיק.", "Multiple addresses, comma separated."),
+          }),
           { key: "website", type: "url", label: L("אתר", "Website") },
+          { key: "facebook", type: "url", label: L("פייסבוק", "Facebook") },
+          { key: "instagram", type: "url", label: L("אינסטגרם", "Instagram") },
           { key: "lat", type: "number", label: L("קו רוחב (lat)", "Latitude") },
           { key: "lng", type: "number", label: L("קו אורך (lng)", "Longitude") },
           { key: "featured", type: "boolean", label: L("מוצג ב„מקומות שכדאי להכיר“ בדף הבית", "Featured on home") },
@@ -370,15 +469,20 @@ export const sections: SectionSchema[] = [
         itemLabel: "{locale}.title",
         itemImage: "photos[0]",
         uniqueKey: "slug",
+        filterBy: "kind",
         defaultItem: () => ({
           slug: `event-${Date.now().toString(36)}`,
           kind: "tour",
+          date: "",
+          location: { he: "", ar: "" },
+          price: "",
+          registrationUrl: "",
           photos: [],
           he: { title: "סיור חדש", paragraphs: [] },
           ar: { title: "جولة جديدة", paragraphs: [] },
         }),
         fields: [
-          text("slug", L("מזהה לכתובת", "Slug"), { ...ltr, required: true }),
+          text("slug", L("מזהה לכתובת", "Slug"), { ...ltr, required: true, maxLength: 80, help: slugHelp }),
           {
             key: "kind",
             type: "select",
@@ -390,6 +494,14 @@ export const sections: SectionSchema[] = [
             ],
           },
           titled(factsHelp),
+          text("date", L("תאריך ושעה", "Date & time"), rtl),
+          {
+            key: "location",
+            type: "bilingual",
+            label: L("מיקום", "Location"),
+          },
+          text("price", L("מחיר", "Price"), rtl),
+          { key: "registrationUrl", type: "url", label: L("קישור להרשמה", "Registration link") },
           gallery("photos", L("תמונות", "Photos")),
           { key: "arOnly", type: "boolean", label: L("מוצג באתר הערבי בלבד", "Arabic site only") },
         ],

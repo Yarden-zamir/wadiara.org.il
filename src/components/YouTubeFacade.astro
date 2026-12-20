@@ -1,5 +1,6 @@
 ---
 /** A YouTube thumbnail that loads the privacy-enhanced player only on click (kitshn-cms `initYouTubeFacades`). */
+import { parseYouTubeId } from "kitshn-cms/widgets";
 import Icon from "./Icon.astro";
 
 interface Props {
@@ -7,7 +8,8 @@ interface Props {
   title: string;
 }
 
-const { id, title } = Astro.props;
+const { id: rawId, title } = Astro.props;
+const id = parseYouTubeId(rawId) ?? rawId;
 ---
 
 <a

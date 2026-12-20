@@ -3,44 +3,122 @@
  * files, so edited content in the browser follows the same rules as the built-in content at build time.
  */
 import { localePath } from "./i18n";
-import type { Business, Category, ImageAsset, Lang, WadiEvent } from "./types";
+import type { Business, Category, ImageAsset, Lang, Org, TitledText, Upcoming, WadiEvent } from "./types";
+
+/** Safe URL path segment for places, categories and events (matches `newItemPage.ts`). */
+export const SAFE_SLUG = /^[\p{L}\p{N}_-]+$/u;
+/** Canonical ASCII slug format recommended for new items. */
+export const ASCII_SLUG = /^[a-z0-9][a-z0-9-]*$/;
+
+export const isSafeSlug = (value: unknown): value is string => typeof value === "string" && SAFE_SLUG.test(value);
 
 export const categoryHref = (lang: Lang, slug: string): string => localePath(`/attractions/${slug}/`, lang);
 export const businessHref = (lang: Lang, category: string, slug: string): string =>
   localePath(`/attractions/${category}/${slug}/`, lang);
 export const eventHref = (lang: Lang, slug: string): string => localePath(`/events/${slug}/`, lang);
 
+/** Non-empty trimmed text, falling back to `fallback`. */
+export const pickText = (primary: string | undefined | null, fallback: string): string => primary?.trim() || fallback;
+
+/** Filters out empty/whitespace paragraphs. */
+export function nonEmptyParagraphs(value: readonly string[] | undefined | null): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.map((p) => String(p ?? "")).filter((p) => p.trim().length > 0);
+}
+
 /** The Hebrew site lists only places it had pages for; the Arabic site lists them all. */
 export function visibleBusinesses(list: readonly Business[], lang: Lang): Business[] {
-  return list.filter((b) => b && b.slug && (lang === "ar" || !b.arOnly));
+  return list.filter((b) => b && isSafeSlug(b.slug) && (lang === "ar" || !b.arOnly));
 }
 
 export function visibleEvents(list: readonly WadiEvent[], lang: Lang): WadiEvent[] {
-  return list.filter((e) => e && e.slug && (lang === "ar" || !e.arOnly));
+  return list.filter((e) => e && isSafeSlug(e.slug) && (lang === "ar" || !e.arOnly));
 }
 
-/** The text of a place in `lang`, falling back to Hebrew where the Arabic is empty. */
+/** The text of a place in `lang`, falling back field-by-field to Hebrew where Arabic is empty. */
 export function bizText(b: Business, lang: Lang): { name: string; paragraphs: string[] } {
-  const own = b[lang];
+  const own = b?.[lang];
+  const ownParas = nonEmptyParagraphs(own?.paragraphs);
   return {
-    name: own?.name?.trim() || b.he?.name || "",
-    paragraphs: own?.paragraphs?.length ? own.paragraphs : (b.he?.paragraphs ?? []),
+    name: own?.name?.trim() || b?.he?.name?.trim() || "",
+    paragraphs: ownParas.length ? ownParas : nonEmptyParagraphs(b?.he?.paragraphs),
   };
 }
 
 export function bizAddress(b: Business, lang: Lang): string {
-  return (b.address?.[lang] || b.address?.he || "").trim();
+  return (b?.address?.[lang]?.trim() || b?.address?.he?.trim() || "");
 }
 
+export function bizHours(b: Business, lang: Lang): string {
+  return (b?.hours?.[lang]?.trim() || b?.hours?.he?.trim() || "");
+}
+
+/** The text of an event in `lang`, falling back field-by-field to Hebrew where Arabic is empty. */
 export function eventText(e: WadiEvent, lang: Lang): { title: string; paragraphs: string[] } {
-  const own = e[lang];
+  const own = e?.[lang];
+  const ownParas = nonEmptyParagraphs(own?.paragraphs);
   return {
-    title: own?.title?.trim() || e.he?.title || "",
-    paragraphs: own?.paragraphs?.length ? own.paragraphs : (e.he?.paragraphs ?? []),
+    title: own?.title?.trim() || e?.he?.title?.trim() || "",
+    paragraphs: ownParas.length ? ownParas : nonEmptyParagraphs(e?.he?.paragraphs),
   };
 }
 
-export const categoryName = (c: Category | undefined, lang: Lang): string => c?.[lang]?.name || c?.he?.name || "";
+export function eventLocation(e: WadiEvent, lang: Lang): string {
+  return (e?.location?.[lang]?.trim() || e?.location?.he?.trim() || "");
+}
+
+/** Organization text in `lang`, falling back field-by-field to Hebrew where Arabic is empty. */
+export function orgText(org: Org, lang: Lang): { name: string; location: string; paragraphs: string[] } {
+  const own = org?.[lang];
+  const ownParas = nonEmptyParagraphs(own?.paragraphs);
+  return {
+    name: own?.name?.trim() || org?.he?.name?.trim() || "",
+    location: own?.location?.trim() || org?.he?.location?.trim() || "",
+    paragraphs: ownParas.length ? ownParas : nonEmptyParagraphs(org?.he?.paragraphs),
+  };
+}
+
+/** Upcoming item text in `lang`, falling back field-by-field to Hebrew where Arabic is empty. */
+export function upcomingText(entry: Upcoming, lang: Lang): { title: string; text: string } {
+  const own = entry?.[lang];
+  return {
+    title: own?.title?.trim() || entry?.he?.title?.trim() || "",
+    text: own?.text?.trim() || entry?.he?.text?.trim() || "",
+  };
+}
+
+/** Titled page copy (`about`, `ramadan`, `accessibility`) with field-by-field Arabic-to-Hebrew fallback. */
+export function titledText(page: { he?: TitledText; ar?: TitledText } | undefined, lang: Lang): TitledText {
+  const own = page?.[lang];
+  const ownParas = nonEmptyParagraphs(own?.paragraphs);
+  return {
+    title: own?.title?.trim() || page?.he?.title?.trim() || "",
+    paragraphs: ownParas.length ? ownParas : nonEmptyParagraphs(page?.he?.paragraphs),
+  };
+}
+
+/** Events overview title + intro with field-by-field Arabic-to-Hebrew fallback. */
+export function eventsPageText(
+  page: { he?: { title?: string; intro?: string }; ar?: { title?: string; intro?: string } } | undefined,
+  lang: Lang,
+): { title: string; intro: string } {
+  const own = page?.[lang];
+  return {
+    title: own?.title?.trim() || page?.he?.title?.trim() || "",
+    intro: own?.intro?.trim() || page?.he?.intro?.trim() || "",
+  };
+}
+
+export const categoryName = (c: Category | undefined, lang: Lang): string => c?.[lang]?.name?.trim() || c?.he?.name?.trim() || "";
+export const categoryDescription = (c: Category | undefined, lang: Lang): string =>
+  c?.[lang]?.description?.trim() || c?.he?.description?.trim() || "";
+
+/** Resolves a category's icon, skipping empty `{ src: "" }` values left when `bigIcon` is cleared in the Studio. */
+export function categoryIcon(c: Category | undefined): ImageAsset | null {
+  if (c?.bigIcon?.src) return c.bigIcon;
+  if (c?.icon?.src) return c.icon;
+  return null;
+}
 
 const DARK_INK = "#2E3329";
 
@@ -104,6 +182,16 @@ export function phoneLinks(raw: string | undefined): PhoneLink[] {
   return out.filter((p, i) => out.findIndex((q) => q.href === p.href) === i);
 }
 
+/** Derives a `tel:` href from `contact.phone` (so editing `phone` stays in sync), falling back to `phoneHref`. */
+export function sitePhoneHref(contact: { phone?: string; phoneHref?: string } | undefined): string {
+  const fromPhone = phoneLinks(contact?.phone)[0]?.href;
+  if (fromPhone) return fromPhone;
+  const cleaned = (contact?.phone ?? "").trim().replace(/[^\d+]/g, "");
+  if (/\d/.test(cleaned)) return `tel:${cleaned}`;
+  const raw = (contact?.phoneHref ?? "").trim();
+  return /^tel:[+\d]+$/i.test(raw) ? raw : "";
+}
+
 export function emailList(raw: string | undefined): string[] {
   return (raw ?? "").split(/[\s,;]+/).filter((e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e));
 }
@@ -136,8 +224,17 @@ export function mapLinks(lat: unknown, lng: unknown): MapLinks | null {
   };
 }
 
+/** Normalizes Israeli local (050-…) and international (972…) numbers to digits for wa.me links. */
+export function normalizeWhatsappDigits(raw: string | undefined): string {
+  const digits = (raw ?? "").replace(/\D/g, "");
+  if (!digits) return "";
+  if (digits.startsWith("0") && digits.length >= 9 && digits.length <= 10) return `972${digits.slice(1)}`;
+  return digits;
+}
+
 export function whatsappLink(number: string, text?: string): string {
-  const digits = (number ?? "").replace(/\D/g, "");
+  const digits = normalizeWhatsappDigits(number);
+  if (!digits) return "";
   const base = `https://wa.me/${digits}`;
   return text ? `${base}?text=${encodeURIComponent(text)}` : base;
 }
@@ -177,6 +274,25 @@ export function searchText(...parts: (string | undefined)[]): string {
     .toLowerCase()
     .replace(/[\u0591-\u05C7\u064B-\u065F"'׳״`’]/g, "")
     .replace(/\s+/g, " ");
+}
+
+/** Full searchable text of a place card across both Hebrew and Arabic names, addresses and all paragraphs. */
+export function placeSearchText(place: Business, category: Category | undefined, lang: Lang): string {
+  const { name, paragraphs } = bizText(place, lang);
+  const address = bizAddress(place, lang);
+  const catName = categoryName(category, lang);
+  return searchText(
+    name,
+    place.he?.name,
+    place.ar?.name,
+    address,
+    place.address?.he,
+    place.address?.ar,
+    catName,
+    category?.he?.name,
+    category?.ar?.name,
+    ...paragraphs,
+  );
 }
 
 export const photosOf = (value: unknown): ImageAsset[] =>

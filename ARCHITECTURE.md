@@ -6,7 +6,7 @@ Static bilingual RTL (Hebrew default at `/`, Arabic at `/ar/`) Astro 7 site depl
 
 No mutable site content JSON lives in Git (`src/data/` does not exist).
 
-- **Live store (`cms` collection):** Atomic `manifest` row pointing to immutable `sec-<section>-<stamp>` rows (`<= 240 KiB` each) for the 5 sections: `site`, `pages`, `categories`, `businesses` (~167 KiB), `events`. Read: `view`; write: `control`.
+- **Live store (`cms` collection):** Atomic `manifest` row pointing to immutable `sec-<section>-<stamp>` rows (`<= 240 KiB` safe cap under kitshn's `256 KiB` row limit) for the 5 sections: `site`, `pages`, `categories`, `businesses` (~167 KiB raw; ~138.9 KiB once dead `legacyPaths`/`hasAr` fields are stripped, leaving headroom for ~58+ additional places under the 240 KiB cap), `events`. Read: `view`; write: `control`.
 - **Versioned public drafts (`cms_drafts` collection):** `draft-<slug>` metadata rows referencing immutable `dsec-<slug>-<sec>-<stamp>` section rows (plus optional inline small-section patches). Read: `view` (indexed on `id`); write: `control`. Visiting `/?draft=<slug>` overlays the draft without touching the live site or `sessionStorage` cache.
 - **Agent draft submissions (`cms_submissions` collection):** Pending section proposals (indexed on `draftId`, `control`-gated) reviewed and merged into drafts from `/admin/#drafts`.
 - **Media (`uploads`):** Uploaded photos live in R2 at `/_kitshn/uploads/<id>` and are stored as root-relative paths so custom-domain moves and PR preview rewriting stay clean.
@@ -15,7 +15,7 @@ No mutable site content JSON lives in Git (`src/data/` does not exist).
 
 ## Cross-Origin PR Preview Bridge
 
-Pull request builds run on isolated preview hosts (`pr-<num>-wadiara.yarden-zamir.com`) with no production `SiteDO` or cookies:
+Pull request builds run on isolated preview hosts (`pr-<num>-wadiara.yarden-zamir.com`, placed in the `Public apps` room via `previews: { suggest: { room: "Public apps" } }` in `kitshn.recipe.ts`) with no production `SiteDO` or cookies:
 
 - `astro.config.mjs` sets `PUBLIC_CMS_PREVIEW="1"` whenever `CMS_PREVIEW=1` or `GITHUB_EVENT_NAME=pull_request`; `src/lib/cmsConfig.ts` also enables `previewMode` on any `pr-<num>-*` hostname.
 - `src/lib/data.ts` builds the PR preview from live production content and rewrites `/_kitshn/uploads/...` to the production origin so images load cleanly.
@@ -26,7 +26,7 @@ Pull request builds run on isolated preview hosts (`pr-<num>-wadiara.yarden-zami
 
 Restores and modernizes the Green Tapestry (מרבד ירוק / النسيج الأخضر) brand:
 - **Palette:** Primary olive green `#678044`, deep olive arabesque header `#4E6530`, warm buttercup slogan bar `#F4EEA9`, warm sage-stone surface `#EFF2E8` / `#E2E5D8`, charcoal-olive ink `#33382E`, dark arabesque footer `#3F423B`, plus the 8 attraction categories' original badge colors.
-- **Original brand graphics in `public/images/`:** Circular trilingual crest logo, olive arabesque top pattern, charcoal arabesque footer pattern, illustrated Wadi Ara map, 6 panoramic `2000×487` hero banners, and the 8 original category icons.
+- **Static graphics & migrated legacy photos in `public/images/` (160 files):** Circular trilingual crest logo, olive arabesque top pattern, charcoal arabesque footer pattern, illustrated Wadi Ara map, 6 panoramic hero banners, 8 category icons, and content-hashed legacy place/event/partner/gallery photos. Newly uploaded photos live in R2 at `/_kitshn/uploads/<id>`.
 - **Typography:** `Alef` + `Heebo` for Hebrew, `Cairo` / `Noto Sans Arabic` for Arabic.
 
 ## Routes
@@ -43,7 +43,7 @@ Restores and modernizes the Green Tapestry (מרבד ירוק / النسيج ا�
 
 ## Stack & Performance
 
-- Astro `^7.5.2`, Vite 8, Tailwind CSS `^4.3.5`, TypeScript `^7.1.2` + `@astrojs/ts-content-mapper`, `kitshn-cms` pinned to `#8836fe7843a0c3d462361053dc509da44ccd99c9` (`css-what` override `^8.1.0` for 0 `npm audit` vulnerabilities).
+- Astro `^7.5.2`, Vite 8, Tailwind CSS `^4.3.5`, TypeScript `^7.1.2` + `@astrojs/ts-content-mapper`, `kitshn-cms` pinned to `#6db41c15f148db1bed468ad6cf3d34e9dc16d372` (`css-what` override `^8.1.0` for 0 `npm audit` vulnerabilities).
 - `kitshn-cms` authoritative mode (`authoritative: true`, `storage: { kind: "collection", collection: "cms" }`, `drafts`, `trustedPreviewOrigins`, `productionAdminUrl`, `previewMode`), SWR `sessionStorage` cache for live overrides (bypassed on `?draft=` and `previewMode`), lazy browser HEIC→WebP upload conversion, discreet footer login (`כניסת מנהל` / `دخول الإدارة`).
 - Navigation performance: Astro hover `prefetch`, Chrome Speculation Rules prerendering, LCP hero image preload, and deterministic `/sw.js` Service Worker (`VERSION` = git commit SHA + `cmsBuildMeta.manifestRevision`) strictly bypassing `/_kitshn/*`, `/admin/*`, `?draft=*`, and all query-string HTML requests (and skipped in `previewMode`).
 
@@ -53,6 +53,6 @@ Restores and modernizes the Green Tapestry (מרבד ירוק / النسيج ا�
 - `src/lib/data.ts` — Build-time loader using `fetchLiveCmsContent` (or `CMS_FIXTURE_FILE` / `.cms-cache.json`) and exporting typed data plus `cmsBuildMeta`.
 - `src/lib/types.ts`, `content.ts`, `i18n.ts`, `speed.ts`, `icons.ts` — Shared build + browser helpers.
 - `src/views/*.astro`, `src/components/*.astro` — Page views and components rendered for `he` and `ar` by `src/pages/` and `src/pages/ar/`.
-- `src/scripts/cmsBoot.ts`, `cmsRender.ts`, `adminStudio.ts`, `directory.ts`, `newItemPage.ts`, `contactForm.ts`, `nav.ts` — Client hydration, live `postMessage` preview rendering, directory filtering (preserving `?draft=`), 404 new-item mounting and Studio entrypoint.
+- `src/scripts/cmsBoot.ts`, `cmsRender.ts`, `adminStudio.ts`, `directory.ts`, `newItemPage.ts`, `contactForm.ts`, `nav.ts`, `strings.ts` — Client hydration, live `postMessage` preview rendering, directory filtering (preserving `?draft=`), 404 new-item mounting, Studio entrypoint and serialized page strings.
 - `src/pages/sw.js.ts` + `build-version.mjs` — Deterministic Service Worker generator.
 - `scripts/cms.mjs` — Zero-dependency CLI for `export`, `list-drafts`, `pull-cache`, `draft-set` and `submit`.

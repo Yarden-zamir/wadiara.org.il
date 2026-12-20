@@ -1,6 +1,6 @@
 /**
- * Navigation speedups: the Speculation Rules that prerender public pages on hover, and the service worker's precache
- * list. Nothing here touches /admin/ or /_kitshn/: the Studio, sign-in and the Active Site API always go to the network.
+ * Navigation speedups: the Speculation Rules that prerender public pages on hover.
+ * Nothing here touches /admin/ or /_kitshn/: the Studio, sign-in and the Active Site API always go to the network.
  */
 
 const notSpeculated = [
@@ -18,5 +18,3 @@ export const speculationRules = JSON.stringify({
   prerender: [{ source: "document", where: { and: [{ href_matches: "/*" }, ...notSpeculated] }, eagerness: "moderate" }],
   prefetch: [{ source: "document", where: { and: [{ href_matches: "/*" }, ...notSpeculated] }, eagerness: "conservative" }],
 });
-
-export const isAdminPath = (path: string): boolean => path === "/admin" || path.startsWith("/admin/");

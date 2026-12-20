@@ -16,11 +16,21 @@ interface Props {
   class?: string;
   /** Make the first photo span two columns and rows (a detail page's lead photo). */
   feature?: boolean;
+  /** Recompute column classes and feature span from live photo count in `renderPhotos`. */
+  adaptive?: boolean;
 }
 
-const { photos, cmsRef, group, context, lang, class: className = "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4", feature = false } = Astro.props;
+const {
+  photos,
+  cmsRef,
+  group,
+  context,
+  lang,
+  class: className = "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4",
+  feature = false,
+  adaptive = false,
+} = Astro.props;
 const s = t(lang);
-const sample: ImageAsset = { src: "data:,", alt: "" };
 ---
 
 <ul
@@ -30,6 +40,8 @@ const sample: ImageAsset = { src: "data:,", alt: "" };
   data-gallery="photos"
   data-lightbox-group={group}
   data-context={context}
+  data-open-photo={s.openPhoto}
+  data-adaptive-grid={adaptive ? "" : undefined}
 >
   {
     photos.map((photo, i) => (

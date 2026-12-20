@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHeader from "../components/PageHeader.astro";
-import { excerpt, pages } from "../lib/data";
+import { excerpt, pages, titledText } from "../lib/data";
 import type { Lang } from "../lib/types";
 
 interface Props {
@@ -9,14 +9,24 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const text = pages.accessibility[lang];
+const he = lang === "he";
+const text = titledText(pages.accessibility, lang);
 ---
 
 <BaseLayout lang={lang} title={text.title} description={excerpt(text.paragraphs, 170)}>
-  <PageHeader lang={lang} title={text.title} titleRef={`pages:accessibility.${lang}.title`} />
+  <PageHeader
+    lang={lang}
+    title={text.title}
+    titleRef={`pages:accessibility.${lang}.title`}
+    titleFallbackRef={he ? undefined : "pages:accessibility.he.title"}
+  />
   <section class="container-site py-10 sm:py-12">
     <div class="card max-w-3xl p-6 sm:p-8">
-      <div class="prose-wadi" data-cms-paragraphs={`pages:accessibility.${lang}.paragraphs`}>
+      <div
+        class="prose-wadi"
+        data-cms-paragraphs={`pages:accessibility.${lang}.paragraphs`}
+        data-cms-fallback={he ? undefined : "pages:accessibility.he.paragraphs"}
+      >
         {text.paragraphs.map((p) => <p>{p}</p>)}
       </div>
     </div>
