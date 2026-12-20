@@ -10,7 +10,7 @@ export default defineApp(({ zones }) =>
     output: "dist",
     hostname: zones.includes("wadiara.org.il") ? ["wadiara", "wadiara.org.il"] : "wadiara",
     suggest: { room: "Public apps" },
-    previews: true,
+    previews: { suggest: { room: "Public apps" } },
     spa: { fallback: "404.html" },
     uploads: {
       enabled: true,
