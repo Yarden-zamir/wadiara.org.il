@@ -25,11 +25,19 @@ export function initDirectory(s: ClientStrings): () => void {
     const chips = getChips();
     if (category && !chips.some((chip) => chip.dataset.filter === category)) category = "";
     const terms = searchText(input?.value ?? "").split(" ").filter(Boolean);
+    const matchesTerm = (text: string, term: string): boolean => {
+      if (text.includes(term)) return true;
+      if (/^[\d+\-().]+$/.test(term)) {
+        const digits = term.replace(/\D+/g, "");
+        if (digits.length >= 4 && text.includes(digits)) return true;
+      }
+      return false;
+    };
     const cards = [...grid.querySelectorAll<HTMLElement>("[data-place]")];
     let shown = 0;
     for (const card of cards) {
       const text = card.dataset.search ?? searchText(card.textContent ?? "");
-      const visible = (!category || card.dataset.category === category) && terms.every((term) => text.includes(term));
+      const visible = (!category || card.dataset.category === category) && terms.every((term) => matchesTerm(text, term));
       card.hidden = !visible;
       if (visible) shown++;
     }

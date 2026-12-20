@@ -1,10 +1,8 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import Icon from "../components/Icon.astro";
-import PageHeader from "../components/PageHeader.astro";
-import PlaceGrid from "../components/PlaceGrid.astro";
-import { businessesFor, categories, categoryDescription, categoryHref, categoryIcon, categoryName, inkOn, safeColor } from "../lib/data";
-import { localePath, t } from "../lib/i18n";
+import CategoryBody from "./CategoryBody.astro";
+import { businessesFor, categoryDescription, categoryName } from "../lib/data";
+import { t } from "../lib/i18n";
 import type { Category, Lang } from "../lib/types";
 
 interface Props {
@@ -14,93 +12,11 @@ interface Props {
 
 const { lang, category } = Astro.props;
 const s = t(lang);
-const color = safeColor(category.color);
-const ink = inkOn(color);
 const name = categoryName(category, lang);
 const description = categoryDescription(category, lang);
 const places = businessesFor(lang).filter((b) => b.category === category.slug);
-const icon = categoryIcon(category);
-const ref = `categories:items[slug=${category.slug}]`;
-const others = categories.filter((c) => c.slug !== category.slug);
 ---
 
 <BaseLayout lang={lang} title={name} description={description || s.attractionsLead} image={places.find((p) => p.photos[0])?.photos[0]?.src}>
-  <PageHeader
-    lang={lang}
-    title={name}
-    titleRef={`${ref}.${lang}.name`}
-    titleFallbackRef={lang === "ar" ? `${ref}.he.name` : undefined}
-    lead={description}
-    leadRef={`${ref}.${lang}.description`}
-    leadFallbackRef={lang === "ar" ? `${ref}.he.description` : undefined}
-    trail={[{ label: s.nav.attractions, href: localePath("/attractions/", lang) }]}
-    color={color}
-    ink={ink}
-    categorySlug={category.slug}
-  >
-    <img
-      slot="icon"
-      src={icon?.src ?? "data:,"}
-      alt=""
-      width="74"
-      height="74"
-      class="size-16 shrink-0 rounded-full shadow-[0_6px_18px_rgb(0_0_0/0.3)] ring-4 ring-white/80 sm:size-24"
-      decoding="async"
-      hidden={!icon}
-      data-category-icon
-    />
-  </PageHeader>
-
-  <section class="container-site py-8 sm:py-10">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <p
-        class="text-[1rem] font-bold text-ink-soft"
-        data-count-for={category.slug}
-        data-count-one={s.places(1)}
-        data-count-many={s.places(999).replace("999", "{n}")}
-      >
-        {s.places(places.length)}
-      </p>
-      <a href={localePath("/attractions/", lang)} class="inline-flex items-center gap-1.5 font-bold text-olive-deep hover:underline">
-        <Icon name="search" class="size-4.5" />
-        {s.allPlaces}
-      </a>
-    </div>
-    <div class="mt-5">
-      <PlaceGrid places={places} lang={lang} filter={{ category: category.slug }} eagerCount={3} />
-    </div>
-  </section>
-
-  <section class="border-t border-olive/10 bg-sage py-8">
-    <div class="container-site">
-      <h2 class="text-[1.1rem] font-bold text-ink">{s.attractionsTitle}</h2>
-      <ul
-        class="mt-4 flex flex-wrap gap-2"
-        role="list"
-        data-cms-list="categories:items"
-        data-cms-renderer="categoryChips"
-        data-lang={lang}
-        data-exclude={category.slug}
-      >
-        {
-          others.map((c) => (
-            <li>
-              <a href={categoryHref(lang, c.slug)} class="chip" data-slot="link">
-                <span class="size-2.5 rounded-full" style={`background:${safeColor(c.color)}`} aria-hidden="true" data-slot="dot" />
-                <span data-slot="name">{categoryName(c, lang)}</span>
-              </a>
-            </li>
-          ))
-        }
-        <template data-tpl>
-          <li>
-            <a href="#" class="chip" data-slot="link">
-              <span class="size-2.5 rounded-full" aria-hidden="true" data-slot="dot" />
-              <span data-slot="name"></span>
-            </a>
-          </li>
-        </template>
-      </ul>
-    </div>
-  </section>
+  <CategoryBody lang={lang} category={category} cmsRef={`categories:items[slug=${category.slug}]`} />
 </BaseLayout>

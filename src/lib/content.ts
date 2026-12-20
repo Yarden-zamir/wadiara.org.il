@@ -3,12 +3,14 @@
  * files, so edited content in the browser follows the same rules as the built-in content at build time.
  */
 import { localePath } from "./i18n";
-import type { Business, Category, ImageAsset, Lang, Org, TitledText, Upcoming, WadiEvent } from "./types";
+import type { Business, Category, ImageAsset, Lang, MaybeLocalized, Org, TitledText, Upcoming, WadiEvent } from "./types";
 
 /** Safe URL path segment for places, categories and events (matches `newItemPage.ts`). */
 export const SAFE_SLUG = /^[\p{L}\p{N}_-]+$/u;
 /** Canonical ASCII slug format recommended for new items. */
 export const ASCII_SLUG = /^[a-z0-9][a-z0-9-]*$/;
+/** Matches kitshn PR preview hostnames such as `pr-42-wadiara.*` or `wadiara-pr-42.*`. */
+export const PREVIEW_HOST_RE = /(?:^|-)pr-\d+(?:-|\.)/;
 
 export const isSafeSlug = (value: unknown): value is string => typeof value === "string" && SAFE_SLUG.test(value);
 
@@ -35,83 +37,116 @@ export function visibleEvents(list: readonly WadiEvent[], lang: Lang): WadiEvent
   return list.filter((e) => e && isSafeSlug(e.slug) && (lang === "ar" || !e.arOnly));
 }
 
-/** The text of a place in `lang`, falling back field-by-field to Hebrew where Arabic is empty. */
+/** Resolves a `{ he, ar }` field (with sibling-locale fallback) or a legacy plain string. */
+export function localizedText(value: MaybeLocalized | undefined | null, lang: Lang): string {
+  if (typeof value === "string") return value.trim();
+  if (!value || typeof value !== "object") return "";
+  const other: Lang = lang === "he" ? "ar" : "he";
+  return value[lang]?.trim() || value[other]?.trim() || "";
+}
+
+/** The text of a place in `lang`, falling back field-by-field to the other locale where empty. */
 export function bizText(b: Business, lang: Lang): { name: string; paragraphs: string[] } {
+  const other: Lang = lang === "he" ? "ar" : "he";
   const own = b?.[lang];
+  const fallback = b?.[other];
   const ownParas = nonEmptyParagraphs(own?.paragraphs);
   return {
-    name: own?.name?.trim() || b?.he?.name?.trim() || "",
-    paragraphs: ownParas.length ? ownParas : nonEmptyParagraphs(b?.he?.paragraphs),
+    name: own?.name?.trim() || fallback?.name?.trim() || "",
+    paragraphs: ownParas.length ? ownParas : nonEmptyParagraphs(fallback?.paragraphs),
   };
 }
 
 export function bizAddress(b: Business, lang: Lang): string {
-  return (b?.address?.[lang]?.trim() || b?.address?.he?.trim() || "");
+  return localizedText(b?.address, lang);
 }
 
 export function bizHours(b: Business, lang: Lang): string {
-  return (b?.hours?.[lang]?.trim() || b?.hours?.he?.trim() || "");
+  return localizedText(b?.hours, lang);
 }
 
-/** The text of an event in `lang`, falling back field-by-field to Hebrew where Arabic is empty. */
+/** The text of an event in `lang`, falling back field-by-field to the other locale where empty. */
 export function eventText(e: WadiEvent, lang: Lang): { title: string; paragraphs: string[] } {
+  const other: Lang = lang === "he" ? "ar" : "he";
   const own = e?.[lang];
+  const fallback = e?.[other];
   const ownParas = nonEmptyParagraphs(own?.paragraphs);
   return {
-    title: own?.title?.trim() || e?.he?.title?.trim() || "",
-    paragraphs: ownParas.length ? ownParas : nonEmptyParagraphs(e?.he?.paragraphs),
+    title: own?.title?.trim() || fallback?.title?.trim() || "",
+    paragraphs: ownParas.length ? ownParas : nonEmptyParagraphs(fallback?.paragraphs),
   };
+}
+
+export function eventDate(e: WadiEvent, lang: Lang): string {
+  return localizedText(e?.date, lang);
+}
+
+export function eventPrice(e: WadiEvent, lang: Lang): string {
+  return localizedText(e?.price, lang);
 }
 
 export function eventLocation(e: WadiEvent, lang: Lang): string {
-  return (e?.location?.[lang]?.trim() || e?.location?.he?.trim() || "");
+  return localizedText(e?.location, lang);
 }
 
-/** Organization text in `lang`, falling back field-by-field to Hebrew where Arabic is empty. */
+/** Organization text in `lang`, falling back field-by-field to the other locale where empty. */
 export function orgText(org: Org, lang: Lang): { name: string; location: string; paragraphs: string[] } {
+  const other: Lang = lang === "he" ? "ar" : "he";
   const own = org?.[lang];
+  const fallback = org?.[other];
   const ownParas = nonEmptyParagraphs(own?.paragraphs);
   return {
-    name: own?.name?.trim() || org?.he?.name?.trim() || "",
-    location: own?.location?.trim() || org?.he?.location?.trim() || "",
-    paragraphs: ownParas.length ? ownParas : nonEmptyParagraphs(org?.he?.paragraphs),
+    name: own?.name?.trim() || fallback?.name?.trim() || "",
+    location: own?.location?.trim() || fallback?.location?.trim() || "",
+    paragraphs: ownParas.length ? ownParas : nonEmptyParagraphs(fallback?.paragraphs),
   };
 }
 
-/** Upcoming item text in `lang`, falling back field-by-field to Hebrew where Arabic is empty. */
+/** Upcoming item text in `lang`, falling back field-by-field to the other locale where empty. */
 export function upcomingText(entry: Upcoming, lang: Lang): { title: string; text: string } {
+  const other: Lang = lang === "he" ? "ar" : "he";
   const own = entry?.[lang];
+  const fallback = entry?.[other];
   return {
-    title: own?.title?.trim() || entry?.he?.title?.trim() || "",
-    text: own?.text?.trim() || entry?.he?.text?.trim() || "",
+    title: own?.title?.trim() || fallback?.title?.trim() || "",
+    text: own?.text?.trim() || fallback?.text?.trim() || "",
   };
 }
 
-/** Titled page copy (`about`, `ramadan`, `accessibility`) with field-by-field Arabic-to-Hebrew fallback. */
+/** Titled page copy (`about`, `ramadan`, `accessibility`) with field-by-field sibling fallback. */
 export function titledText(page: { he?: TitledText; ar?: TitledText } | undefined, lang: Lang): TitledText {
+  const other: Lang = lang === "he" ? "ar" : "he";
   const own = page?.[lang];
+  const fallback = page?.[other];
   const ownParas = nonEmptyParagraphs(own?.paragraphs);
   return {
-    title: own?.title?.trim() || page?.he?.title?.trim() || "",
-    paragraphs: ownParas.length ? ownParas : nonEmptyParagraphs(page?.he?.paragraphs),
+    title: own?.title?.trim() || fallback?.title?.trim() || "",
+    paragraphs: ownParas.length ? ownParas : nonEmptyParagraphs(fallback?.paragraphs),
   };
 }
 
-/** Events overview title + intro with field-by-field Arabic-to-Hebrew fallback. */
+/** Events overview title + intro with field-by-field sibling fallback. */
 export function eventsPageText(
   page: { he?: { title?: string; intro?: string }; ar?: { title?: string; intro?: string } } | undefined,
   lang: Lang,
 ): { title: string; intro: string } {
+  const other: Lang = lang === "he" ? "ar" : "he";
   const own = page?.[lang];
+  const fallback = page?.[other];
   return {
-    title: own?.title?.trim() || page?.he?.title?.trim() || "",
-    intro: own?.intro?.trim() || page?.he?.intro?.trim() || "",
+    title: own?.title?.trim() || fallback?.title?.trim() || "",
+    intro: own?.intro?.trim() || fallback?.intro?.trim() || "",
   };
 }
 
-export const categoryName = (c: Category | undefined, lang: Lang): string => c?.[lang]?.name?.trim() || c?.he?.name?.trim() || "";
-export const categoryDescription = (c: Category | undefined, lang: Lang): string =>
-  c?.[lang]?.description?.trim() || c?.he?.description?.trim() || "";
+export const categoryName = (c: Category | undefined, lang: Lang): string => {
+  const other: Lang = lang === "he" ? "ar" : "he";
+  return c?.[lang]?.name?.trim() || c?.[other]?.name?.trim() || "";
+};
+export const categoryDescription = (c: Category | undefined, lang: Lang): string => {
+  const other: Lang = lang === "he" ? "ar" : "he";
+  return c?.[lang]?.description?.trim() || c?.[other]?.description?.trim() || "";
+};
 
 /** Resolves a category's icon, skipping empty `{ src: "" }` values left when `bigIcon` is cleared in the Studio. */
 export function categoryIcon(c: Category | undefined): ImageAsset | null {
@@ -266,21 +301,29 @@ export function proseBlocks(paragraphs: readonly string[]): ProseBlock[] {
   return blocks;
 }
 
-/** Lowercased text a directory search matches against. */
+/** Lowercased, diacritic- and Arabic-normalized text a directory search matches against. */
 export function searchText(...parts: (string | undefined)[]): string {
   return parts
     .filter(Boolean)
     .join(" ")
     .toLowerCase()
-    .replace(/[\u0591-\u05C7\u064B-\u065F"'׳״`’]/g, "")
-    .replace(/\s+/g, " ");
+    .replace(/[\u0591-\u05C7\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640"'׳״`’]/g, "")
+    .replace(/[إأآٱ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
-/** Full searchable text of a place card across both Hebrew and Arabic names, addresses and all paragraphs. */
+/** Full searchable text of a place card across Hebrew and Arabic names, addresses, phones and all paragraphs. */
 export function placeSearchText(place: Business, category: Category | undefined, lang: Lang): string {
   const { name, paragraphs } = bizText(place, lang);
   const address = bizAddress(place, lang);
   const catName = categoryName(category, lang);
+  const rawPhone = place.phone ?? "";
+  const phoneDigits = rawPhone.replace(/\D+/g, "");
+  const perPhoneDigits = phoneLinks(rawPhone).map((p) => p.display.replace(/\D+/g, ""));
+  const waDigits = (place.whatsapp ?? "").replace(/\D+/g, "");
   return searchText(
     name,
     place.he?.name,
@@ -291,6 +334,11 @@ export function placeSearchText(place: Business, category: Category | undefined,
     catName,
     category?.he?.name,
     category?.ar?.name,
+    rawPhone,
+    phoneDigits,
+    ...perPhoneDigits,
+    place.whatsapp,
+    waDigits,
     ...paragraphs,
   );
 }

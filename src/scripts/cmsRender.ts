@@ -15,8 +15,10 @@ import {
   categoryIcon,
   categoryName,
   emailList,
+  eventDate,
   eventHref,
   eventLocation,
+  eventPrice,
   eventText,
   excerpt,
   inkOn,
@@ -500,9 +502,9 @@ function renderEventMeta(el: Element, value: unknown, ctx: HydrateContext): void
   if (!event || typeof event !== "object") return;
   const lang = langOf(el);
   const { title } = eventText(event, lang);
-  const date = (event.date ?? "").trim();
+  const date = eventDate(event, lang);
   const location = eventLocation(event, lang);
-  const price = (event.price ?? "").trim();
+  const price = eventPrice(event, lang);
   const regHref = websiteHref(event.registrationUrl);
 
   setText(el, "date", date);
@@ -549,7 +551,12 @@ function renderEvents(el: Element, value: unknown): void {
     if (photo) {
       setImage(img, photo, photoAlt(photo, title));
       slot(item, "placeholder")?.remove();
-    } else img?.remove();
+    } else {
+      img?.remove();
+      const isRamadan = event.kind === "ramadan";
+      setHidden(item, "icon-moon", !isRamadan);
+      setHidden(item, "icon-calendar", isRamadan);
+    }
     setText(item, "badge", kindLabels[event.kind] ?? "");
     setText(item, "title", title);
     setText(item, "excerpt", excerpt(paragraphs, 130));
@@ -723,11 +730,11 @@ export function onHydrate(raw: Record<string, unknown>, ctx: OnHydrateContext): 
       Boolean(el.dataset.cmsFallback) || el.dataset.cmsDefault !== undefined || el.hasAttribute("data-hide-if-empty");
     if (!needsCheck) continue;
     const rawVal = resolveRef(raw, ref);
-    if (rawVal === undefined) continue;
+    const fbVal = el.dataset.cmsFallback ? resolveRef(raw, el.dataset.cmsFallback) : undefined;
+    if (rawVal === undefined && fbVal === undefined) continue;
     let resolved = typeof rawVal === "string" || typeof rawVal === "number" ? String(rawVal).trim() : "";
-    if (!resolved && el.dataset.cmsFallback) {
-      const fb = resolveRef(raw, el.dataset.cmsFallback);
-      if (typeof fb === "string" || typeof fb === "number") resolved = String(fb).trim();
+    if (!resolved && (typeof fbVal === "string" || typeof fbVal === "number")) {
+      resolved = String(fbVal).trim();
     }
     if (!resolved && el.dataset.cmsDefault !== undefined) {
       resolved = el.dataset.cmsDefault;

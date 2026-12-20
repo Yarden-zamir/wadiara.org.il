@@ -16,7 +16,7 @@ Site copy, directory listings, events and uploaded photos live in kitshn `SiteDO
 - **Versioned public drafts (`cms_drafts`):** Stage edits without changing the live site and share `/?draft=<slug>` (and `/ar/?draft=<slug>`) with anyone. Promote reviewed drafts atomically to live `cms` from the Draft Banner or Studio with conflict protection.
 - **Agent submissions (`cms_submissions`):** External tools or agents propose section updates into `cms_submissions`. Owners review and apply or dismiss them in `/admin/#drafts`.
 - **Cross-origin PR redesign previews:** Pull requests build with `CMS_PREVIEW=1`, rendering live production content with rewritten production upload URLs and `previewMode: true`. Standalone visits show a quiet banner linking to `https://wadiara.yarden-zamir.com/admin/`. Attaching the PR preview URL to a draft lets the production Studio drive the PR preview inside a live cross-origin `<iframe>` over `postMessage`.
-- **New places and events:** Items added in the Studio appear immediately at `/attractions/<category>/<slug>/` and `/events/<slug>/` (plus `/ar/` twins) through `404.html`, and receive static pages on the next build.
+- **New categories, places and events:** Items added in the Studio appear immediately at `/attractions/<category>/`, `/attractions/<category>/<slug>/` and `/events/<slug>/` (plus `/ar/` twins) through `404.html`, and receive static pages on the next build.
 
 ## CLI helper (`scripts/cms.mjs`)
 

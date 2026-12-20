@@ -1,8 +1,9 @@
 // /sw.js: the service worker that makes public pages open from the device. src/scripts/cmsBoot.ts registers it.
 //
-// It never answers for kitshn: requests to /_kitshn/ (login, logout, data, uploads, live), /admin, /sw.js, draft
-// previews (?draft=...), other origins, non-GET methods, ranges and event streams are bypassed directly, and any
-// query-string HTML request (such as directory ?q=/&cat=...) goes straight to the network without caching.
+// It never answers for kitshn or Cloudflare Access: requests to /_kitshn/ (login, logout, data, uploads, live),
+// /cdn-cgi/, /admin, /sw.js, draft previews (?draft=...), other origins, non-GET methods, ranges and event streams
+// are bypassed directly, and any query-string HTML request (such as directory ?q=/&cat=...) goes straight to the
+// network without caching.
 //
 // - /_astro/* (content-hashed bundles) and /images/* (content-hashed photos): cache first, in a cache that outlives
 //   deploys.
@@ -72,6 +73,8 @@ function worker(version: string, precache: readonly string[]): void {
     url.origin !== sw.location.origin ||
     url.pathname === "/_kitshn" ||
     url.pathname.startsWith("/_kitshn/") ||
+    url.pathname === "/cdn-cgi" ||
+    url.pathname.startsWith("/cdn-cgi/") ||
     url.pathname === "/admin" ||
     url.pathname.startsWith("/admin/") ||
     url.pathname === "/sw.js" ||

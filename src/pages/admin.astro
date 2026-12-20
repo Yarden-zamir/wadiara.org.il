@@ -2,7 +2,7 @@
 import "kitshn-cms/styles.css";
 import "../styles/global.css";
 import PrefetchGuard from "../components/PrefetchGuard.astro";
-import { site } from "../lib/data";
+import { brandName, site } from "../lib/data";
 ---
 
 <!doctype html>
@@ -11,18 +11,34 @@ import { site } from "../lib/data";
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
+    <script is:inline define:vars={{ arTitle: `إدارة الموقع | ${brandName("ar")}` }}>
+      try {
+        const param = new URLSearchParams(location.search).get("lang")?.trim().toLowerCase();
+        const ref = document.referrer ? new URL(document.referrer) : null;
+        const fromAr = Boolean(ref && ref.origin === location.origin && /^\/ar(\/|$)/.test(ref.pathname));
+        if (param === "ar" || (param !== "he" && fromAr)) {
+          document.documentElement.lang = "ar";
+          document.title = arTitle;
+        }
+      } catch {
+        // Ignore malformed referrer/query.
+      }
+    </script>
     <PrefetchGuard />
-    <title>ניהול האתר | {site.brand.nameHe}</title>
+    <title>ניהול האתר | {brandName("he")}</title>
     <meta name="theme-color" content="#4E6530" />
     <link rel="icon" type="image/png" href={site.brand.logo.src} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&display=swap" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Heebo:wght@400;500;700&display=swap"
+    />
   </head>
   <body class="min-h-dvh bg-sage-light">
     <!-- kitshn-cms mounts the Content Studio and the inquiries inbox here (src/scripts/adminStudio.ts). -->
     <main id="studio" class="min-h-dvh">
-      <noscript><p class="p-6 text-center">כדי לערוך את האתר יש להפעיל JavaScript.</p></noscript>
+      <noscript><p class="p-6 text-center">כדי לערוך את האתר יש להפעיל JavaScript. لتعديل الموقع يرجى تفعيل JavaScript.</p></noscript>
     </main>
     <script>
       import "../scripts/adminStudio";

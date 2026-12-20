@@ -242,6 +242,10 @@
 }
 
 /* Unlayered: these override kitshn-cms's own (unlayered) widget styles. */
+:lang(ar) .kcms-root,
+.kcms-root:lang(ar) {
+  --kcms-font: var(--font-arabic);
+}
 .hero {
   overflow: visible;
 }

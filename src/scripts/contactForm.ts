@@ -1,5 +1,5 @@
 import { loadKitshnSdk, submitCollectionRow } from "kitshn-cms/client";
-import { whatsappLink } from "../lib/content";
+import { PREVIEW_HOST_RE, whatsappLink } from "../lib/content";
 import type { ClientStrings } from "./strings";
 
 /** One row of the Active Site `inquiries` collection (see kitshn.recipe.ts). */
@@ -36,7 +36,7 @@ function messageText(data: Inquiry, s: ClientStrings): string {
 }
 
 const isPreviewHost = () =>
-  import.meta.env?.PUBLIC_CMS_PREVIEW === "1" || (typeof location !== "undefined" && /^pr-\d+-/.test(location.hostname));
+  import.meta.env?.PUBLIC_CMS_PREVIEW === "1" || (typeof location !== "undefined" && PREVIEW_HOST_RE.test(location.hostname));
 
 /** Wires every contact form on the page and returns a hook to re-sync WhatsApp fallback links after CMS hydration. */
 export function initInquiryForms(s: ClientStrings): () => void {

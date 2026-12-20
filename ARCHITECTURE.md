@@ -37,7 +37,7 @@ Restores and modernizes the Green Tapestry (מרבד ירוק / النسيج ا�
   - `/events/`, `/events/<slug>/` — Tours, Ramadan nights and festivals
   - `/ramadan/`, `/gallery/`, `/about/`, `/partners/`, `/municipalities/`, `/contact/`, `/accessibility/`
 - **Arabic (`/ar/`, RTL):** Full Arabic mirror of every public route. Hebrew lists items without `arOnly`; Arabic lists all items, falling back to Hebrew text where Arabic is empty.
-- **Fallback & CMS-added items:** `404.html` renders in Hebrew or Arabic by URL and dynamically mounts places or events added in `SiteDO` since the last build (`src/scripts/newItemPage.ts`).
+- **Fallback & CMS-added items:** `404.html` renders in Hebrew or Arabic by URL and dynamically mounts categories, places or events added in `SiteDO` since the last build (`src/scripts/newItemPage.ts`).
 - **Owner Studio:** `/admin/` (`noindex`) mounts `kitshn-cms` Content Studio, Drafts/Submissions manager, Settings and Inquiries inbox.
 - **Legacy redirects:** `public/_redirects` maps legacy WordPress Hebrew and Arabic URLs with `301`.
 

@@ -3,7 +3,7 @@ import { defineApp, site } from "kitshn";
 // Static Astro site on place-edge (Cloudflare R2 + SiteDO SQLite for authoritative CMS content, drafts, submissions and contact inquiries).
 // Anonymous visitors hold `view` through the Public apps Room: they read live content, view `?draft=<slug>` previews and submit contact inquiries.
 // Only signed-in Members with `control` can write `cms`, manage `cms_drafts` / `cms_submissions`, read/update inquiries and upload photos.
-// Missed addresses serve 404.html, which also renders businesses/events added in the CMS before the next build.
+// Missed addresses serve 404.html, which also renders categories/businesses/events added in the CMS before the next build.
 export default defineApp(({ zones }) =>
   site({
     build: "npm ci && npm run build",

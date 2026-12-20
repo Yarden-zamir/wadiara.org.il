@@ -53,7 +53,14 @@ const cards = [...events.map((event) => ({ event, template: false })), { event: 
               {(!photo || template) && (
                 <div class="pattern-header absolute inset-0 grid place-items-center" data-slot="placeholder">
                   <span class="grid size-16 place-items-center rounded-full bg-buttercup text-ink shadow-lg">
-                    <Icon name={event.kind === "ramadan" ? "moon" : "calendar"} class="size-8" />
+                    {template ? (
+                      <>
+                        <span data-slot="icon-calendar"><Icon name="calendar" class="size-8" /></span>
+                        <span data-slot="icon-moon" hidden><Icon name="moon" class="size-8" /></span>
+                      </>
+                    ) : (
+                      <Icon name={event.kind === "ramadan" ? "moon" : "calendar"} class="size-8" />
+                    )}
                   </span>
                 </div>
               )}

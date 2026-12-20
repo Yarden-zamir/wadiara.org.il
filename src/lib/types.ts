@@ -77,13 +77,16 @@ export interface Business {
 
 export type EventKind = "tour" | "ramadan" | "festival";
 
+/** A field stored as `{ he, ar }` (or a legacy plain string for backwards compatibility). */
+export type MaybeLocalized = string | { he?: string; ar?: string };
+
 export interface WadiEvent {
   slug: string;
   kind: EventKind;
   arOnly?: boolean;
-  date?: string;
+  date?: MaybeLocalized;
   location?: { he?: string; ar?: string };
-  price?: string;
+  price?: MaybeLocalized;
   registrationUrl?: string;
   photos: ImageAsset[];
   he: { title: string; paragraphs: string[] };

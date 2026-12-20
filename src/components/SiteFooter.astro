@@ -140,7 +140,7 @@ const year = new Date().getFullYear();
           {s.accessibility}
         </a>
         <div data-cms-auth-slot>
-          <a href="/admin/" class="kcms-auth-btn" rel="nofollow" data-astro-prefetch="false" data-no-prerender>{s.adminLogin}</a>
+          <a href={lang === "ar" ? "/admin/?lang=ar" : "/admin/"} class="kcms-auth-btn" rel="nofollow" data-astro-prefetch="false" data-no-prerender>{s.adminLogin}</a>
         </div>
       </div>
     </div>

@@ -5,7 +5,7 @@ import Icon from "../components/Icon.astro";
 import PageHeader, { type TrailItem } from "../components/PageHeader.astro";
 import PhotoGallery from "../components/PhotoGallery.astro";
 import Prose from "../components/Prose.astro";
-import { eventLocation, eventsFor, eventText, pages, pickText, site, sitePhoneHref, websiteHref, whatsappLink } from "../lib/data";
+import { eventDate, eventLocation, eventPrice, eventsFor, eventText, pages, pickText, site, sitePhoneHref, websiteHref, whatsappLink } from "../lib/data";
 import { localePath, t } from "../lib/i18n";
 import type { Lang, WadiEvent } from "../lib/types";
 
@@ -37,9 +37,9 @@ const more = template ? [] : eventsFor(lang).filter((e) => e.slug !== event.slug
 const waText = `${s.whatsappHello} ${title}`.trim();
 const phoneHref = sitePhoneHref(site.contact);
 const contactLead = pickText(he ? pages.contact?.leadHe : pages.contact?.leadAr, s.contactLead);
-const date = (event.date ?? "").trim();
+const date = eventDate(event, lang);
 const location = eventLocation(event, lang);
-const price = (event.price ?? "").trim();
+const price = eventPrice(event, lang);
 const hasMeta = Boolean(date || location || price);
 const regHref = websiteHref(event.registrationUrl);
 const show = (value: unknown) => template || Boolean(value);

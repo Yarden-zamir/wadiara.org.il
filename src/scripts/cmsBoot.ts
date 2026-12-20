@@ -16,7 +16,7 @@ import { pageLang, pageStrings } from "./strings";
 const lang = pageLang();
 const strings = pageStrings();
 
-// On the 404 page, a place or event added in the CMS takes the page over before the templates are collected.
+// On the 404 page, a category, place or event added in the CMS takes the page over before the templates are collected.
 const newItem = mountNewItemPage.prepare();
 
 /** The CMS configuration. Defaults are empty schema shapes (`createEmptyStore`); live content hydrates from SiteDO. */
@@ -27,8 +27,6 @@ async function loadConfig(): Promise<EditorConfig> {
     renderers,
     renderGallery,
     onHydrate,
-    // The footer login and owner button speak the page's language (the editor UI itself is Hebrew).
-    ...(lang === "ar" ? { strings: { he: { ownerLogin: "دخول الإدارة", editSite: "تحرير الموقع" } } } : {}),
   };
 }
 
@@ -79,7 +77,7 @@ whenActivated(() => {
   void (async () => {
     const config = await loadConfig();
     const runtime = await hydrateCms(config);
-    // A place or event added in the Studio: its address serves the 404 page until the next build.
+    // A category, place or event added in the Studio: its address serves the 404 page until the next build.
     if (newItem.mount(runtime.store)) {
       collectTemplates();
       runtime.apply(runtime.store, "load");

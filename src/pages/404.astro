@@ -1,16 +1,26 @@
 ---
 // kitshn serves this page for every address without a file (`spa.fallback` in kitshn.recipe.ts). It speaks Hebrew or
-// Arabic by the address. A place or event added in the CMS has no built page: on /attractions/<cat>/<slug>/ or
-// /events/<slug>/ (and their /ar/ twins), src/scripts/newItemPage.ts mounts one of the templates below with its refs.
+// Arabic by the address. A category, place or event added in the CMS has no built page: on /attractions/<cat>/,
+// /attractions/<cat>/<slug>/ or /events/<slug>/ (and their /ar/ twins), src/scripts/newItemPage.ts mounts one of the
+// templates below with its refs.
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Icon from "../components/Icon.astro";
+import CategoryBody from "../views/CategoryBody.astro";
 import EventBody from "../views/EventBody.astro";
 import PlaceBody from "../views/PlaceBody.astro";
 import { categoryHref, categoryName, mainCategories, safeColor } from "../lib/data";
 import { localePath, t } from "../lib/i18n";
-import type { Business, Lang, WadiEvent } from "../lib/types";
+import type { Business, Category, Lang, WadiEvent } from "../lib/types";
 
 const langs: Lang[] = ["he", "ar"];
+const sampleCategory: Category = {
+  slug: "@SLUG@",
+  color: "#678044",
+  icon: null,
+  bigIcon: null,
+  he: { name: "", description: "" },
+  ar: { name: "", description: "" },
+};
 const samplePlace: Business = {
   slug: "@SLUG@",
   category: "@CAT@",
@@ -78,6 +88,11 @@ const sampleEvent: WadiEvent = { slug: "@SLUG@", kind: "tour", photos: [], he: {
   {
     langs.map((lang) => (
       <>
+        <template data-new-page="category" data-lang={lang}>
+          <div lang={lang}>
+            <CategoryBody lang={lang} category={sampleCategory} cmsRef="@REF@" template />
+          </div>
+        </template>
         <template data-new-page="place" data-lang={lang}>
           <div lang={lang}>
             <PlaceBody lang={lang} place={samplePlace} category={undefined} cmsRef="@REF@" template />
