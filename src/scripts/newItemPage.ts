@@ -78,6 +78,8 @@ export const mountNewItemPage = {
     const target = notFound ? match(location.pathname) : null;
     let mounted = false;
     return {
+      /** True on 404.astro when the URL matches a category, place or event route that may exist in live SiteDO. */
+      active: Boolean(target),
       /** Mounts the category, place or event page the address names. Returns true when it did. */
       mount(store: CmsStore): boolean {
         if (mounted || !notFound || !target) return false;

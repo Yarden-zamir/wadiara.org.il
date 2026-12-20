@@ -9,7 +9,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { rewriteUploadUrls } from "kitshn-cms/drafts";
 import { fetchLiveCmsContent } from "kitshn-cms/fetch";
-import { mergeStore, type CmsStore } from "kitshn-cms/hydrate";
+import { mergeStore, normalizeManifest, type CmsManifest, type CmsStore } from "kitshn-cms/hydrate";
 import { CMS_LOCALES, defaults, sections, type CmsContent } from "./cmsConfig";
 import { visibleBusinesses, visibleEvents } from "./content";
 import type { Business, Category, Lang, Pages, Site, WadiEvent } from "./types";
@@ -23,7 +23,13 @@ const draftId = process.env.CMS_DRAFT_ID?.trim() || undefined;
 const fixtureFile = process.env.CMS_FIXTURE_FILE?.trim() || undefined;
 const offline = process.env.CMS_OFFLINE === "1";
 
-function loadFixtureFile(filePath: string): { content: CmsContent; manifestRevision: string | null } {
+interface LoadedBuildContent {
+  content: CmsContent;
+  manifest: CmsManifest | null;
+  manifestRevision: string | null;
+}
+
+function loadFixtureFile(filePath: string): LoadedBuildContent {
   const raw = JSON.parse(readFileSync(filePath, "utf8")) as Record<string, unknown>;
   const nestedCms = raw.cms && typeof raw.cms === "object" ? (raw.cms as Record<string, unknown>) : null;
   const source = (
@@ -43,10 +49,13 @@ function loadFixtureFile(filePath: string): { content: CmsContent; manifestRevis
       : typeof nestedCms?.manifestRevision === "string"
         ? nestedCms.manifestRevision
         : null;
-  return { content: merged as unknown as CmsContent, manifestRevision };
+  const rawManifest = raw.draft ? null : (raw.manifest ?? nestedCms?.manifest ?? null);
+  const normalized = rawManifest ? normalizeManifest(rawManifest) : null;
+  const manifest = normalized && Object.keys(normalized.sections).length > 0 ? normalized : null;
+  return { content: merged as unknown as CmsContent, manifest, manifestRevision };
 }
 
-async function loadBuildContent(): Promise<{ content: CmsContent; manifestRevision: string | null }> {
+async function loadBuildContent(): Promise<LoadedBuildContent> {
   if (fixtureFile) {
     return loadFixtureFile(resolve(fixtureFile));
   }
@@ -72,8 +81,10 @@ async function loadBuildContent(): Promise<{ content: CmsContent; manifestRevisi
   if (fetched.manifestRevision === null) {
     throw new Error(`Live CMS manifest not found at ${siteOrigin}/_kitshn/data/cms/manifest. Check CMS_ORIGIN or seed SiteDO first.`);
   }
+  const manifest = !draftId && Object.keys(fetched.manifest.sections).length > 0 ? fetched.manifest : null;
   return {
     content: fetched.content as unknown as CmsContent,
+    manifest,
     manifestRevision: fetched.manifestRevision,
   };
 }
@@ -82,6 +93,7 @@ const loaded = await loadBuildContent();
 
 /** Metadata about the authoritative CMS snapshot used for this build. */
 export const cmsBuildMeta = {
+  manifest: loaded.manifest,
   manifestRevision: loaded.manifestRevision,
   isPreview,
 } as const;

@@ -1,10 +1,11 @@
 ---
-import "kitshn-cms/styles.css";
+import "kitshn-cms/widgets.css";
 import "../styles/global.css";
+import { sanitizeUrl } from "kitshn-cms/hydrate";
 import PrefetchGuard from "../components/PrefetchGuard.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
-import { brandName, pages, site, sitePhoneHref, tagline } from "../lib/data";
+import { brandName, cmsBuildMeta, pages, site, sitePhoneHref, tagline } from "../lib/data";
 import { basePath, clientStrings, counterpartPath, t } from "../lib/i18n";
 import { speculationRules } from "../lib/speed";
 import type { Lang } from "../lib/types";
@@ -41,6 +42,20 @@ const twins = Astro.props.twins ?? { he: counterpartPath(path, "he"), ar: counte
 const ogImage = new URL(image ?? pages.home.slides[0]?.src ?? site.brand.logo.src, origin).href;
 const isHome = basePath(path) === "/";
 const phoneHref = sitePhoneHref(site.contact);
+const builtManifestJson =
+  !isPreviewBuild && cmsBuildMeta.manifest?.sections && Object.keys(cmsBuildMeta.manifest.sections).length > 0
+    ? JSON.stringify(cmsBuildMeta.manifest)
+    : null;
+const googleFontsHref =
+  "https://fonts.googleapis.com/css2?family=Alef:wght@400;700&family=Cairo:wght@400;600;700;800&family=Heebo:wght@400;500;700;800&display=swap";
+const headerPattern = sanitizeUrl(site.brand.headerPattern?.src ?? "");
+const footerPattern = sanitizeUrl(site.brand.footerPattern?.src ?? "");
+const brandPatternStyle = [
+  headerPattern ? `--header-pattern:url(${JSON.stringify(headerPattern)})` : "",
+  footerPattern ? `--footer-pattern:url(${JSON.stringify(footerPattern)})` : "",
+]
+  .filter(Boolean)
+  .join(";");
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "TouristInformationCenter",
@@ -62,7 +77,7 @@ const jsonLd = {
 ---
 
 <!doctype html>
-<html lang={lang} dir="rtl">
+<html lang={lang} dir="rtl" style={brandPatternStyle || undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -94,6 +109,7 @@ const jsonLd = {
       )
     }
     <meta name="theme-color" content="#4E6530" />
+    {builtManifestJson && <meta name="kcms-built-manifest" content={builtManifestJson} />}
     <link rel="icon" type="image/png" href={site.brand.logo.src} />
     <link rel="apple-touch-icon" href={site.brand.logo.src} />
     <meta property="og:type" content="website" />
@@ -108,10 +124,9 @@ const jsonLd = {
     {preloadImage && <link rel="preload" as="image" href={preloadImage} fetchpriority="high" />}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Alef:wght@400;700&family=Cairo:wght@400;600;700;800&family=Heebo:wght@400;500;700;800&display=swap"
-    />
+    <link rel="preload" as="style" href={googleFontsHref} />
+    <link rel="stylesheet" href={googleFontsHref} media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href={googleFontsHref} /></noscript>
     <script type="speculationrules" is:inline set:html={speculationRules} />
     {isHome && !noindex && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>

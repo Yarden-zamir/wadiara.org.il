@@ -162,11 +162,30 @@ function renderSlides(el: Element, photos: ImageAsset[]): void {
     const figure = clone(el);
     if (!figure) return null;
     figure.classList.toggle("is-active", i === 0);
+    figure.setAttribute("aria-label", `${i + 1} / ${photos.length}`);
     const img = figure.querySelector("img");
-    setImage(img, photo);
-    if (img && i === 0) {
-      img.setAttribute("loading", "eager");
-      img.setAttribute("fetchpriority", "high");
+    if (img) {
+      if (i === 0) {
+        img.removeAttribute("data-src");
+        setImage(img, photo);
+        img.setAttribute("loading", "eager");
+        img.setAttribute("fetchpriority", "high");
+        img.setAttribute("decoding", "sync");
+      } else {
+        img.removeAttribute("src");
+        img.removeAttribute("fetchpriority");
+        const safeSrc = sanitizeUrl(photo?.src ?? "");
+        if (safeSrc) img.setAttribute("data-src", safeSrc);
+        else img.removeAttribute("data-src");
+        img.setAttribute("alt", photo?.alt ?? "");
+        for (const dim of ["width", "height"] as const) {
+          const n = photo?.[dim];
+          if (typeof n === "number" && n > 0) img.setAttribute(dim, String(n));
+          else img.removeAttribute(dim);
+        }
+        img.setAttribute("loading", "lazy");
+        img.setAttribute("decoding", "async");
+      }
     }
     return figure;
   });

@@ -239,6 +239,37 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
+
+  /* Quiet footer owner login link (matches kitshn-cms/styles.css so public pages skip Studio CSS). */
+  .kcms-auth-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    margin: 0;
+    padding: 4px 6px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 0.8em;
+    letter-spacing: 0.01em;
+    opacity: 0.5;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .kcms-auth-btn:hover,
+  .kcms-auth-btn:focus-visible {
+    opacity: 0.95;
+  }
+  .kcms-auth-btn:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+  .kcms-auth-btn.is-owner {
+    opacity: 0.8;
+  }
 }
 
 /* Unlayered: these override kitshn-cms's own (unlayered) widget styles. */

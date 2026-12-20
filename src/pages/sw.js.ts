@@ -65,7 +65,7 @@ function worker(version: string, precache: readonly string[]): void {
   const PAGES = `wadiara-pages-${version}`;
   const ASSETS = "wadiara-assets-v1";
   const MAX_ASSETS = 400;
-  const BATCH = 2;
+  const BATCH = 1;
 
   const isAsset = (path: string) => path.startsWith("/_astro/") || path.startsWith("/images/");
   const bypass = (request: Request, url: URL) =>
