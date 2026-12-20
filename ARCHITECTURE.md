@@ -1,39 +1,58 @@
 # Architecture — wadiara.org.il (מרבד ירוק — ואדי עארה)
 
-Static bilingual RTL (Hebrew default at `/`, Arabic at `/ar/`) Astro 7 site deployed as a kitshn Active Site, powered by the shared `kitshn-cms` core and editor (`Yarden-zamir/kitshn-cms`).
+Static bilingual RTL (Hebrew default at `/`, Arabic at `/ar/`) Astro 7 site deployed as a kitshn Active Site, powered by [kitshn-cms](https://github.com/Yarden-zamir/kitshn-cms) with `SiteDO` + R2 as the single authoritative source of truth.
 
-## Visual Identity (Restored & Modernized)
-The original WordPress child theme broke after a parent theme update (stacked slides, duplicated menu bullets, blank category strip, broken map embed, broken `/ar/` homepage). This rebuild restores the authentic Green Tapestry (מרבד ירוק / النسيج الأخضر) brand and elevates it cleanly for modern desktop and mobile:
-- **Palette:** Primary olive green `#678044`, deep olive arabesque header `#4E6530`, warm buttercup slogan bar `#F4EEA9`, warm sage-stone surface `#EFF2E8` / `#E2E5D8`, charcoal-olive ink `#33382E`, dark arabesque footer `#3F423B`, plus each of the 8 attraction categories' original badge colors.
-- **Original brand graphics preserved locally:** Circular trilingual crest logo (`greentLOGOweb1`), olive arabesque top pattern (`top_strip_bg`), dark charcoal arabesque footer pattern (`footer_bg`), Wadi Ara illustrated map (`map2`), all 6 panoramic `2000×487` hero banners, and all 8 original category icons (`morim`, `mifgashim`, `sadnaot`, `atarim`, `tipulim`, `matamim`, `lina`, `moreshet`).
+## Single Source of Truth (`SiteDO` + R2)
+
+No mutable site content JSON lives in Git (`src/data/` does not exist).
+
+- **Live store (`cms` collection):** Atomic `manifest` row pointing to immutable `sec-<section>-<stamp>` rows (`<= 240 KiB` each) for the 5 sections: `site`, `pages`, `categories`, `businesses` (~167 KiB), `events`. Read: `view`; write: `control`.
+- **Versioned public drafts (`cms_drafts` collection):** `draft-<slug>` metadata rows referencing immutable `dsec-<slug>-<sec>-<stamp>` section rows (plus optional inline small-section patches). Read: `view` (indexed on `id`); write: `control`. Visiting `/?draft=<slug>` overlays the draft without touching the live site or `sessionStorage` cache.
+- **Agent draft submissions (`cms_submissions` collection):** Pending section proposals (indexed on `draftId`, `control`-gated) reviewed and merged into drafts from `/admin/#drafts`.
+- **Media (`uploads`):** Uploaded photos live in R2 at `/_kitshn/uploads/<id>` and are stored as root-relative paths so custom-domain moves and PR preview rewriting stay clean.
+- **Build-time fetch (`src/lib/data.ts`):** Uses `fetchLiveCmsContent` from `kitshn-cms/fetch` against `CMS_ORIGIN` (default `https://wadiara.yarden-zamir.com`), with optional `CMS_DRAFT_ID`, offline cache/fixture support (`CMS_FIXTURE_FILE` or `CMS_OFFLINE=1` reading `.cms-cache.json`), and upload URL rewriting on preview builds (`CMS_PREVIEW=1` or `GITHUB_EVENT_NAME=pull_request`).
+- **Automated backups:** `.github/workflows/cms-backup.yml` runs daily at 03:00 UTC and on `workflow_dispatch` with `contents: read`, exporting `cms` + `cms_drafts` via `node scripts/cms.mjs export cms-backup.json` into a 90-day Actions artifact.
+
+## Cross-Origin PR Preview Bridge
+
+Pull request builds run on isolated preview hosts (`pr-<num>-wadiara.yarden-zamir.com`) with no production `SiteDO` or cookies:
+
+- `astro.config.mjs` sets `PUBLIC_CMS_PREVIEW="1"` whenever `CMS_PREVIEW=1` or `GITHUB_EVENT_NAME=pull_request`; `src/lib/cmsConfig.ts` also enables `previewMode` on any `pr-<num>-*` hostname.
+- `src/lib/data.ts` builds the PR preview from live production content and rewrites `/_kitshn/uploads/...` to the production origin so images load cleanly.
+- Opened standalone, a preview page skips `SiteDO` reads/writes and shows a quiet banner linking to `https://wadiara.yarden-zamir.com/admin/` (and `/admin/` on a preview host points editors to the production Studio).
+- Linked to a draft (`code.previewUrl`) and opened in the production Studio's **Live Preview** pane, `connectPreviewReceiver` validates `event.origin` against the explicit `TRUSTED_PREVIEW_ORIGINS` allowlist (never `"*"`) and `event.source === window.parent`, rewrites upload URLs to `baseOrigin`, and patches the DOM live (`reason: "preview"`).
+
+## Visual Identity
+
+Restores and modernizes the Green Tapestry (מרבד ירוק / النسيج الأخضر) brand:
+- **Palette:** Primary olive green `#678044`, deep olive arabesque header `#4E6530`, warm buttercup slogan bar `#F4EEA9`, warm sage-stone surface `#EFF2E8` / `#E2E5D8`, charcoal-olive ink `#33382E`, dark arabesque footer `#3F423B`, plus the 8 attraction categories' original badge colors.
+- **Original brand graphics in `public/images/`:** Circular trilingual crest logo, olive arabesque top pattern, charcoal arabesque footer pattern, illustrated Wadi Ara map, 6 panoramic `2000×487` hero banners, and the 8 original category icons.
 - **Typography:** `Alef` + `Heebo` for Hebrew, `Cairo` / `Noto Sans Arabic` for Arabic.
 
 ## Routes
+
 - **Hebrew (default, RTL):**
-  - `/` — Home (full-width panoramic hero slideshow + buttercup slogan bar + upcoming events card, 8 attraction category cards with icons & counts + live search, featured Wadi Ara places grid, YouTube video facade + Wadi Ara map + working contact form)
-  - `/attractions/` — Full searchable/filterable directory of all Wadi Ara businesses & sites
-  - `/attractions/<category>/` — Category listing page with colored icon header and business cards
-  - `/attractions/<category>/<slug>/` — Business detail page (photo gallery with lightbox, description, address, phone, email, website, Google Maps / Waze pin from lat/lng, related places)
-  - `/events/` & `/events/<slug>/` — Tours, Ramadan nights and festival pages. The scraped special pages became `festival` events (`sukkah-neighbors`; the Umm al-Fahm open-houses page redirects to `event-d3ba75c5`).
-  - `/ramadan/` — Ramadan Nights feature page
-  - `/gallery/` — Regional photo gallery with lightbox
-  - `/about/` — About the association
-  - `/partners/` & `/municipalities/` — Partner organizations & regional municipalities with logos and contacts
-  - `/contact/` — Contact page with kitshn Active Site `inquiries` form
-  - `/accessibility/` — Accessibility statement (also `/ar/accessibility/`)
-- **Arabic (`/ar/`, RTL):** Matching Arabic home (fixing the broken `/ar/` redirect), full directory, categories, business detail pages, events, Ramadan, gallery, about, partners, municipalities, contact and accessibility. The Hebrew site lists places and events without `arOnly`; the Arabic site lists all of them, with Arabic text falling back to Hebrew.
-- **Not found & CMS-added items:** `404.html` speaks Hebrew or Arabic by the address. On `/(ar/)attractions/<cat>/<slug>/` or `/(ar/)events/<slug>/` it mounts a place or event that exists only in published CMS content (`src/scripts/newItemPage.ts`).
-- **Owner Studio:** `/admin/` (`noindex`) mounts `kitshn-cms` Content Studio + Inquiries inbox.
-- **Legacy redirects:** `public/_redirects` maps legacy Hebrew/Arabic WordPress URLs to the clean routes with `301`.
+  - `/` — Home (panoramic hero slideshow, buttercup slogan bar, upcoming events panel, 8 category cards with live counts, search box, featured places grid, YouTube facade, illustrated Wadi Ara map, contact form)
+  - `/attractions/`, `/attractions/<category>/`, `/attractions/<category>/<slug>/` — Searchable/filterable directory, category listings and business detail pages (gallery lightbox, description, facts, contact links, Google Maps / Waze navigation, related places)
+  - `/events/`, `/events/<slug>/` — Tours, Ramadan nights and festivals
+  - `/ramadan/`, `/gallery/`, `/about/`, `/partners/`, `/municipalities/`, `/contact/`, `/accessibility/`
+- **Arabic (`/ar/`, RTL):** Full Arabic mirror of every public route. Hebrew lists items without `arOnly`; Arabic lists all items, falling back to Hebrew text where Arabic is empty.
+- **Fallback & CMS-added items:** `404.html` renders in Hebrew or Arabic by URL and dynamically mounts places or events added in `SiteDO` since the last build (`src/scripts/newItemPage.ts`).
+- **Owner Studio:** `/admin/` (`noindex`) mounts `kitshn-cms` Content Studio, Drafts/Submissions manager, Settings and Inquiries inbox.
+- **Legacy redirects:** `public/_redirects` maps legacy WordPress Hebrew and Arabic URLs with `301`.
 
-## Stack, CMS & Performance
-- Astro `^7.5.2`, Vite 8, Tailwind CSS `^4.3.5`, TypeScript `^7.1.2` + `@astrojs/ts-content-mapper`, `kitshn-cms` pinned to `#2a94615c18395c50349f0c83138d8b6cb9b299f0` (`css-what` override `^8.1.0` for 0 `npm audit` issues).
-- `kitshn-cms` collection backend (`storage: { kind: "collection", collection: "cms" }`), SWR session cache, automatic browser HEIC→WebP upload conversion, in-place Sign Out returning to site, discreet footer login button (`כניסת מנהל` / `دخول الإدارة`).
-- Navigation performance: Astro `prefetch`, Chrome Speculation Rules prerender on public pages, deterministic build-versioned `/sw.js` precaching Service Worker strictly bypassing `/_kitshn/*` and `/admin/*`, and LCP hero image preload.
+## Stack & Performance
 
-## Code map
-- `src/data/*.json` — the built-in content (curated from the scrape: event titles, swapped Arabic partner/municipality lists, placeholder map photos and junk URLs fixed). Published CMS edits override it per section.
-- `src/lib/types.ts`, `content.ts` (pure helpers shared by build and browser), `data.ts`, `i18n.ts` (routes and UI strings), `cmsConfig.ts` (kitshn-cms schema: `site`, `pages`, `categories`, `businesses`, `events`; `inquiries` inbox).
-- `src/views/*.astro` — one view per page type, rendered for `he` and `ar` by the thin files in `src/pages` and `src/pages/ar`.
-- `src/scripts/cmsBoot.ts` — the single client entry: widgets, menu, directory filter, contact forms, then (after `prerenderingchange` for prerendered pages) `hydrateCms`, the 404 item mount and the lazy editor. `cmsRender.ts` re-renders grids, galleries, prose and contact panels from `<template data-tpl>` markup.
-- `src/pages/sw.js.ts` — the service worker. Its `VERSION` comes from `build-version.mjs` (commit + hash of `src/data/*.json`), so rebuilding a commit gives byte-identical output.
+- Astro `^7.5.2`, Vite 8, Tailwind CSS `^4.3.5`, TypeScript `^7.1.2` + `@astrojs/ts-content-mapper`, `kitshn-cms` pinned to `#8836fe7843a0c3d462361053dc509da44ccd99c9` (`css-what` override `^8.1.0` for 0 `npm audit` vulnerabilities).
+- `kitshn-cms` authoritative mode (`authoritative: true`, `storage: { kind: "collection", collection: "cms" }`, `drafts`, `trustedPreviewOrigins`, `productionAdminUrl`, `previewMode`), SWR `sessionStorage` cache for live overrides (bypassed on `?draft=` and `previewMode`), lazy browser HEIC→WebP upload conversion, discreet footer login (`כניסת מנהל` / `دخول الإدارة`).
+- Navigation performance: Astro hover `prefetch`, Chrome Speculation Rules prerendering, LCP hero image preload, and deterministic `/sw.js` Service Worker (`VERSION` = git commit SHA + `cmsBuildMeta.manifestRevision`) strictly bypassing `/_kitshn/*`, `/admin/*`, `?draft=*`, and all query-string HTML requests (and skipped in `previewMode`).
+
+## Code Map
+
+- `src/lib/cmsConfig.ts` — Schema for `site`, `pages`, `categories`, `businesses`, `events` and `inquiries`, plus empty `createEmptyStore` defaults, `TRUSTED_PREVIEW_ORIGINS`, `PRODUCTION_ADMIN_URL` and `isPreviewMode()`. Never imports `src/lib/data.ts`.
+- `src/lib/data.ts` — Build-time loader using `fetchLiveCmsContent` (or `CMS_FIXTURE_FILE` / `.cms-cache.json`) and exporting typed data plus `cmsBuildMeta`.
+- `src/lib/types.ts`, `content.ts`, `i18n.ts`, `speed.ts`, `icons.ts` — Shared build + browser helpers.
+- `src/views/*.astro`, `src/components/*.astro` — Page views and components rendered for `he` and `ar` by `src/pages/` and `src/pages/ar/`.
+- `src/scripts/cmsBoot.ts`, `cmsRender.ts`, `adminStudio.ts`, `directory.ts`, `newItemPage.ts`, `contactForm.ts`, `nav.ts` — Client hydration, live `postMessage` preview rendering, directory filtering (preserving `?draft=`), 404 new-item mounting and Studio entrypoint.
+- `src/pages/sw.js.ts` + `build-version.mjs` — Deterministic Service Worker generator.
+- `scripts/cms.mjs` — Zero-dependency CLI for `export`, `list-drafts`, `pull-cache`, `draft-set` and `submit`.

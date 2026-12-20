@@ -47,7 +47,7 @@ const shown = categories.filter((c) => (counts[c.slug] ?? 0) > 0);
             shown.map((c) => (
               <button type="button" class="chip shrink-0" data-filter={c.slug} aria-pressed="false">
                 <span class="size-2.5 rounded-full" style={`background:${safeColor(c.color)}`} aria-hidden="true" />
-                {categoryName(c, lang)}
+                <span data-cms-text={`categories:items[slug=${c.slug}].${lang}.name`}>{categoryName(c, lang)}</span>
                 <span class="text-[0.8rem] opacity-70" data-count-for={c.slug} data-count-label="{n}">
                   {counts[c.slug]}
                 </span>

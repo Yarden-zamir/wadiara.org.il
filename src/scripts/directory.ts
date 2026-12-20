@@ -39,9 +39,11 @@ export function initDirectory(s: ClientStrings): void {
           : s.showingSome.replace("{n}", String(shown)).replace("{total}", String(cards.length));
     }
     if (empty) empty.hidden = shown > 0;
-    const next = new URLSearchParams();
+    const next = new URLSearchParams(location.search);
     if (input?.value.trim()) next.set("q", input.value.trim());
+    else next.delete("q");
     if (category) next.set("cat", category);
+    else next.delete("cat");
     const query = next.toString();
     history.replaceState(history.state, "", `${location.pathname}${query ? `?${query}` : ""}${location.hash}`);
   };

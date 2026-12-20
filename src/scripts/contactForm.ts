@@ -35,12 +35,15 @@ function messageText(data: Inquiry, s: ClientStrings): string {
     .join("\n");
 }
 
+const isPreviewHost = () =>
+  import.meta.env?.PUBLIC_CMS_PREVIEW === "1" || (typeof location !== "undefined" && /^pr-\d+-/.test(location.hostname));
+
 /** Wires every contact form on the page. */
 export function initInquiryForms(s: ClientStrings): void {
   const forms = document.querySelectorAll<HTMLFormElement>("[data-inquiry-form]");
   if (!forms.length) return;
-  // Load the client early so the first submit is quick; a failure is handled on submit.
-  void loadKitshnSdk();
+  // Load the client early on live hosts so the first submit is quick; skip on PR previews.
+  if (!isPreviewHost()) void loadKitshnSdk();
   for (const form of forms) initForm(form, s);
 }
 
@@ -127,6 +130,12 @@ function initForm(form: HTMLFormElement, s: ClientStrings): void {
     if (String(new FormData(form).get("website") ?? "")) {
       form.reset();
       show("success", s.sent.replace("{name}", data.name));
+      return;
+    }
+
+    // On isolated PR previews, do not submit to an ephemeral preview card; offer WhatsApp/email instead.
+    if (isPreviewHost()) {
+      show("error", s.unavailable, fallbacks);
       return;
     }
 

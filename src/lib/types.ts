@@ -1,4 +1,4 @@
-/** Content types of src/data/*.json, shared by the Astro pages (build time) and the CMS renderers (browser). */
+/** Content types of the SiteDO CMS sections, shared by the Astro build (`data.ts`) and the CMS renderers (browser). */
 
 export type Lang = "he" | "ar";
 

@@ -469,9 +469,9 @@ export function onHydrate(raw: Record<string, unknown>, ctx: OnHydrateContext): 
       for (const a of root.querySelectorAll<HTMLAnchorElement>("a[data-wa-text]")) a.href = whatsappLink(contact.whatsappNumber, a.dataset.waText);
     }
     for (const form of root.querySelectorAll<HTMLFormElement>("[data-inquiry-form]")) {
-      form.dataset.whatsapp = contact.whatsappNumber;
-      form.dataset.email = contact.email;
-      form.dataset.phone = contact.phone;
+      if (contact.whatsappNumber) form.dataset.whatsapp = contact.whatsappNumber;
+      if (contact.email) form.dataset.email = contact.email;
+      if (contact.phone) form.dataset.phone = contact.phone;
     }
   }
 
@@ -479,9 +479,9 @@ export function onHydrate(raw: Record<string, unknown>, ctx: OnHydrateContext): 
   const id = parseYouTubeId(video?.id ?? "");
   if (video && id) {
     for (const facade of root.querySelectorAll<HTMLElement>("[data-youtube]")) {
-      if (facade.dataset.ytId === id && facade.dataset.ytTitle) continue;
       const lang = langOf(facade);
       const title = (lang === "ar" ? video.titleAr : video.titleHe) || "";
+      if (facade.dataset.ytId === id && facade.dataset.ytTitle === title) continue;
       facade.dataset.ytId = id;
       facade.dataset.ytTitle = title;
       facade.setAttribute("href", `https://www.youtube.com/watch?v=${id}`);

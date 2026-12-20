@@ -1,24 +1,36 @@
 /**
- * The kitshn-cms schema of wadiara.org.il: five sections that cover every content block of the site, and the
- * inquiries inbox. The defaults are the site's own data files, so a page without published edits shows the build.
+ * The kitshn-cms schema of wadiara.org.il: five authoritative sections stored in SiteDO (`cms`, plus versioned
+ * public drafts in `cms_drafts` and agent proposals in `cms_submissions`), and the `inquiries` inbox.
  *
- * Content is bilingual: each item holds `he` and `ar` (the Studio shows both side by side). Refs on the pages name the
- * language explicitly, for example `businesses:items[slug=place-4a87dbae].ar.name`.
+ * Defaults are derived structurally from the schema via `createEmptyStore` so no site copy is committed to Git
+ * or bundled into client JavaScript. Built HTML comes from live `SiteDO` at build time (`src/lib/data.ts`).
+ *
+ * Content is bilingual: each item holds `he` and `ar` (the Studio shows both side by side). Refs on the pages
+ * name the language explicitly, for example `businesses:items[slug=place-4a87dbae].ar.name`.
  */
+import { createEmptyStore } from "kitshn-cms/fetch";
 import type { CollectionSchema, FieldSchema, Label, SectionSchema } from "kitshn-cms/schema";
-import { businesses, categories, events, pages, site } from "./data";
 import { localePath } from "./i18n";
-import type { Lang } from "./types";
+import type { Business, Category, Lang, Pages, Site, WadiEvent } from "./types";
 
-export const defaults = {
-  site,
-  pages,
-  categories: { items: categories },
-  businesses: { items: businesses },
-  events: { items: events },
-};
+export interface CmsContent {
+  site: Site;
+  pages: Pages;
+  categories: { items: Category[] };
+  businesses: { items: Business[] };
+  events: { items: WadiEvent[] };
+}
 
-export type CmsContent = typeof defaults;
+export const CMS_LOCALES = ["he", "ar"] as const;
+
+export const TRUSTED_PREVIEW_ORIGINS = [
+  "https://wadiara.yarden-zamir.com",
+  "https://wadiara.org.il",
+  "http://127.0.0.1:4321",
+  "http://localhost:4321",
+] as const;
+
+export const PRODUCTION_ADMIN_URL = "https://wadiara.yarden-zamir.com/admin/";
 
 const L = (he: string, en: string): Label => ({ he, en });
 const ltr = { dir: "ltr" } as const;
@@ -29,6 +41,18 @@ const image = (key: string, label: Label, extra: Record<string, unknown> = {}): 
   ({ key, type: "image", label, ...extra }) as FieldSchema;
 const gallery = (key: string, label: Label, extra: Record<string, unknown> = {}): FieldSchema =>
   ({ key, type: "gallery", label, ...extra }) as FieldSchema;
+
+const CATEGORY_OPTIONS = [
+  { value: "tour-guides", label: L("מורי הדרך שלנו", "Tour guides") },
+  { value: "rural-hospitality", label: L("תוצרת כפרית וארוח ביתי", "Rural hospitality") },
+  { value: "workshops-galleries", label: L("סדנאות וגלריות אמנות", "Workshops & galleries") },
+  { value: "nature-trails", label: L("אתרים ומסלולים", "Nature & trails") },
+  { value: "wellness", label: L("טיפולים וטיפוח", "Wellness") },
+  { value: "restaurants-sweets", label: L("מסעדות ומתוקים", "Restaurants & sweets") },
+  { value: "accommodation", label: L("מקומות לינה", "Accommodation") },
+  { value: "heritage-culture", label: L("פעילות מורשת תרבות", "Heritage & culture") },
+  { value: "other", label: L("עסקים נוספים", "Other") },
+] as const;
 
 const factsHelp = L(
   "שורה בצורה „תווית: ערך“ (למשל „עלות: 50 ש״ח“) מוצגת כפרט בטבלת הפרטים. שורה קצרה שמסתיימת בנקודתיים היא כותרת משנה.",
@@ -302,7 +326,7 @@ export const sections: SectionSchema[] = [
             key: "category",
             type: "select",
             label: L("קטגוריה", "Category"),
-            options: categories.map((c) => ({ value: c.slug, label: L(c.he.name, c.slug) })),
+            options: CATEGORY_OPTIONS,
           },
           {
             type: "bilingual",
@@ -374,6 +398,7 @@ export const sections: SectionSchema[] = [
   },
 ];
 
+export const defaults = createEmptyStore(sections, { locales: CMS_LOCALES }) as unknown as CmsContent;
 
 export const collections: CollectionSchema[] = [
   {
@@ -397,22 +422,40 @@ export const collections: CollectionSchema[] = [
   },
 ];
 
+/** True on PR preview builds or `pr-<num>-*` preview hosts, where editing the preview card's empty SiteDO is disabled. */
+export function isPreviewMode(): boolean {
+  return (
+    import.meta.env?.PUBLIC_CMS_PREVIEW === "1" ||
+    (typeof location !== "undefined" && /^pr-\d+-/.test(location.hostname))
+  );
+}
+
 /** The configuration shared by every page and the Studio. Renderers and `onHydrate` are added in the browser. */
 export function cmsBaseConfig(lang: Lang) {
   return {
     siteName: "מרבד ירוק — ואדי עארה",
     // The editor UI speaks Hebrew; content is edited in Hebrew and Arabic side by side.
-    locale: "he",
-    dir: "rtl",
-    locales: ["he", "ar"],
+    locale: "he" as const,
+    dir: "rtl" as const,
+    locales: CMS_LOCALES,
     defaults,
     sections,
     collections,
-    storage: { kind: "collection", collection: "cms" },
+    authoritative: true,
+    storage: { kind: "collection" as const, collection: "cms" },
+    drafts: {
+      collection: "cms_drafts",
+      submissionsCollection: "cms_submissions",
+      param: "draft",
+      schemaVersion: 1,
+    },
+    trustedPreviewOrigins: TRUSTED_PREVIEW_ORIGINS,
+    productionAdminUrl: PRODUCTION_ADMIN_URL,
+    previewMode: isPreviewMode(),
     live: false,
     adminPath: "/admin/",
     siteUrl: localePath("/", lang),
     phoneCountryCode: "972",
     images: { maxDim: 2000 },
-  } as const;
+  };
 }

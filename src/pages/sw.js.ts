@@ -1,18 +1,20 @@
 // /sw.js: the service worker that makes public pages open from the device. src/scripts/cmsBoot.ts registers it.
 //
-// It never answers for kitshn: requests to /_kitshn/ (login, logout, data, uploads, live), /admin, /sw.js, other
-// origins, non-GET methods, ranges and event streams go straight to the network, exactly as without a worker.
+// It never answers for kitshn: requests to /_kitshn/ (login, logout, data, uploads, live), /admin, /sw.js, draft
+// previews (?draft=...), query-string HTML requests, other origins, non-GET methods, ranges and event streams go
+// straight to the network, exactly as without a worker.
 //
 // - /_astro/* (content-hashed bundles) and /images/* (content-hashed photos): cache first, in a cache that outlives
 //   deploys.
 // - Public HTML: the cached copy answers at once while the network refreshes it (stale-while-revalidate). Only a plain
 //   200 from this origin is kept, so redirects and not-found pages are never stored. Owner edits do not depend on it:
 //   kitshn-cms reads the published content on every page load.
-// - Each build has its own page cache, named by a deterministic VERSION (astro.config.mjs): the commit plus a hash of
-//   src/data/*.json.
-//   Rebuilding the same commit gives a byte-identical /sw.js, so a rerun publishes the same files.
+// - Each build has its own page cache, named by a deterministic VERSION: the git commit SHA plus the live CMS
+//   manifest revision from SiteDO (never a clock). Rebuilding the same commit against the same CMS revision gives a
+//   byte-identical /sw.js, so a rerun publishes the same files.
+import { createHash } from "node:crypto";
 import type { APIRoute } from "astro";
-import { pages, site } from "../lib/data";
+import { businesses, categories, cmsBuildMeta, events, pages, site } from "../lib/data";
 
 export const prerender = true;
 
@@ -26,7 +28,16 @@ const PRECACHE = [
   site.brand.headerPattern.src,
   site.brand.footerPattern.src,
   ...(pages.home.slides[0] ? [pages.home.slides[0].src] : []),
-];
+].filter((u): u is string => typeof u === "string" && u.startsWith("/") && !u.startsWith("/_kitshn/"));
+
+function contentVersion(): string {
+  const rev = cmsBuildMeta.manifestRevision?.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 16);
+  if (rev) return rev;
+  return createHash("sha256")
+    .update(JSON.stringify({ site, pages, categories, businesses, events }))
+    .digest("hex")
+    .slice(0, 10);
+}
 
 // The parts of the service worker scope this file uses (the project compiles against the DOM library).
 interface ExtendableEvent extends Event {
@@ -64,6 +75,7 @@ function worker(version: string, precache: readonly string[]): void {
     url.pathname === "/admin" ||
     url.pathname.startsWith("/admin/") ||
     url.pathname === "/sw.js" ||
+    url.searchParams.has("draft") ||
     request.headers.has("range") ||
     (request.headers.get("accept") ?? "").includes("text/event-stream");
   const isHtml = (request: Request) => request.mode === "navigate" || (request.headers.get("accept") ?? "").includes("text/html");
@@ -160,13 +172,13 @@ function worker(version: string, precache: readonly string[]): void {
       event.respondWith(assetFirst(request, event));
       return;
     }
-    // A page with a query string (a directory search) may depend on it: the network answers.
+    // Any HTML request with a query string (?draft=..., directory ?q=/&cat=...) goes straight to the network.
     if (isHtml(request) && !url.search) event.respondWith(page(request, url, event));
   });
 }
 
 export const GET: APIRoute = () => {
-  const version = __BUILD_VERSION__;
+  const version = `${__BUILD_COMMIT__}-${contentVersion()}`;
   const body = `"use strict";\nconst VERSION = ${JSON.stringify(version)};\n(${worker.toString()})(VERSION, ${JSON.stringify(PRECACHE)});\n`;
   return new Response(body, { headers: { "Content-Type": "application/javascript; charset=utf-8" } });
 };

@@ -1,7 +1,7 @@
 /**
- * The static build has a page per place and event in src/data/. One the owner adds in the Content Studio exists only
- * in the published content, so its address serves the 404 page (`spa.fallback`); this turns that page into the new
- * item's page from the hidden templates in 404.astro.
+ * The static build has a page per place and event published in SiteDO at build time. One the owner adds in the
+ * Content Studio later exists only in live SiteDO content, so its address serves the 404 page (`spa.fallback`);
+ * this turns that page into the new item's page from the hidden templates in 404.astro.
  */
 import type { CmsStore } from "kitshn-cms/hydrate";
 import { bizText, eventText } from "../lib/content";
@@ -56,10 +56,11 @@ export const mountNewItemPage = {
   prepare() {
     const notFound = document.querySelector<HTMLElement>("[data-not-found]");
     const target = notFound ? match(location.pathname) : null;
+    let mounted = false;
     return {
       /** Mounts the place or event page the address names. Returns true when it did. */
       mount(store: CmsStore): boolean {
-        if (!notFound || !target) return false;
+        if (mounted || !notFound || !target) return false;
         const items = (target.kind === "place" ? store.businesses?.items : store.events?.items) as (Business | WadiEvent)[] | undefined;
         const item = Array.isArray(items) ? items.find((candidate) => candidate?.slug === target.slug) : undefined;
         if (!item) return false;
@@ -75,6 +76,7 @@ export const mountNewItemPage = {
           "@CAT@": target.kind === "place" ? (item as Business).category : "",
         });
         notFound.replaceWith(page);
+        mounted = true;
         document.documentElement.lang = target.lang;
         const title = target.kind === "place" ? bizText(item as Business, target.lang).name : eventText(item as WadiEvent, target.lang).title;
         document.title = `${title} | ${BRAND[target.lang]}`;

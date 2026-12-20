@@ -19,7 +19,7 @@ const strings = pageStrings();
 // On the 404 page, a place or event added in the CMS takes the page over before the templates are collected.
 const newItem = mountNewItemPage.prepare();
 
-/** The CMS configuration. Its defaults are the whole site content, so it loads after the page is up. */
+/** The CMS configuration. Defaults are empty schema shapes (`createEmptyStore`); live content hydrates from SiteDO. */
 async function loadConfig(): Promise<EditorConfig> {
   const { cmsBaseConfig } = await import("../lib/cmsConfig");
   return {
@@ -84,9 +84,16 @@ whenActivated(() => {
       collectTemplates();
       runtime.apply(runtime.store, "load");
     }
-    // The editor is its own chunk: it renders the footer login for visitors and the toolbar for the owner.
+    document.addEventListener("kcms:hydrated", (event) => {
+      const detail = (event as CustomEvent<{ store?: Record<string, unknown>; reason?: string }>).detail;
+      if (detail?.reason === "preview" && detail.store && newItem.mount(detail.store)) {
+        collectTemplates();
+        runtime.apply(detail.store, "preview");
+      }
+    });
+    // The editor is its own chunk: it renders the footer login for visitors, the toolbar for the owner, or the preview banner.
     const { initCmsEditor } = await import("kitshn-cms/editor");
     await initCmsEditor(config);
+    if (!config.previewMode) registerServiceWorker();
   })();
-  registerServiceWorker();
 });
