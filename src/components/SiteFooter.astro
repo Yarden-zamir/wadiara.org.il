@@ -23,6 +23,8 @@ const links = [
   { label: s.accessibility, href: localePath("/accessibility/", lang) },
 ];
 const year = new Date().getFullYear();
+// Returns the owner to this page after login; the client adds the query and hash.
+const loginHref = `/_kitshn/login?next=${encodeURIComponent(Astro.url.pathname)}`;
 ---
 
 <footer class="pattern-footer mt-auto text-white/90">
@@ -140,7 +142,7 @@ const year = new Date().getFullYear();
           {s.accessibility}
         </a>
         <div data-cms-auth-slot>
-          <a href={lang === "ar" ? "/admin/?lang=ar" : "/admin/"} class="kcms-auth-btn" rel="nofollow" data-astro-prefetch="false" data-no-prerender>{s.adminLogin}</a>
+          <a href={loginHref} class="kcms-auth-btn" rel="nofollow" data-astro-prefetch="false" data-no-prerender>{s.adminLogin}</a>
         </div>
       </div>
     </div>

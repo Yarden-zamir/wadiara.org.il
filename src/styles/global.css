@@ -255,7 +255,7 @@
     font: inherit;
     font-size: 0.8em;
     letter-spacing: 0.01em;
-    opacity: 0.5;
+    opacity: 0.9;
     cursor: pointer;
     transition: opacity 0.15s;
   }
@@ -273,6 +273,15 @@
 }
 
 /* Unlayered: these override kitshn-cms's own (unlayered) widget styles. */
+/* The footer login stays above WCAG AA 4.5:1 on charcoal, even when Studio CSS (opacity 0.5) is loaded. */
+.pattern-footer .kcms-auth-btn {
+  color: #f5f5f0;
+  opacity: 0.9;
+}
+.pattern-footer .kcms-auth-btn:hover,
+.pattern-footer .kcms-auth-btn:focus-visible {
+  opacity: 1;
+}
 :lang(ar) .kcms-root,
 .kcms-root:lang(ar) {
   --kcms-font: var(--font-arabic);

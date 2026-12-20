@@ -1,7 +1,7 @@
 /**
  * The one client entry of every public page: the shared widgets, the menu, the directory and contact forms, published
  * CMS edits and, for owners (or draft/preview sessions), the lazily loaded editor. Anonymous visitors keep a quiet
- * localized /admin/ link with 0 bytes of editor JS or Studio CSS; Members with `control` load the owner toolbar.
+ * localized login link with 0 bytes of editor JS or Studio CSS; Members with `control` load the owner toolbar.
  */
 import { getMe } from "kitshn-cms/client";
 import { getActiveDraftId } from "kitshn-cms/drafts";
@@ -51,32 +51,66 @@ async function loadConfig(): Promise<EditorConfig> {
   };
 }
 
-/** Injects the full kitshn-cms Studio stylesheet on demand so anonymous pages load 0 B of Studio CSS. */
+const STUDIO_CSS_TIMEOUT_MS = 10_000;
+
+/**
+ * Injects the full kitshn-cms Studio stylesheet on demand so anonymous pages load 0 B of Studio CSS. Rejects on a load
+ * error or after 10s; a failure clears the memoized promise and removes the broken <link> so the next call retries.
+ */
 let studioStylesPromise: Promise<void> | null = null;
 function loadStudioStyles(): Promise<void> {
   if (studioStylesPromise) return studioStylesPromise;
-  if (document.querySelector('link[rel="stylesheet"][data-kcms-studio-css]')) {
-    studioStylesPromise = Promise.resolve();
-    return studioStylesPromise;
-  }
-  studioStylesPromise = new Promise<void>((resolve) => {
+  const attempt = new Promise<void>((resolve, reject) => {
     const link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = studioCssUrl;
     link.setAttribute("data-kcms-studio-css", "");
-    link.addEventListener("load", () => resolve(), { once: true });
-    link.addEventListener("error", () => resolve(), { once: true });
+    const timer = window.setTimeout(() => fail(new Error(`Studio CSS timed out after ${STUDIO_CSS_TIMEOUT_MS}ms`)), STUDIO_CSS_TIMEOUT_MS);
+    function fail(error: Error): void {
+      window.clearTimeout(timer);
+      link.remove();
+      reject(error);
+    }
+    link.addEventListener(
+      "load",
+      () => {
+        window.clearTimeout(timer);
+        resolve();
+      },
+      { once: true },
+    );
+    link.addEventListener("error", () => fail(new Error(`Studio CSS failed to load: ${studioCssUrl}`)), { once: true });
     document.head.appendChild(link);
   });
-  return studioStylesPromise;
+  studioStylesPromise = attempt;
+  attempt.catch(() => {
+    if (studioStylesPromise === attempt) studioStylesPromise = null;
+  });
+  return attempt;
 }
 
-/** Renders the lightweight localized /admin/ link in footer auth slots with 0 bytes of editor JS or Studio CSS. */
+/** Loads the Studio stylesheet, retrying once; the editor never mounts unstyled. */
+async function loadStudioStylesWithRetry(): Promise<void> {
+  try {
+    await loadStudioStyles();
+  } catch (error) {
+    console.warn("[wadiara] Studio CSS failed, retrying once", error);
+    await loadStudioStyles();
+  }
+}
+
+/** The login address that returns the owner to the page they are on. */
+function loginHref(): string {
+  return `/_kitshn/login?next=${encodeURIComponent(location.pathname + location.search + location.hash)}`;
+}
+
+/** Renders the lightweight localized login link in footer auth slots with 0 bytes of editor JS or Studio CSS. */
 function renderPublicAuthSlots(): void {
+  const href = loginHref();
   for (const slot of document.querySelectorAll<HTMLElement>("[data-cms-auth-slot]")) {
     const slotLang = slot.closest("[lang]")?.getAttribute("lang") === "ar" ? "ar" : lang;
     const link = document.createElement("a");
-    link.href = slotLang === "ar" ? "/admin/?lang=ar" : "/admin/";
+    link.href = href;
     link.className = "kcms-auth-btn";
     link.rel = "nofollow";
     link.setAttribute("data-astro-prefetch", "false");
@@ -164,32 +198,42 @@ function attachNewItemHandlers(runtime: HydrateRuntime): void {
 // A prerendered page reads the published content and the session when it is shown, not while it waits.
 whenActivated(() => {
   void (async () => {
-    const config = await loadConfig();
-    const draftParam = typeof config.drafts === "object" && config.drafts?.param ? config.drafts.param : "draft";
-    const hasDraft = Boolean(getActiveDraftId(undefined, draftParam));
-    const previewMode = Boolean(config.previewMode);
+    let previewMode = false;
+    let draftParam = "draft";
+    try {
+      const config = await loadConfig();
+      draftParam = typeof config.drafts === "object" && config.drafts?.param ? config.drafts.param : "draft";
+      const hasDraft = Boolean(getActiveDraftId(undefined, draftParam));
+      previewMode = Boolean(config.previewMode);
 
-    if (hasDraft || previewMode) {
-      const [runtime, , { initCmsEditor }] = await Promise.all([
-        hydrateCms(config),
-        loadStudioStyles(),
-        import("kitshn-cms/editor"),
-      ]);
+      if (hasDraft || previewMode) {
+        const [runtime, , { initCmsEditor }] = await Promise.all([
+          hydrateCms(config),
+          loadStudioStylesWithRetry(),
+          import("kitshn-cms/editor"),
+        ]);
+        attachNewItemHandlers(runtime);
+        await initCmsEditor(config);
+        return;
+      }
+
+      renderPublicAuthSlots();
+      const [runtime, me] = await Promise.all([hydrateCms(config), getMe()]);
       attachNewItemHandlers(runtime);
-      await initCmsEditor(config);
-      return;
+
+      if (me.signedIn && me.canControl) {
+        try {
+          const [, { initCmsEditor }] = await Promise.all([loadStudioStylesWithRetry(), import("kitshn-cms/editor")]);
+          for (const slot of document.querySelectorAll("[data-cms-auth-slot]")) slot.replaceChildren();
+          await initCmsEditor(config);
+        } catch (error) {
+          // Keep the login link visible rather than mount an unstyled or half-loaded Studio.
+          console.error("[wadiara] CMS editor unavailable", error);
+        }
+      }
+    } catch (error) {
+      console.error("[wadiara] CMS boot failed", error);
     }
-
-    renderPublicAuthSlots();
-    const [runtime, me] = await Promise.all([hydrateCms(config), getMe()]);
-    attachNewItemHandlers(runtime);
-
-    if (me.signedIn && me.canControl) {
-      const [, { initCmsEditor }] = await Promise.all([loadStudioStyles(), import("kitshn-cms/editor")]);
-      for (const slot of document.querySelectorAll("[data-cms-auth-slot]")) slot.replaceChildren();
-      await initCmsEditor(config);
-    }
-
     registerServiceWorker({ previewMode, draftParam });
   })();
 });

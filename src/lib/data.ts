@@ -9,7 +9,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { rewriteUploadUrls } from "kitshn-cms/drafts";
 import { fetchLiveCmsContent } from "kitshn-cms/fetch";
-import { mergeStore, normalizeManifest, type CmsManifest, type CmsStore } from "kitshn-cms/hydrate";
+import { mergeStore, type CmsManifest, type CmsStore } from "kitshn-cms/hydrate";
 import { CMS_LOCALES, defaults, sections, type CmsContent } from "./cmsConfig";
 import { visibleBusinesses, visibleEvents } from "./content";
 import type { Business, Category, Lang, Pages, Site, WadiEvent } from "./types";
@@ -25,7 +25,11 @@ const offline = process.env.CMS_OFFLINE === "1";
 
 interface LoadedBuildContent {
   content: CmsContent;
-  manifest: CmsManifest | null;
+  /**
+   * The manifest safe to embed as `<meta name="kcms-built-manifest">`: non-null only for a complete live fetch without a
+   * draft overlay on a non-preview build. Offline caches, fixtures and preview builds never claim to match live content.
+   */
+  builtManifest: CmsManifest | null;
   manifestRevision: string | null;
 }
 
@@ -49,10 +53,8 @@ function loadFixtureFile(filePath: string): LoadedBuildContent {
       : typeof nestedCms?.manifestRevision === "string"
         ? nestedCms.manifestRevision
         : null;
-  const rawManifest = raw.draft ? null : (raw.manifest ?? nestedCms?.manifest ?? null);
-  const normalized = rawManifest ? normalizeManifest(rawManifest) : null;
-  const manifest = normalized && Object.keys(normalized.sections).length > 0 ? normalized : null;
-  return { content: merged as unknown as CmsContent, manifest, manifestRevision };
+  // An offline cache or fixture may be stale or partial, so it never vouches for live content via builtManifest.
+  return { content: merged as unknown as CmsContent, builtManifest: null, manifestRevision };
 }
 
 async function loadBuildContent(): Promise<LoadedBuildContent> {
@@ -81,10 +83,9 @@ async function loadBuildContent(): Promise<LoadedBuildContent> {
   if (fetched.manifestRevision === null) {
     throw new Error(`Live CMS manifest not found at ${siteOrigin}/_kitshn/data/cms/manifest. Check CMS_ORIGIN or seed SiteDO first.`);
   }
-  const manifest = !draftId && Object.keys(fetched.manifest.sections).length > 0 ? fetched.manifest : null;
   return {
     content: fetched.content as unknown as CmsContent,
-    manifest,
+    builtManifest: !isPreview && fetched.complete ? fetched.builtManifest : null,
     manifestRevision: fetched.manifestRevision,
   };
 }
@@ -93,7 +94,7 @@ const loaded = await loadBuildContent();
 
 /** Metadata about the authoritative CMS snapshot used for this build. */
 export const cmsBuildMeta = {
-  manifest: loaded.manifest,
+  builtManifest: loaded.builtManifest,
   manifestRevision: loaded.manifestRevision,
   isPreview,
 } as const;

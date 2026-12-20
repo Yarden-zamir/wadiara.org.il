@@ -43,8 +43,8 @@ const ogImage = new URL(image ?? pages.home.slides[0]?.src ?? site.brand.logo.sr
 const isHome = basePath(path) === "/";
 const phoneHref = sitePhoneHref(site.contact);
 const builtManifestJson =
-  !isPreviewBuild && cmsBuildMeta.manifest?.sections && Object.keys(cmsBuildMeta.manifest.sections).length > 0
-    ? JSON.stringify(cmsBuildMeta.manifest)
+  !isPreviewBuild && cmsBuildMeta.builtManifest && Object.keys(cmsBuildMeta.builtManifest.sections).length > 0
+    ? JSON.stringify(cmsBuildMeta.builtManifest)
     : null;
 const googleFontsHref =
   "https://fonts.googleapis.com/css2?family=Alef:wght@400;700&family=Cairo:wght@400;600;700;800&family=Heebo:wght@400;500;700;800&display=swap";
@@ -128,7 +128,7 @@ const jsonLd = {
     <link rel="stylesheet" href={googleFontsHref} media="print" onload="this.media='all'" />
     <noscript><link rel="stylesheet" href={googleFontsHref} /></noscript>
     <script type="speculationrules" is:inline set:html={speculationRules} />
-    {isHome && !noindex && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    {isHome && !noindex && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")} />}
   </head>
   <body class="flex min-h-dvh flex-col" data-strings={JSON.stringify(clientStrings(lang))}>
     <a
