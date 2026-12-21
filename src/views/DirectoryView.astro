@@ -3,8 +3,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Icon from "../components/Icon.astro";
 import PageHeader from "../components/PageHeader.astro";
 import PlaceGrid from "../components/PlaceGrid.astro";
-import { businessesFor, categories, categoryName, countsFor, pages, pickText, safeColor } from "../lib/data";
-import { t } from "../lib/i18n";
+import { businessesFor, categories, categoryName, countsFor, pages, photosFirst, pickText, safeColor } from "../lib/data";
+import { directoryCount, t } from "../lib/i18n";
 import type { Lang } from "../lib/types";
 
 interface Props {
@@ -16,7 +16,8 @@ const s = t(lang);
 const he = lang === "he";
 const title = pickText(he ? pages.home.attractionsTitleHe : pages.home.attractionsTitleAr, s.attractionsTitle);
 const lead = pickText(he ? pages.home.attractionsLeadHe : pages.home.attractionsLeadAr, s.attractionsLead);
-const places = businessesFor(lang);
+// Places with photos open the directory; photo-less ones (mostly legacy imports) follow in their CMS order.
+const places = photosFirst(businessesFor(lang));
 const counts = countsFor(lang);
 const shown = categories.filter((c) => (counts[c.slug] ?? 0) > 0);
 ---
@@ -82,9 +83,9 @@ const shown = categories.filter((c) => (counts[c.slug] ?? 0) > 0);
       </fieldset>
     </form>
 
-    <p class="mt-5 text-[0.95rem] font-medium text-muted" aria-live="polite" data-directory-count>{s.showingAll(places.length)}</p>
+    <p class="mt-5 text-[0.95rem] font-medium text-muted" aria-live="polite" data-directory-count>{directoryCount(lang, places.length, places.length)}</p>
     <div class="mt-4" data-directory-grid>
-      <PlaceGrid places={places} lang={lang} eagerCount={3} />
+      <PlaceGrid places={places} lang={lang} eagerCount={3} filter={{ order: "photos-first" }} />
     </div>
     <div class="mt-6 rounded-2xl bg-paper p-8 text-center shadow-[var(--shadow-card)]" hidden data-directory-empty>
       <p class="text-[1.05rem] text-ink-soft">{s.noResults}</p>

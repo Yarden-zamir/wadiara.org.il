@@ -28,6 +28,7 @@ import {
   orgText,
   phoneLinks,
   photoAlt,
+  photosFirst,
   photosOf,
   placeSearchText,
   proseBlocks,
@@ -40,6 +41,7 @@ import {
   websiteLabel,
   whatsappLink,
 } from "../lib/content";
+import { placesCount } from "../lib/i18n";
 import type { Business, Category, ImageAsset, Lang, Org, Pages, Site, Upcoming, WadiEvent } from "../lib/types";
 
 interface Store {
@@ -118,6 +120,7 @@ function setImage(img: Element | null, photo: ImageAsset | string | undefined | 
 }
 
 function formatCount(el: HTMLElement, n: number): string {
+  if (el.dataset.countNoun === "places") return placesCount(langOf(el), n);
   if (n === 1 && el.dataset.countOne) return el.dataset.countOne;
   const tpl = el.dataset.countMany ?? el.dataset.countLabel ?? "{n}";
   return tpl.replace("{n}", String(n));
@@ -388,6 +391,7 @@ function renderPlaces(el: Element, value: unknown, ctx: HydrateContext): void {
   if (el.dataset.category) places = places.filter((p) => p.category === el.dataset.category);
   if (el.hasAttribute("data-featured")) places = places.filter((p) => p.featured);
   if (el.dataset.exclude) places = places.filter((p) => p.slug !== el.dataset.exclude);
+  if (el.dataset.order === "photos-first") places = photosFirst(places);
   const limit = Number(el.dataset.limit);
   if (limit > 0) places = places.slice(0, limit);
   const nodes = places.map((place) => {
@@ -505,12 +509,12 @@ function renderBizInfo(el: Element, value: unknown, ctx: HydrateContext): void {
   setHref(slot(el, "instagram"), igHref);
   setHidden(el, "instagram-row", !igHref);
 
+  // mapLinks() returns null for missing, zero or legacy placeholder coordinates (isPlaceholderCoords), so the row and
+  // both navigation links disappear until real coordinates are entered.
   const maps = mapLinks(place.lat, place.lng);
   setHidden(el, "maps-row", !maps);
-  if (maps) {
-    setHref(slot(el, "google"), maps.google);
-    setHref(slot(el, "waze"), maps.waze);
-  }
+  setHref(slot(el, "google"), maps?.google);
+  setHref(slot(el, "waze"), maps?.waze);
 }
 
 // ---------------------------------------------------------------------------------------------------------------

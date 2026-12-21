@@ -299,6 +299,10 @@
 }
 
 /* The mobile menu: a dialog that slides in from the right (the start side in RTL). */
+/* An open mobile drawer locks the page behind it (src/scripts/nav.ts). */
+html.menu-open {
+  overflow: hidden;
+}
 dialog.drawer {
   position: fixed;
   inset-block: 0;

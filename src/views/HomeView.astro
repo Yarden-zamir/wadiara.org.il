@@ -7,7 +7,7 @@ import Icon from "../components/Icon.astro";
 import PlaceGrid from "../components/PlaceGrid.astro";
 import UpcomingPanel from "../components/UpcomingPanel.astro";
 import YouTubeFacade from "../components/YouTubeFacade.astro";
-import { businessesFor, countsFor, mainCategories, pages, pickText, site, sitePhoneHref } from "../lib/data";
+import { brandName, businessesFor, countsFor, mainCategories, pages, pickText, site, sitePhoneHref } from "../lib/data";
 import { localePath, t } from "../lib/i18n";
 import type { Category, Lang } from "../lib/types";
 
@@ -54,8 +54,15 @@ const sampleCategory: Category = {
 
   <div class="bg-gradient-to-b from-sage to-sage-light pt-12 pb-2 sm:pt-14">
     <div class="container-site text-center">
+      <h1
+        class="font-display text-[1.75rem] leading-tight font-bold text-olive-deep sm:text-[2.2rem]"
+        data-cms-text={he ? "site:brand.nameHe" : "site:brand.nameAr"}
+        data-cms-fallback={he ? undefined : "site:brand.nameHe"}
+      >
+        {brandName(lang)}
+      </h1>
       <p
-        class="mx-auto max-w-[62ch] text-[1.06rem] leading-relaxed text-ink-soft sm:text-[1.15rem]"
+        class="mx-auto mt-3 max-w-[62ch] text-[1.06rem] leading-relaxed text-ink-soft sm:text-[1.15rem]"
         data-cms-text={he ? "pages:home.introHe" : "pages:home.introAr"}
         data-cms-fallback={he ? undefined : "pages:home.introHe"}
       >

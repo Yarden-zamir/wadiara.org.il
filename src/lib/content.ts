@@ -248,10 +248,33 @@ export interface MapLinks {
   waze: string;
 }
 
+/**
+ * Synthetic coordinates the legacy WordPress import assigned to places without a real location. Dozens of unrelated
+ * places share each pair, so navigating to it sends visitors to the wrong place.
+ */
+export const PLACEHOLDER_COORDS: readonly (readonly [lat: number, lng: number])[] = [
+  [32.484427, 35.010069],
+  [32.517127, 35.148529],
+];
+const PLACEHOLDER_TOLERANCE = 1e-5;
+
+/** True when `lat`/`lng` match one of the legacy import placeholders (within 1e-5°, about a metre). */
+export function isPlaceholderCoords(lat: number, lng: number): boolean {
+  return PLACEHOLDER_COORDS.some(
+    ([pLat, pLng]) => Math.abs(lat - pLat) <= PLACEHOLDER_TOLERANCE && Math.abs(lng - pLng) <= PLACEHOLDER_TOLERANCE,
+  );
+}
+
+/**
+ * Google Maps and Waze links for a place, or null when the coordinates are missing, 0,0 or a legacy placeholder
+ * (see `isPlaceholderCoords`). Used by the built page (`BizInfo.astro`) and the CMS renderer (`cmsRender.ts`).
+ */
 export function mapLinks(lat: unknown, lng: unknown): MapLinks | null {
+  if (lat === null || lat === undefined || lat === "" || lng === null || lng === undefined || lng === "") return null;
   const la = typeof lat === "number" ? lat : Number(lat);
   const ln = typeof lng === "number" ? lng : Number(lng);
   if (!Number.isFinite(la) || !Number.isFinite(ln) || (la === 0 && ln === 0)) return null;
+  if (isPlaceholderCoords(la, ln)) return null;
   const pos = `${la.toFixed(6)},${ln.toFixed(6)}`;
   return {
     google: `https://www.google.com/maps/search/?api=1&query=${pos}`,
@@ -345,6 +368,12 @@ export function placeSearchText(place: Business, category: Category | undefined,
 
 export const photosOf = (value: unknown): ImageAsset[] =>
   (Array.isArray(value) ? value : []).filter((p): p is ImageAsset => Boolean(p) && typeof p.src === "string" && p.src.length > 0);
+
+/** Places with at least one photo first, each group keeping its CMS order (the directory's default order). */
+export function photosFirst<T extends Pick<Business, "photos">>(places: readonly T[]): T[] {
+  const withPhotos = places.filter((p) => photosOf(p.photos).length > 0);
+  return [...withPhotos, ...places.filter((p) => photosOf(p.photos).length === 0)];
+}
 
 /** The alt text of a photo: its own, else the place or page it belongs to. */
 export function photoAlt(photo: ImageAsset | undefined, context: string, index?: number): string {

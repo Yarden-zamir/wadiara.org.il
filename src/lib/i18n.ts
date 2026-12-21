@@ -27,6 +27,38 @@ export function counterpartPath(pathname: string, to: Lang): string {
   return localePath(basePath(pathname), to);
 }
 
+/**
+ * The Arabic noun after a written count of places: plural أماكن for 0 and 3–10, accusative singular مكانًا for 11–99
+ * and genitive singular مكان for round hundreds (100, 101, 102, 200…). 1 and 2 are written out by `placesCount`.
+ */
+function arPlacesNoun(n: number): string {
+  const r = n % 100;
+  if (n === 0 || (r >= 3 && r <= 10)) return "أماكن";
+  return r >= 11 ? "مكانًا" : "مكان";
+}
+
+/** "N places" with number agreement: מקום אחד / 5 מקומות; مكان واحد / مكانان / 5 أماكن / 15 مكانًا. */
+export function placesCount(lang: Lang, n: number): string {
+  if (lang === "he") return n === 1 ? "מקום אחד" : `${n} מקומות`;
+  if (n === 1) return "مكان واحد";
+  if (n === 2) return "مكانان";
+  return `${n} ${arPlacesNoun(n)}`;
+}
+
+/**
+ * The directory's "showing N of TOTAL places" line, shared by the built page (DirectoryView) and the filter script
+ * (src/scripts/directory.ts) so both use the same singular and plural forms.
+ */
+export function directoryCount(lang: Lang, shown: number, total: number): string {
+  if (lang === "he") {
+    if (shown === total) return total === 1 ? "מוצג מקום אחד" : `מוצגים כל ${total} המקומות`;
+    return shown === 1 ? `מוצג מקום 1 מתוך ${total}` : `מוצגים ${shown} מתוך ${total} מקומות`;
+  }
+  if (shown === total) return total === 1 || total === 2 ? `يُعرض ${placesCount("ar", total)}` : `تُعرض كل الأماكن (${total})`;
+  if (shown === 1 || shown === 2) return `يُعرض ${placesCount("ar", shown)} من ${total}`;
+  return `تُعرض ${shown} من ${total} ${arPlacesNoun(total)}`;
+}
+
 export type NavKey = "home" | "attractions" | "events" | "ramadan" | "about" | "partners" | "gallery" | "contact";
 
 /** The main navigation, in order. Paths are Hebrew; `localePath` makes the Arabic twin. */
@@ -64,14 +96,12 @@ const he = {
   details: "לפרטים",
   attractionsTitle: "אטרקציות בואדי עארה",
   attractionsLead: "מורי דרך, אירוח כפרי, סדנאות, טבע, אוכל ומורשת — כל מה שהואדי מציע, במקום אחד.",
-  places: (n: number) => (n === 1 ? "מקום אחד" : `${n} מקומות`),
+  places: (n: number) => placesCount("he", n),
   searchLabel: "חיפוש מקום",
   searchPlaceholder: "חפשו מקום, יישוב או חוויה…",
   searchButton: "חיפוש",
   allCategories: "כל הקטגוריות",
   categoryFilter: "סינון לפי קטגוריה",
-  showingAll: (total: number | string) => `מוצגים כל ${total} המקומות`,
-  showingSome: (n: number | string, total: number | string) => `מוצגים ${n} מתוך ${total} מקומות`,
   noResults: "לא נמצאו מקומות מתאימים. נסו מילה אחרת או קטגוריה אחרת.",
   clearFilters: "ניקוי הסינון",
   featuredTitle: "מקומות שכדאי להכיר",
@@ -175,14 +205,12 @@ const ar: Strings = {
   details: "للتفاصيل",
   attractionsTitle: "معالم سياحية في وادي عارة",
   attractionsLead: "مرشدون، ضيافة قروية، ورشات، طبيعة، طعام وتراث — كل ما يقدمه الوادي في مكان واحد.",
-  places: (n: number) => (n === 1 ? "مكان واحد" : `${n} أماكن`),
+  places: (n: number) => placesCount("ar", n),
   searchLabel: "البحث عن مكان",
   searchPlaceholder: "ابحثوا عن مكان، بلدة أو تجربة…",
   searchButton: "بحث",
   allCategories: "كل الفئات",
   categoryFilter: "تصفية حسب الفئة",
-  showingAll: (total: number | string) => `تُعرض كل الأماكن (${total})`,
-  showingSome: (n: number | string, total: number | string) => `تُعرض ${n} من ${total} أماكن`,
   noResults: "لم نجد أماكن مطابقة. جربوا كلمة أخرى أو فئة أخرى.",
   clearFilters: "مسح التصفية",
   featuredTitle: "أماكن تستحق التعرف عليها",
@@ -279,7 +307,5 @@ export function clientStrings(lang: Lang) {
     phone: s.phone,
     email: s.email,
     subject: s.subject,
-    showingAll: s.showingAll("{total}"),
-    showingSome: s.showingSome("{n}", "{total}"),
   };
 }

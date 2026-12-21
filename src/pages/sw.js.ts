@@ -10,6 +10,12 @@
 // - Public HTML: the cached copy answers at once while the network refreshes it (stale-while-revalidate). Only a plain
 //   200 from this origin is kept, so redirects and not-found pages are never stored. Owner edits do not depend on it:
 //   kitshn-cms checks the published manifest on every page load (caching immutable section rows in sessionStorage).
+// - Addresses without a file: kitshn answers a browser navigation (Sec-Fetch-Dest: document) with /404.html, which
+//   speaks Hebrew or Arabic by the address and mounts places, categories and events added in the CMS since the build.
+//   A request the worker forwards with fetch() is no longer a document request (Chrome sends Sec-Fetch-Dest: empty),
+//   so kitshn answers it with a bare "404 text/plain". The worker then answers with /404.html itself (precached with
+//   the top pages), keeping the 404 status. Neither that page nor a 200 fallback copy of it (<div data-not-found>) is
+//   ever stored under the missed address, so a later deploy or a new CMS item is never shadowed.
 // - Each build has its own page cache, named by a deterministic VERSION: the git commit SHA plus the live CMS
 //   manifest revision from SiteDO (or a content hash for offline/fixture builds; never a clock). Rebuilding the same
 //   commit against the same CMS revision gives a byte-identical /sw.js, so a rerun publishes the same files.
@@ -29,6 +35,7 @@ const PRECACHE = [
   site.brand.headerPattern.src,
   site.brand.footerPattern.src,
   ...(pages.home.slides[0] ? [pages.home.slides[0].src] : []),
+  "/404.html",
 ].filter((u): u is string => typeof u === "string" && u.startsWith("/") && !u.startsWith("/_kitshn/"));
 
 function contentVersion(): string {
@@ -89,6 +96,18 @@ function worker(version: string, precache: readonly string[]): void {
   };
   // A page is stored by its path alone, so the same page fetched by a link and by a prefetch shares one entry.
   const pageKey = (url: URL) => new Request(url.origin + url.pathname);
+  const NOT_FOUND = "/404.html";
+  const isHtmlResponse = (response: Response) => (response.headers.get("content-type") ?? "").includes("text/html");
+  const NOT_FOUND_MARKER = "<div data-not-found";
+
+  /** Stores a page under its own address, unless it is the not-found fallback served with a 200. */
+  async function storePage(cache: Cache, key: Request, response: Response): Promise<void> {
+    if ((await response.clone().text()).includes(NOT_FOUND_MARKER)) {
+      await cache.delete(key);
+      return;
+    }
+    await cache.put(key, response);
+  }
 
   async function trim(cache: Cache): Promise<void> {
     const keys = await cache.keys();
@@ -104,13 +123,41 @@ function worker(version: string, precache: readonly string[]): void {
     return response;
   }
 
+  /**
+   * The bilingual not-found page as kitshn serves it to a navigation, with the 404 status. Comes from this build's page
+   * cache when warmed, else from the network (and is then cached under /404.html only). Null when neither has it.
+   */
+  async function notFoundPage(cache: Cache, event: FetchEvent): Promise<Response | null> {
+    const key = new Request(sw.location.origin + NOT_FOUND);
+    let source = await cache.match(key);
+    if (!source) {
+      try {
+        const response = await fetch(key, { credentials: "same-origin" } as RequestInit);
+        if (response.ok && isHtmlResponse(response)) {
+          source = response;
+          if (storable(response)) event.waitUntil(cache.put(key, response.clone()).catch(() => {}));
+        }
+      } catch {
+        // Offline: fall through to the network's own answer.
+      }
+    }
+    if (!source) return null;
+    return new Response(await source.text(), {
+      status: 404,
+      statusText: "Not Found",
+      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+    });
+  }
+
   async function page(request: Request, url: URL, event: FetchEvent): Promise<Response> {
     const cache = await caches.open(PAGES);
     const key = pageKey(url);
     const cached = await cache.match(key);
-    const refresh = fetch(request).then((response) => {
-      if (storable(response)) event.waitUntil(cache.put(key, response.clone()).catch(() => {}));
+    const refresh = fetch(request).then(async (response) => {
+      if (storable(response)) event.waitUntil(storePage(cache, key, response.clone()).catch(() => {}));
       else if (response.status === 404 || response.status === 410) event.waitUntil(cache.delete(key).catch(() => false));
+      // kitshn's navigation fallback (/404.html) is skipped for worker fetches: serve it here, never under `key`.
+      if (response.status === 404 && !isHtmlResponse(response)) return (await notFoundPage(cache, event)) ?? response;
       return response;
     });
     if (cached) {

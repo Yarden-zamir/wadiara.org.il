@@ -1,5 +1,23 @@
 import { searchText } from "../lib/content";
-import type { ClientStrings } from "./strings";
+import { directoryCount } from "../lib/i18n";
+import { pageLang, type ClientStrings } from "./strings";
+
+/**
+ * Points the HE/AR language switch at the other directory with the same valid `q` and `cat`, keeping any other
+ * parameter its built address already has. The built address is remembered in `data-base-href`.
+ */
+function syncLanguageSwitch(query: string | undefined, category: string): void {
+  for (const a of document.querySelectorAll<HTMLAnchorElement>("a[data-lang-switch]")) {
+    a.dataset.baseHref ??= a.getAttribute("href") ?? "";
+    const target = new URL(a.dataset.baseHref, location.href);
+    if (target.origin !== location.origin) continue;
+    if (query) target.searchParams.set("q", query);
+    else target.searchParams.delete("q");
+    if (category) target.searchParams.set("cat", category);
+    else target.searchParams.delete("cat");
+    a.setAttribute("href", `${target.pathname}${target.search}${target.hash}`);
+  }
+}
 
 /**
  * The searchable, category-filterable directory (/attractions/). Filters the `[data-place]` cards of the grid by the
@@ -7,6 +25,7 @@ import type { ClientStrings } from "./strings";
  * `onHydrate` re-filters whenever `businesses` or `categories` hydrates (including same-page Studio previews).
  */
 export function initDirectory(s: ClientStrings): () => void {
+  const lang = s.lang ?? pageLang();
   const root = document.querySelector<HTMLElement>("[data-directory]");
   const grid = document.querySelector<HTMLElement>("[data-directory-grid]");
   if (!root || !grid) return () => {};
@@ -42,20 +61,17 @@ export function initDirectory(s: ClientStrings): () => void {
       if (visible) shown++;
     }
     for (const chip of chips) chip.setAttribute("aria-pressed", String(chip.dataset.filter === category));
-    if (count) {
-      count.textContent =
-        shown === cards.length
-          ? s.showingAll.replace("{total}", String(cards.length))
-          : s.showingSome.replace("{n}", String(shown)).replace("{total}", String(cards.length));
-    }
+    if (count) count.textContent = directoryCount(lang, shown, cards.length);
     if (empty) empty.hidden = shown > 0;
     const next = new URLSearchParams(location.search);
-    if (input?.value.trim()) next.set("q", input.value.trim());
+    const query = input?.value.trim() ?? "";
+    if (query) next.set("q", query);
     else next.delete("q");
     if (category) next.set("cat", category);
     else next.delete("cat");
-    const query = next.toString();
-    history.replaceState(history.state, "", `${location.pathname}${query ? `?${query}` : ""}${location.hash}`);
+    const search = next.toString();
+    history.replaceState(history.state, "", `${location.pathname}${search ? `?${search}` : ""}${location.hash}`);
+    syncLanguageSwitch(query, category);
   };
 
   root.addEventListener("submit", (event) => {

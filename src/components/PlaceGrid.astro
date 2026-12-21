@@ -1,7 +1,7 @@
 ---
 /**
  * A grid of places. With the CMS, `cmsRender.ts` (renderer "places") rebuilds it from the published places using the
- * same filters: `data-category`, `data-featured`, `data-exclude` and `data-limit`.
+ * same filters and order: `data-category`, `data-featured`, `data-exclude`, `data-limit` and `data-order`.
  */
 import PlaceCard from "./PlaceCard.astro";
 import { categoryOf } from "../lib/data";
@@ -13,7 +13,7 @@ interface Props {
   class?: string;
   compact?: boolean;
   /** Filters the CMS renderer applies to the published list. */
-  filter?: { category?: string; featured?: boolean; exclude?: string; limit?: number };
+  filter?: { category?: string; featured?: boolean; exclude?: string; limit?: number; order?: "photos-first" };
   eagerCount?: number;
   id?: string;
 }
@@ -43,6 +43,7 @@ const sample: Business = {
   data-featured={filter.featured ? "" : undefined}
   data-exclude={filter.exclude}
   data-limit={filter.limit}
+  data-order={filter.order}
 >
   {places.map((place, i) => <PlaceCard place={place} category={categoryOf(place.category)} lang={lang} compact={compact} eager={i < eagerCount} />)}
   <template data-tpl><PlaceCard place={sample} category={undefined} lang={lang} compact={compact} template /></template>

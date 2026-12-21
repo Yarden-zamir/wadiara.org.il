@@ -61,6 +61,7 @@ const others = template ? [] : categories.filter((c) => c.slug !== category.slug
     <p
       class="text-[1rem] font-bold text-ink-soft"
       data-count-for={slug}
+      data-count-noun="places"
       data-count-one={s.places(1)}
       data-count-many={s.places(999).replace("999", "{n}")}
     >

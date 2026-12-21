@@ -15,7 +15,7 @@ Bilingual RTL static Astro 7 site for מרבד ירוק — ואדי עארה (�
 - **Stage content changes in drafts or submissions by default.** Never write directly to live `cms` unless the user explicitly authorizes live publication. Use `cms_drafts` (`scripts/cms.mjs draft-set`) for shareable `/?draft=<slug>` previews or `cms_submissions` (`scripts/cms.mjs submit`) for owner review at `/admin/#drafts`.
 - **Respect kitshn's 256 KiB row cap (stay `<= 240 KiB` per section).** `businesses` is ~167 KiB (~138.9 KiB once dead `legacyPaths`/`hasAr` are stripped, ~58+ places of headroom); store draft section payloads in immutable `dsec-*` rows referenced by `sectionKeys` (which `scripts/cms.mjs draft-set` handles automatically).
 - **Keep cross-origin preview strict.** Never add `"*"` to `TRUSTED_PREVIEW_ORIGINS` in `src/lib/cmsConfig.ts`, and never write to a PR preview card's `SiteDO`.
-- **Keep `/sw.js` deterministic and bypass query strings.** `src/pages/sw.js.ts` derives `VERSION` from git commit SHA + `cmsBuildMeta.manifestRevision` (never a clock) and bypasses `/_kitshn/*`, `/admin/*`, `?draft=*`, and all query-string HTML requests.
+- **Keep `/sw.js` deterministic and bypass query strings.** `src/pages/sw.js.ts` derives `VERSION` from git commit SHA + `cmsBuildMeta.manifestRevision` (never a clock) and bypasses `/_kitshn/*`, `/admin/*`, `?draft=*`, and all query-string HTML requests. It answers HTML misses with `/404.html` and never caches a not-found page under the missed path.
 
 ## Commands
 

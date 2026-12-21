@@ -58,6 +58,7 @@ const description = categoryDescription(category, lang);
         style={`background:color-mix(in srgb, ${color} 18%, white)`}
         data-slot="count"
         data-count-for={category.slug}
+        data-count-noun="places"
         data-count-one={s.places(1)}
         data-count-many={s.places(999).replace("999", "{n}")}
       >
